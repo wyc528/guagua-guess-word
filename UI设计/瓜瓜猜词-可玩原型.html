@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 · 可玩原型</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+
+:root {
+  --paper: #F0E3C8;
+  --paper2: #E8D8B5;
+  --ink: #1A1A1A;
+  --pink: #FF5B9B;
+  --cyan: #00E0FF;
+  --yellow: #FFE600;
+  --orange: #FF6B35;
+  --lime: #39FF14;
+  --tape: rgba(255,255,220,0.75);
+  --sticky: #FFF5A8;
+  --white: #FEFEFE;
+  --red: #FF2D55;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: #D4C4A8;
+  background-image:
+    radial-gradient(ellipse at 20% 40%, #E8D8B8 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 30%, #DDC8A0 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 70%, #E0CFAA 0%, transparent 55%);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  user-select: none;
+}
+
+/* ===== PHONE ===== */
+.phone {
+  width: 380px; height: 750px;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 30px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 10px 10px 0 rgba(0,0,0,0.13), 16px 16px 0 rgba(0,0,0,0.06), 20px 20px 40px rgba(0,0,0,0.2);
+}
+.phone-inner {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(to bottom, transparent, transparent 23px, #B8C8E0 23px, #B8C8E0 24px);
+  opacity: 0.28;
+}
+.phone-inner::after {
+  content: ''; position: absolute; left: 34px; top: 0; bottom: 0;
+  width: 1.5px; background: rgba(255,120,120,0.4);
+}
+
+/* ===== DANMAKU ===== */
+.danmaku-layer {
+  position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; border-radius: 26px;
+}
+.danmaku-msg {
+  position: absolute; white-space: nowrap; font-weight: 900;
+  font-size: var(--df, 12px); color: #fff;
+  background: var(--db, rgba(0,0,0,0.75));
+  padding: 3px 10px; border-radius: 12px;
+  border: 2px solid var(--ink);
+  animation: danmakuFly var(--dd, 6s) linear infinite;
+  animation-delay: var(--da, 0s);
+  left: 105%; top: var(--dy, 15%);
+}
+@keyframes danmakuFly {
+  0% { transform: translateX(0); opacity:1; }
+  85% { opacity:1; }
+  100% { transform: translateX(calc(-100vw - 400px)); opacity:0; }
+}
+
+/* ===== SCREEN ===== */
+.screen {
+  position: relative; z-index: 1;
+  height: 100%; display: flex; flex-direction: column;
+  padding: 8px 16px 12px;
+}
+
+/* ===== STATUS BAR ===== */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 6px; font-size: 11px; font-weight: 700; color: var(--ink);
+}
+
+/* ===== HEADER ===== */
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 2px 6px;
+}
+.header-title {
+  font-size: 19px; font-weight: 900; letter-spacing: 1px;
+  position: relative; display: inline-block;
+}
+.header-title::after {
+  content: ''; position: absolute;
+  left: -4px; right: -4px; bottom: 2px; height: 9px;
+  background: var(--yellow); z-index: -1; opacity: 0.65;
+  border-radius: 2px; transform: rotate(-0.4deg);
+}
+
+/* ===== TAPE ===== */
+.tape-piece {
+  background: var(--tape); padding: 3px 12px;
+  font-size: 9px; color: #999; border-radius: 2px;
+  transform: rotate(-2deg); border: 1px dashed rgba(0,0,0,0.1);
+}
+
+/* ===== CARD ===== */
+.card {
+  background: var(--white);
+  border: 3px solid var(--ink);
+  border-radius: 6px 18px 6px 18px;
+  padding: 12px 14px;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+  transform: rotate(var(--cr, 0deg));
+  animation: jitter 2.5s ease-in-out infinite;
+}
+
+/* ===== GAME AREA ===== */
+.game-area {
+  flex: 1; display: flex; flex-direction: column;
+  overflow-y: auto; gap: 8px; padding: 2px 0;
+  scrollbar-width: thin; scrollbar-color: var(--ink) transparent;
+}
+
+/* ===== ROOM BAR ===== */
+.room-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff; border: 3px solid var(--ink);
+  border-radius: 7px 17px 7px 17px;
+  padding: 8px 12px; font-size: 12px; font-weight: 700;
+  transform: rotate(-0.3deg);
+}
+.room-dots { display: flex; gap: 3px; }
+.room-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2.5px solid var(--ink); background: var(--paper);
+  display: flex; align-items: center; justify-content: center; font-size: 11px;
+}
+.room-dot.you { background: #C8F7C5; border-color: var(--lime); }
+
+/* ===== MASCOT + SCORE ZONE ===== */
+.mascot-score {
+  display: flex; align-items: center; justify-content: center;
+  gap: 18px; padding: 6px 0; min-height: 120px;
+}
+
+/* Mascot */
+.mascot {
+  position: relative; width: 70px; height: 70px; flex-shrink: 0;
+  animation: mascotBounce 1.6s ease-in-out infinite;
+}
+.mascot.wrong { animation: shake 0.18s ease-in-out 3; }
+.mascot.close { animation: mascotBounce 0.35s ease-in-out infinite; }
+.mascot.win { animation: winJump 0.25s ease-in-out infinite; }
+
+.m-body {
+  position: absolute; inset: 0;
+  background: #4CAF50;
+  border: 3.5px solid var(--ink);
+  border-radius: 50% 50% 47% 47%;
+  overflow: hidden;
+  transition: background 0.25s;
+}
+.m-body.wrong-c { background: #EF5350; }
+.m-body.close-c { background: #66BB6A; }
+.m-body.win-c { background: #FFD600; }
+
+.m-eyes { position: absolute; top: 28%; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; }
+.m-eye {
+  width: 11px; height: 13px; background: var(--ink); border-radius: 50%; position: relative;
+}
+.m-eye::after { content: ''; position: absolute; width: 3px; height: 3px; background: #fff; border-radius: 50%; top: 2px; left: 3px; }
+
+.eye-x {
+  width: 15px; height: 15px; background: transparent; border-radius: 0; position: relative;
+}
+.eye-x::before, .eye-x::after {
+  content: ''; position: absolute; width: 18px; height: 3.5px; background: var(--ink);
+  top: 50%; left: 50%; border-radius: 2px;
+}
+.eye-x::before { transform: translate(-50%,-50%) rotate(45deg); }
+.eye-x::after { transform: translate(-50%,-50%) rotate(-45deg); }
+
+.eye-star {
+  width: 18px; height: 18px; background: transparent; position: relative; font-size: 18px; line-height: 1;
+}
+
+.m-mouth { position: absolute; bottom: 26%; left: 50%; transform: translateX(-50%); }
+.mouth-smile { width: 18px; height: 9px; border: 3px solid var(--ink); border-top: none; border-radius: 0 0 50% 50%; }
+.mouth-open { width: 16px; height: 16px; background: #333; border: 3px solid var(--ink); border-radius: 50%; }
+.mouth-flat { width: 15px; height: 0; border-top: 3px solid var(--ink); }
+.mouth-dizzy { width: 17px; height: 15px; border: 3px solid var(--ink); border-radius: 50%; background: transparent; }
+
+.m-blush {
+  position: absolute; width: 13px; height: 9px;
+  background: rgba(255,100,100,0.6); border-radius: 50%;
+  bottom: 33%; border: 2px solid rgba(0,0,0,0.15);
+}
+.m-blush.l { left: 10%; }
+.m-blush.r { right: 10%; }
+
+.sweat {
+  position: absolute; width: 8px; height: 13px;
+  background: var(--cyan); border: 2.5px solid var(--ink);
+  border-radius: 50% 0 50% 50%; top: 16%; right: 17%;
+  transform: rotate(15deg);
+  animation: sweatDrop 0.7s ease-in-out infinite;
+}
+
+/* Score ring */
+.score-ring-wrap { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
+.score-ring {
+  width: 90px; height: 90px;
+  border: 5px solid var(--ink); border-radius: 50%;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  background: #fff; transition: border-color 0.3s;
+}
+.score-ring.hot { border-color: var(--orange); }
+.score-ring.win-ring {
+  border-color: var(--lime); border-width: 6px;
+  animation: glowPulse 0.6s ease-in-out infinite;
+}
+
+.score-num {
+  font-size: 38px; font-weight: 900;
+  color: var(--ink); transition: color 0.3s, transform 0.15s;
+}
+.score-num.animate { animation: scorePop 0.4s ease-out; }
+.score-label {
+  font-size: 10px; font-weight: 700; color: var(--ink);
+  position: absolute; bottom: -20px; text-align: center; width: 100%;
+}
+
+/* Mascot speech */
+.speech {
+  background: #fff; border: 3px solid var(--ink);
+  border-radius: 9px 22px 22px 22px;
+  padding: 8px 13px; font-size: 13px; font-weight: 900;
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.12);
+  text-align: center; max-width: 170px;
+  position: relative; animation: jitter 2.5s ease-in-out infinite;
+}
+.speech::after {
+  content: ''; position: absolute; bottom: -10px; left: 18px;
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid var(--ink);
+}
+
+/* ===== HINT CARD ===== */
+.hint-card { --cr: -0.3deg; }
+.hint-level { font-weight: 900; font-size: 12px; margin-bottom: 4px; }
+.hint-text { font-size: 15px; font-weight: 700; line-height: 1.5; }
+.hint-dots { display: flex; gap: 5px; margin-top: 8px; }
+.hint-dot {
+  width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--ink);
+  display: inline-block; transition: background 0.3s;
+}
+.hint-dot.on { background: var(--pink); }
+
+/* ===== INPUT ROW ===== */
+.input-row { display: flex; gap: 8px; align-items: center; }
+.guess-input {
+  flex: 1; padding: 12px 14px;
+  font-size: 17px; font-family: inherit; font-weight: 700;
+  background: #fff; border: 3px solid var(--ink);
+  border-radius: 7px 20px 7px 20px;
+  outline: none; color: var(--ink);
+}
+.guess-input::placeholder { color: #ccc; font-weight: 400; }
+.guess-input:focus { border-color: var(--pink); box-shadow: 3px 3px 0 rgba(255,91,155,0.25); }
+.guess-input:disabled { background: #f5f5f5; color: #aaa; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-block; padding: 11px 20px;
+  font-size: 15px; font-weight: 900; letter-spacing: 1px;
+  cursor: pointer; transition: all 0.08s;
+  color: var(--ink); text-align: center; font-family: inherit;
+  border: none; outline: none;
+}
+.btn:active { transform: translate(2px,3px) !important; }
+.btn-primary {
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  border-radius: 5px 20px 5px 20px;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+  transform: rotate(var(--br, 0deg));
+  padding: 12px 18px; flex-shrink: 0;
+}
+.btn-primary:disabled {
+  background: #ddd; color: #aaa; cursor: not-allowed;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+}
+.btn-outline {
+  background: transparent; border: 2.5px dashed var(--ink);
+  border-radius: 18px 8px 18px 8px;
+}
+.btn-lg { width: 100%; padding: 14px; font-size: 17px; }
+
+/* ===== COOLDOWN ===== */
+.cooldown-overlay {
+  display: flex; align-items: center; justify-content: center;
+  gap: 4px; padding: 4px 0;
+}
+.cooldown-num {
+  font-size: 28px; font-weight: 900; color: var(--pink);
+  animation: cooldownPulse 1s ease-in-out infinite;
+}
+
+/* ===== GUESS LOG ===== */
+.guess-log { display: flex; flex-wrap: wrap; gap: 6px; }
+.guess-tag {
+  padding: 5px 11px; font-size: 11px; font-weight: 700;
+  border: 2.5px solid var(--ink); border-radius: 13px; background: #fff;
+  animation: popIn 0.3s ease-out both;
+}
+.guess-tag.low { background: #ffebee; }
+.guess-tag.mid { background: #fff8e1; }
+.guess-tag.high { background: #e8f5e9; }
+.guess-tag.win-tag { background: #C8F7C5; border-color: var(--lime); font-size: 13px; }
+
+/* ===== OTHER PLAYERS ===== */
+.other-guess {
+  font-size: 10px; padding: 4px 8px;
+  background: var(--sticky); border: 2px dashed var(--ink);
+  border-radius: 10px; text-align: center;
+  animation: jitter 3s ease-in-out infinite;
+}
+
+/* ===== CONFETTI ===== */
+.confetti {
+  position: absolute; pointer-events: none; z-index: 7;
+  font-size: var(--cs, 20px);
+  animation: confettiFall var(--cf, 2s) linear infinite;
+  animation-delay: var(--cd, 0s);
+  left: var(--cx, 50%); top: -10px;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity:1; }
+  100% { transform: translateY(800px) rotate(720deg); opacity:0; }
+}
+
+/* ===== PARTICLES ===== */
+.particle-burst {
+  position: absolute; pointer-events: none; z-index: 6;
+  top: 50%; left: 50%;
+}
+.particle {
+  position: absolute;
+  width: 10px; height: 10px;
+  background: var(--pc, var(--yellow));
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  animation: particleFly 0.7s ease-out both;
+  animation-delay: var(--pa, 0s);
+}
+@keyframes particleFly {
+  0% { transform: translate(0,0) scale(1); opacity:1; }
+  100% { transform: translate(var(--px, 30px), var(--py, -50px)) rotate(var(--pr, 180deg)) scale(0); opacity:0; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes mascotBounce {
+  0%,100% { transform: translateY(0); }
+  30% { transform: translateY(-8px); }
+  55% { transform: translateY(0); }
+  75% { transform: translateY(-4px); }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes winJump {
+  0%,100% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(-18px) scale(1.15); }
+  40% { transform: translateY(0) scale(0.9); }
+  60% { transform: translateY(-10px) scale(1.08); }
+}
+@keyframes sweatDrop {
+  0%,100% { transform: rotate(15deg) translateY(0); opacity:1; }
+  50% { transform: rotate(15deg) translateY(5px); opacity:0.5; }
+}
+@keyframes jitter {
+  0%,100% { transform: translate(0,0) rotate(var(--jr, 0deg)); }
+  50% { transform: translate(1px,-0.5px) rotate(calc(var(--jr, 0deg) + 0.2deg)); }
+}
+@keyframes scorePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes cooldownPulse {
+  0%,100% { transform: scale(1); opacity:1; }
+  50% { transform: scale(1.15); opacity:0.6; }
+}
+@keyframes popIn {
+  0% { transform: scale(0); opacity:0; }
+  70% { transform: scale(1.15); opacity:1; }
+  100% { transform: scale(1); opacity:1; }
+}
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 0 8px var(--lime); }
+  50% { box-shadow: 0 0 24px var(--lime), 0 0 40px rgba(57,255,20,0.35); }
+}
+@keyframes screenShake {
+  0%,100% { transform: translate(0,0); }
+  10% { transform: translate(-4px,-2px); }
+  30% { transform: translate(4px,2px); }
+  50% { transform: translate(-3px,1px); }
+  70% { transform: translate(3px,-1px); }
+  90% { transform: translate(-1px,0); }
+}
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+@keyframes highlightBar {
+  from { width: 0; }
+  to { width: var(--hw, 0%); }
+}
+
+/* ===== PROGRESS BAR ===== */
+.progress-wrap { margin-top: 4px; }
+.progress-outer {
+  width: 100%; height: 14px; background: #fff;
+  border: 3px solid var(--ink); border-radius: 7px;
+  overflow: hidden;
+}
+.progress-inner {
+  height: 100%;
+  background: repeating-linear-gradient(-35deg, var(--yellow), var(--yellow) 7px, var(--orange) 7px, var(--orange) 14px);
+  border-right: 3px solid var(--ink);
+  transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+/* ===== TAB BAR ===== */
+.tab-bar {
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 4px 2px; border-top: 2.5px dashed var(--ink);
+  margin-top: auto;
+}
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; }
+.tab.active { color: var(--pink); }
+.tab-icon { font-size: 17px; }
+
+/* ===== WIN OVERLAY ===== */
+.win-card {
+  background: var(--sticky); border: 3px solid var(--ink);
+  border-radius: 7px 24px 7px 24px;
+  padding: 18px; text-align: center;
+  animation: popIn 0.4s ease-out;
+  box-shadow: 6px 6px 0 rgba(0,0,0,0.15);
+}
+
+/* ===== SCREEN SHAKE WRAPPER ===== */
+.shake-it { animation: screenShake 0.35s ease-out; }
+
+/* ===== HL ===== */
+.hl { background: var(--yellow); padding: 1px 4px; border-radius: 2px; }
+.hl-pink { background: rgba(255,91,155,0.22); padding: 1px 4px; border-radius: 2px; }
+
+/* ===== RESTART / NEW ROUND ===== */
+.restart-area { text-align: center; padding: 8px 0; }
+
+/* ===== SPARKLES ===== */
+.sparkle {
+  position: absolute; pointer-events: none; z-index: 5;
+  width: var(--sw, 5px); height: var(--sw, 5px);
+  background: var(--sc, var(--yellow));
+  border: 1.5px solid var(--ink); border-radius: 50%;
+  animation: sparkleFloat var(--sf, 2s) ease-in-out infinite;
+  animation-delay: var(--sa, 0s);
+  top: var(--st, 10%); left: var(--sl, 10%);
+}
+@keyframes sparkleFloat {
+  0%,100% { transform: translate(0,0) scale(1); opacity:0.4; }
+  50% { transform: translate(var(--sx, 4px), var(--sy, -6px)) scale(1.8); opacity:1; }
+}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="phone-inner"></div>
+  <div class="danmaku-layer" id="danmakuLayer"></div>
+  <div id="confettiContainer"></div>
+  <div id="sparkleContainer"></div>
+
+  <div class="screen" id="gameScreen">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="time">9:43</span>
+      <span style="font-size:11px" id="gameStatus">🟢 游戏中</span>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <span class="header-title">🍉 瓜瓜猜词</span>
+      <span class="tape-piece" id="roundBadge">第 1 轮</span>
+    </div>
+
+    <!-- Game Area -->
+    <div class="game-area">
+      <!-- Room -->
+      <div class="room-bar">
+        <span>🏠 房间 <b>#8842</b></span>
+        <div class="room-dots">
+          <span class="room-dot you">🍉</span>
+          <span class="room-dot">🐱</span>
+          <span class="room-dot">🐶</span>
+          <span class="room-dot">🐰</span>
+        </div>
+        <span>4人</span>
+      </div>
+
+      <!-- Mascot + Score -->
+      <div class="mascot-score" id="mascotScore">
+        <div class="mascot" id="mascot">
+          <div class="m-body" id="mBody"></div>
+          <div class="m-eyes" id="mEyes">
+            <div class="m-eye"></div>
+            <div class="m-eye"></div>
+          </div>
+          <div class="m-mouth" id="mMouth"><div class="mouth-smile"></div></div>
+          <div class="m-blush l"></div>
+          <div class="m-blush r"></div>
+          <div class="sweat" id="sweat1" style="display:none"></div>
+          <div class="sweat" id="sweat2" style="display:none;right:8%;top:22%;width:6px;height:10px;animation-delay:0.35s"></div>
+        </div>
+
+        <div class="score-ring-wrap">
+          <div class="score-ring" id="scoreRing">
+            <span class="score-num" id="scoreNum">?</span>
+          </div>
+          <div class="score-label" id="scoreLabel">等待猜测</div>
+        </div>
+      </div>
+
+      <!-- Speech -->
+      <div style="display:flex;justify-content:center">
+        <div class="speech" id="speechBubble">来！猜这个词是啥？</div>
+      </div>
+
+      <!-- Hint -->
+      <div class="card hint-card">
+        <div class="hint-level">💡 提示 <b id="hintLevel">1</b>/3</div>
+        <div class="hint-text" id="hintText">一种水果，夏天常吃，皮薄汁多</div>
+        <div class="hint-dots">
+          <span class="hint-dot on" id="dot1"></span>
+          <span class="hint-dot" id="dot2"></span>
+          <span class="hint-dot" id="dot3"></span>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="input-row" id="inputRow">
+        <input class="guess-input" id="guessInput" placeholder="输入你的猜测..." autocomplete="off" maxlength="10">
+        <button class="btn btn-primary" id="guessBtn" style="--br:-0.5deg">猜！</button>
+      </div>
+
+      <!-- Cooldown -->
+      <div class="cooldown-overlay" id="cooldownOverlay" style="display:none">
+        <span style="font-weight:900;font-size:13px">冷却中</span>
+        <span class="cooldown-num" id="cooldownNum">5</span>
+        <span style="font-weight:900;font-size:13px">秒</span>
+      </div>
+
+      <!-- Other players -->
+      <div class="other-guess" id="otherGuess" style="display:none"></div>
+
+      <!-- Guess History -->
+      <div class="card" style="--cr:0.3deg" id="historyCard">
+        <div style="font-weight:900;font-size:11px;margin-bottom:6px">📝 你的猜测</div>
+        <div class="guess-log" id="guessLog">
+          <span style="font-size:11px;color:#bbb">还没开始猜呢...</span>
+        </div>
+      </div>
+
+      <!-- Progress to next hint -->
+      <div class="progress-wrap" id="progressWrap" style="display:none">
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:#888;margin-bottom:2px">
+          <span>距下一条提示</span><span id="progressText">0/3次猜测</span>
+        </div>
+        <div class="progress-outer">
+          <div class="progress-inner" id="progressBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Win Card (hidden by default) -->
+      <div class="win-card" id="winCard" style="display:none">
+        <div style="font-size:16px;font-weight:900;color:var(--lime);margin-bottom:6px">🎉 猜对啦！！！</div>
+        <div style="font-size:12px;margin-bottom:8px">🏙️ 你为 <b>广东·深圳</b> 贡献了 <b style="color:var(--lime);font-size:18px">50</b> 分</div>
+        <button class="btn btn-primary btn-lg" id="nextRoundBtn" style="--br:0.5deg;margin:4px 0">🔄 再来一局</button>
+        <button class="btn btn-outline btn-lg" style="margin:2px 0;font-size:14px">📤 炫耀给朋友</button>
+      </div>
+
+      <!-- Restart -->
+      <div class="restart-area" id="restartArea">
+        <button class="btn btn-outline" id="restartBtn" style="font-size:12px;padding:6px 14px">🔄 换一题</button>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab"><span class="tab-icon">🏠</span>首页</div>
+      <div class="tab active"><span class="tab-icon">🎮</span>游戏</div>
+      <div class="tab"><span class="tab-icon">🏅</span>排行</div>
+      <div class="tab"><span class="tab-icon">👤</span>我的</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== WORD DATA ==========
+const wordBank = [
+  {
+    word: '西瓜', hints: [
+      '一种<span class="hl">水果</span>，夏天常吃，皮薄汁多',
+      '一种<span class="hl-pink">绿色外皮</span>的水果，<b>红色果肉</b>，有黑色籽',
+      '夏天最爱！<span class="hl">吃瓜群众</span>的"瓜"'
+    ],
+    scoring: [
+      { pattern: '西瓜', score: 99 },
+      { pattern: '香瓜', score: 58 },
+      { pattern: '哈密瓜', score: 32 },
+      { pattern: '冬瓜', score: 45 },
+      { pattern: '南瓜', score: 28 },
+      { pattern: '黄瓜', score: 15 },
+      { pattern: '甜瓜', score: 62 },
+      { pattern: '木瓜', score: 22 },
+      { pattern: '苦瓜', score: 12 },
+      { pattern: '瓜', score: 25 },
+      { pattern: '水果', score: 8 },
+    ]
+  },
+  {
+    word: '榴莲', hints: [
+      '一种<span class="hl">热带水果</span>，外壳带刺',
+      '气味独特，<span class="hl-pink">爱的人很爱，恨的人很恨</span>',
+      '水果之王！<span class="hl">闻着臭吃着香</span>，泰国特产'
+    ],
+    scoring: [
+      { pattern: '榴莲', score: 99 },
+      { pattern: '菠萝蜜', score: 42 },
+      { pattern: '芒果', score: 18 },
+      { pattern: '菠萝', score: 22 },
+      { pattern: '荔枝', score: 25 },
+      { pattern: '龙眼', score: 20 },
+      { pattern: '刺', score: 15 },
+      { pattern: '热带水果', score: 12 },
+      { pattern: '臭', score: 8 },
+      { pattern: '水果', score: 10 },
+    ]
+  },
+  {
+    word: '火锅', hints: [
+      '一种<span class="hl">餐饮方式</span>，冬天最爱',
+      '<span class="hl-pink">涮羊肉、毛肚、鸭肠</span>...各种食材往里涮',
+      '重庆/成都特产，<span class="hl">麻辣鲜香</span>，一群人围着吃'
+    ],
+    scoring: [
+      { pattern: '火锅', score: 99 },
+      { pattern: '麻辣烫', score: 52 },
+      { pattern: '串串', score: 45 },
+      { pattern: '烧烤', score: 28 },
+      { pattern: '涮羊肉', score: 38 },
+      { pattern: '冒菜', score: 32 },
+      { pattern: '香锅', score: 35 },
+      { pattern: '涮', score: 12 },
+      { pattern: '辣', score: 8 },
+      { pattern: '吃', score: 5 },
+    ]
+  },
+];
+
+// ========== GAME STATE ==========
+let currentWord = null;
+let currentHints = null;
+let currentScoring = null;
+let hintLevel = 0;
+let guesses = [];
+let guessCount = 0;
+let isCooldown = false;
+let isGameOver = false;
+let roundNum = 1;
+
+// ========== DOM REFS ==========
+const $mascot = document.getElementById('mascot');
+const $mBody = document.getElementById('mBody');
+const $mEyes = document.getElementById('mEyes');
+const $mMouth = document.getElementById('mMouth');
+const $sweat1 = document.getElementById('sweat1');
+const $sweat2 = document.getElementById('sweat2');
+const $scoreRing = document.getElementById('scoreRing');
+const $scoreNum = document.getElementById('scoreNum');
+const $scoreLabel = document.getElementById('scoreLabel');
+const $speech = document.getElementById('speechBubble');
+const $hintLevel = document.getElementById('hintLevel');
+const $hintText = document.getElementById('hintText');
+const $dot1 = document.getElementById('dot1');
+const $dot2 = document.getElementById('dot2');
+const $dot3 = document.getElementById('dot3');
+const $guessInput = document.getElementById('guessInput');
+const $guessBtn = document.getElementById('guessBtn');
+const $inputRow = document.getElementById('inputRow');
+const $cooldownOverlay = document.getElementById('cooldownOverlay');
+const $cooldownNum = document.getElementById('cooldownNum');
+const $guessLog = document.getElementById('guessLog');
+const $winCard = document.getElementById('winCard');
+const $otherGuess = document.getElementById('otherGuess');
+const $progressWrap = document.getElementById('progressWrap');
+const $progressBar = document.getElementById('progressBar');
+const $progressText = document.getElementById('progressText');
+const $phone = document.getElementById('phone');
+const $gameStatus = document.getElementById('gameStatus');
+const $roundBadge = document.getElementById('roundBadge');
+const $confettiContainer = document.getElementById('confettiContainer');
+const $sparkleContainer = document.getElementById('sparkleContainer');
+const $danmakuLayer = document.getElementById('danmakuLayer');
+
+// ========== AUDIO ENGINE ==========
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, dur, type='sine', vol=0.08, delay=0) {
+  ensureAudio();
+  const t = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + dur);
+}
+
+function playNoise(dur, vol=0.05, hpf=1000) {
+  ensureAudio();
+  const t = audioCtx.currentTime;
+  const sz = audioCtx.sampleRate * dur;
+  const buf = audioCtx.createBuffer(1, sz, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < sz; i++) d[i] = (Math.random()*2-1) * Math.exp(-i/(sz*0.08));
+  const src = audioCtx.createBufferSource(); src.buffer = buf;
+  const flt = audioCtx.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = hpf;
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.003);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(flt); flt.connect(gain); gain.connect(audioCtx.destination);
+  src.start(t);
+}
+
+// Type click
+function sfxType() { playTone(800, 0.04, 'square', 0.03); }
+// Good score
+function sfxScore(score) {
+  if (score >= 99) {
+    // Triumphant ascending
+    playTone(523, 0.15, 'square', 0.1, 0);
+    playTone(659, 0.15, 'square', 0.1, 0.1);
+    playTone(784, 0.15, 'square', 0.1, 0.2);
+    playTone(1047, 0.3, 'triangle', 0.12, 0.3);
+    playNoise(0.15, 0.06, 500);
+  } else if (score >= 80) {
+    playTone(440, 0.1, 'sine', 0.07, 0);
+    playTone(554, 0.1, 'sine', 0.07, 0.08);
+    playTone(659, 0.15, 'sine', 0.08, 0.16);
+  } else if (score >= 40) {
+    playTone(330, 0.08, 'triangle', 0.06, 0);
+    playTone(392, 0.1, 'triangle', 0.06, 0.07);
+  } else {
+    playTone(200, 0.15, 'sawtooth', 0.04, 0);
+    playTone(180, 0.12, 'sawtooth', 0.03, 0.1);
+  }
+}
+// Cooldown tick
+function sfxTick() { playTone(600, 0.05, 'square', 0.04); }
+// Cooldown end
+function sfxGo() { playTone(880, 0.1, 'square', 0.08, 0); playTone(1100, 0.1, 'square', 0.08, 0.07); }
+// Hint unlock
+function sfxHint() { playTone(660, 0.06, 'sine', 0.05, 0); playTone(880, 0.08, 'sine', 0.06, 0.06); }
+
+// ========== BGM (lofi beat) ==========
+let bgmPlaying = false, bgmNodes = [];
+function startBGM() {
+  if (bgmPlaying) return;
+  ensureAudio();
+  const master = audioCtx.createGain();
+  master.gain.value = 0.035;
+  master.connect(audioCtx.destination);
+  bgmNodes.push(master);
+  const bpm = 85, bl = 60/bpm, now = audioCtx.currentTime;
+
+  // Melody
+  const mel = [[523,0,0.5],[587,0.5,0.5],[659,1,0.5],[587,1.5,0.5],[523,2,0.5],[440,2.5,0.5],[392,3,1],[440,4,0.5],[523,4.5,0.5],[659,5,0.5],[784,5.5,0.5],[659,6,0.5],[523,6.5,0.5],[440,7,1]];
+  for (let bar=0;bar<24;bar++) {
+    const off = bar*bl*4;
+    mel.forEach(([f,b,d])=>{
+      const t=now+off+b*bl;
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.05,t+0.01);
+      g.gain.linearRampToValueAtTime(0.02,t+d*bl*0.6);g.gain.linearRampToValueAtTime(0,t+d*bl);
+      o.connect(g);g.connect(master);o.start(t);o.stop(t+d*bl);
+      bgmNodes.push(o,g);
+    });
+  }
+
+  // Bass
+  const bass=[65.41,65.41,55,55,58.27,58.27,49,49];
+  for(let bar=0;bar<24;bar++){const t=now+bar*bl*2;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=bass[bar%8];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.08,t+0.01);g.gain.exponentialRampToValueAtTime(0.005,t+bl*1.7);o.connect(g);g.connect(master);o.start(t);o.stop(t+bl*2);bgmNodes.push(o,g);}
+
+  // Chords
+  const chords=[[261.63,329.63,392],[261.63,329.63,392],[220,261.63,329.63],[220,261.63,329.63],[233.08,293.66,349.23],[233.08,293.66,349.23],[196,246.94,293.66],[196,246.94,293.66]];
+  for(let bar=0;bar<24;bar++){const t=now+bar*bl*2;chords[bar%8].forEach(f=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.02,t+0.03);g.gain.linearRampToValueAtTime(0.01,t+bl*1.5);g.gain.linearRampToValueAtTime(0,t+bl*2);o.connect(g);g.connect(master);o.start(t);o.stop(t+bl*2);bgmNodes.push(o,g);});}
+
+  // Kick
+  for(let beat=0;beat<96;beat++){if(beat%4===0||beat%4===2){const t=now+beat*bl*0.5;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(85,t);o.frequency.exponentialRampToValueAtTime(28,t+0.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.004);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+0.2);bgmNodes.push(o,g);}}
+
+  // Snare
+  for(let beat=0;beat<96;beat++){if(beat%4===1||beat%4===3){const t=now+beat*bl*0.5;const sz=audioCtx.sampleRate*0.08;const buf=audioCtx.createBuffer(1,sz,audioCtx.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<sz;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sz*0.1));const src=audioCtx.createBufferSource();src.buffer=buf;const flt=audioCtx.createBiquadFilter();flt.type='highpass';flt.frequency.value=700;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.07,t+0.004);g.gain.exponentialRampToValueAtTime(0.001,t+0.08);src.connect(flt);flt.connect(g);g.connect(master);src.start(t);bgmNodes.push(src,flt,g);}}
+
+  // HH
+  for(let beat=0;beat<96;beat++){if(beat%2===0){const t=now+beat*bl*0.5;const sz=audioCtx.sampleRate*0.03;const buf=audioCtx.createBuffer(1,sz,audioCtx.sampleRate);const d=buf.getChannelData(0);for(let i=0;i<sz;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sz*0.03));const src=audioCtx.createBufferSource();src.buffer=buf;const flt=audioCtx.createBiquadFilter();flt.type='highpass';flt.frequency.value=5000;const g=audioCtx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.03,t+0.002);g.gain.exponentialRampToValueAtTime(0.001,t+0.03);src.connect(flt);flt.connect(g);g.connect(master);src.start(t);bgmNodes.push(src,flt,g);}}
+
+  bgmPlaying=true;
+}
+
+function stopBGM(){bgmNodes.forEach(n=>{try{n.stop?.()}catch(e){}try{n.disconnect?.()}catch(e){}});bgmNodes=[];}
+
+document.addEventListener('click', ()=>{
+  if(!bgmPlaying) startBGM();
+}, {once:true});
+
+// ========== GAME FUNCTIONS ==========
+function pickWord() {
+  const idx = Math.floor(Math.random() * wordBank.length);
+  const w = wordBank[idx];
+  currentWord = w.word;
+  currentHints = [...w.hints];
+  currentScoring = [...w.scoring];
+}
+
+function scoreGuess(guess) {
+  const g = guess.trim();
+  if (!g) return 0;
+
+  // Exact match
+  if (g === currentWord) return 99;
+
+  // Check scoring patterns
+  for (const s of currentScoring) {
+    if (g.includes(s.pattern) || s.pattern.includes(g)) {
+      return s.score;
+    }
+  }
+
+  // Character-level fuzzy match
+  let matchChars = 0;
+  for (const c of g) {
+    if (currentWord.includes(c)) matchChars++;
+  }
+  const similarity = matchChars / Math.max(g.length, currentWord.length);
+  return Math.floor(similarity * 18) + 2;
+}
+
+function setMascotState(state) {
+  $mascot.className = 'mascot';
+  $mBody.className = 'm-body';
+  $sweat1.style.display = 'none';
+  $sweat2.style.display = 'none';
+
+  // Reset eyes
+  $mEyes.innerHTML = '<div class="m-eye"></div><div class="m-eye"></div>';
+
+  switch(state) {
+    case 'think':
+      $mascot.classList.add('think'); // slowed bounce
+      $mBody.style.background = '#FFA726';
+      $mMouth.innerHTML = '<div class="mouth-flat"></div>';
+      $sweat1.style.display = 'block';
+      break;
+    case 'wrong':
+      $mascot.classList.add('wrong');
+      $mBody.classList.add('wrong-c');
+      $mEyes.innerHTML = '<div class="eye-x"></div><div class="eye-x"></div>';
+      $mMouth.innerHTML = '<div class="mouth-dizzy"></div>';
+      break;
+    case 'close':
+      $mascot.classList.add('close');
+      $mBody.classList.add('close-c');
+      $mEyes.innerHTML = '<div class="eye-star">⭐</div><div class="eye-star">⭐</div>';
+      $mMouth.innerHTML = '<div class="mouth-open"></div>';
+      break;
+    case 'win':
+      $mascot.classList.add('win');
+      $mBody.classList.add('win-c');
+      $mEyes.innerHTML = '<div class="eye-star">⭐</div><div class="eye-star">⭐</div>';
+      $mMouth.innerHTML = '<div class="mouth-open"></div>';
+      break;
+    default: // normal
+      $mBody.style.background = '#4CAF50';
+      $mMouth.innerHTML = '<div class="mouth-smile"></div>';
+  }
+}
+
+function setSpeech(text) {
+  $speech.innerHTML = text;
+}
+
+function updateScoreDisplay(score, animate=true) {
+  $scoreNum.textContent = score === 0 ? '?' : score;
+  $scoreRing.className = 'score-ring';
+  $scoreNum.className = 'score-num';
+  $scoreLabel.textContent = score === 0 ? '等待猜测' : score >= 99 ? '🎉 猜对!' : score >= 80 ? '🔥 接近!' : score >= 40 ? '👀 有点近' : '❄️ 不太对';
+
+  if (score >= 99) {
+    $scoreRing.classList.add('win-ring');
+    $scoreNum.style.color = 'var(--lime)';
+    $scoreLabel.style.color = 'var(--lime)';
+    $scoreLabel.style.fontWeight = '900';
+  } else if (score >= 80) {
+    $scoreRing.classList.add('hot');
+    $scoreNum.style.color = 'var(--orange)';
+    $scoreLabel.style.color = 'var(--orange)';
+  } else if (score >= 40) {
+    $scoreNum.style.color = '#666';
+  } else if (score > 0) {
+    $scoreNum.style.color = '#aaa';
+  }
+
+  if (animate && score > 0) {
+    $scoreNum.classList.add('animate');
+    setTimeout(() => $scoreNum.classList.remove('animate'), 400);
+  }
+}
+
+function resetScoreDisplay() {
+  $scoreNum.textContent = '?';
+  $scoreNum.style.color = '';
+  $scoreRing.className = 'score-ring';
+  $scoreNum.className = 'score-num';
+  $scoreLabel.textContent = '等待猜测';
+  $scoreLabel.style.color = '';
+  $scoreLabel.style.fontWeight = '';
+}
+
+function updateHints() {
+  $hintLevel.textContent = hintLevel + 1;
+  $hintText.innerHTML = currentHints[hintLevel];
+  document.getElementById('dot'+(hintLevel+1)).classList.add('on');
+}
+
+function addGuessTag(guess, score) {
+  let cls = score >= 99 ? 'win-tag' : score >= 80 ? 'high' : score >= 40 ? 'mid' : 'low';
+  const tag = document.createElement('span');
+  tag.className = 'guess-tag ' + cls;
+  tag.innerHTML = `${guess} <b>${score}</b>`;
+  $guessLog.appendChild(tag);
+}
+
+function clearGuessLog() {
+  $guessLog.innerHTML = '';
+}
+
+function spawnConfetti() {
+  const emojis = ['⭐','💫','🍉','✨','🎉','💥','🔥','👑','🌟','💯'];
+  for (let i = 0; i < 15; i++) {
+    const el = document.createElement('span');
+    el.className = 'confetti';
+    el.style.cssText = `--cx:${5+Math.random()*90}%;--cf:${1.5+Math.random()*1.5}s;--cd:${Math.random()*0.6}s;--cs:${16+Math.random()*16}px`;
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    $confettiContainer.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+function spawnParticles() {
+  const colors = ['var(--yellow)','var(--pink)','var(--lime)','var(--cyan)','var(--orange)'];
+  const burst = document.createElement('div');
+  burst.className = 'particle-burst';
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (i/12)*Math.PI*2;
+    const dist = 40 + Math.random() * 50;
+    p.style.cssText = `--px:${Math.cos(angle)*dist}px;--py:${Math.sin(angle)*dist}px;--pr:${Math.random()*360}deg;--pa:${Math.random()*0.15}s;--pc:${colors[Math.floor(Math.random()*colors.length)]}`;
+    burst.appendChild(p);
+  }
+  document.getElementById('phone').appendChild(burst);
+  setTimeout(() => burst.remove(), 1000);
+}
+
+function spawnSparkles() {
+  for (let i = 0; i < 6; i++) {
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    const colors = ['var(--yellow)','var(--lime)','var(--pink)','var(--cyan)'];
+    el.style.cssText = `--st:${10+Math.random()*75}%;--sl:${5+Math.random()*88}%;--sw:${3+Math.random()*6}px;--sf:${1.2+Math.random()*2}s;--sa:${Math.random()*1.2}s;--sx:${3+Math.random()*6}px;--sy:${-3-Math.random()*6}px;--sc:${colors[Math.floor(Math.random()*colors.length)]}`;
+    $sparkleContainer.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  }
+}
+
+function spawnDanmaku(msgs) {
+  msgs.forEach((msg, i) => {
+    const el = document.createElement('span');
+    el.className = 'danmaku-msg';
+    const colors = ['rgba(255,91,155,0.85)','rgba(0,0,0,0.78)','rgba(180,76,255,0.82)','rgba(0,224,255,0.8)','rgba(57,255,20,0.82)','rgba(255,107,53,0.82)'];
+    el.style.cssText = `--dy:${8+Math.random()*60}%;--dd:${5+Math.random()*4}s;--da:${i*0.6+Math.random()}s;--db:${colors[Math.floor(Math.random()*colors.length)]};--df:${11+Math.random()*5}px`;
+    el.textContent = msg;
+    $danmakuLayer.appendChild(el);
+    setTimeout(() => el.remove(), 8000);
+  });
+}
+
+function screenShake() {
+  $phone.style.animation = 'screenShake 0.35s ease-out';
+  setTimeout(() => $phone.style.animation = '', 350);
+}
+
+// ========== COOLDOWN ==========
+function startCooldown() {
+  isCooldown = true;
+  $inputRow.style.display = 'none';
+  $cooldownOverlay.style.display = 'flex';
+  $guessInput.disabled = true;
+  $guessBtn.disabled = true;
+
+  let count = 5;
+  $cooldownNum.textContent = count;
+  sfxTick();
+
+  const interval = setInterval(() => {
+    count--;
+    if (count <= 0) {
+      clearInterval(interval);
+      endCooldown();
+    } else {
+      $cooldownNum.textContent = count;
+      sfxTick();
+    }
+  }, 1000);
+}
+
+function endCooldown() {
+  isCooldown = false;
+  $inputRow.style.display = 'flex';
+  $cooldownOverlay.style.display = 'none';
+  $guessInput.disabled = false;
+  $guessBtn.disabled = false;
+  $guessInput.focus();
+  sfxGo();
+  setMascotState('think');
+  setSpeech('好！再猜一次！<br><span style="font-size:10px">这次肯定对</span>');
+}
+
+// ========== MAIN GAME ACTION ==========
+function handleGuess() {
+  if (isCooldown || isGameOver) return;
+
+  const guess = $guessInput.value.trim();
+  if (!guess) return;
+
+  sfxType();
+  const score = scoreGuess(guess);
+  guesses.push({ guess, score });
+  guessCount++;
+
+  // Play score sound
+  sfxScore(score);
+
+  // Update display
+  updateScoreDisplay(score, true);
+  addGuessTag(guess, score);
+
+  // Update progress
+  const guessesNeededForHint = 3;
+  const progressInCurrentSegment = guessCount % guessesNeededForHint;
+  $progressWrap.style.display = 'block';
+  $progressBar.style.width = ((progressInCurrentSegment / guessesNeededForHint) * 100) + '%';
+  $progressText.textContent = `${progressInCurrentSegment}/${guessesNeededForHint}次猜测`;
+
+  // Check if hint should upgrade
+  if (guessCount % guessesNeededForHint === 0 && hintLevel < 2) {
+    hintLevel++;
+    updateHints();
+    sfxHint();
+    $progressBar.style.width = '0%';
+    spawnDanmaku(['💡 新提示解锁!', '来了来了']);
+  }
+
+  // React based on score
+  if (score >= 99) {
+    // WIN!
+    handleWin();
+  } else if (score >= 80) {
+    // Close!
+    setMascotState('close');
+    setSpeech('卧槽！！就差一点！！<br><span style="font-size:10px">再想想再想想 🥵</span>');
+    spawnSparkles();
+    spawnDanmaku(['🔥 快对了!', '就差亿点点', '🐮 牛啊']);
+    startCooldown();
+  } else if (score >= 40) {
+    setMascotState('think');
+    setSpeech('嗯...有点接近了<br><span style="font-size:10px">换个角度想想 🤔</span>');
+    startCooldown();
+  } else {
+    setMascotState('wrong');
+    setSpeech('啥玩意啊！！<br><span style="font-size:10px">完全不沾边 😤</span>');
+    screenShake();
+    spawnDanmaku(['😂 太菜了', '这都猜不到?']);
+    startCooldown();
+  }
+
+  // Show other player guess sometimes
+  if (Math.random() < 0.5) {
+    const otherGuesses = ['西瓜 · 96分 ✓','哈密瓜 · 32分','甜瓜 · 62分','香瓜 · 45分'];
+    const og = otherGuesses[Math.floor(Math.random() * otherGuesses.length)];
+    $otherGuess.style.display = 'block';
+    $otherGuess.innerHTML = `👀 别人刚猜的：<b>${og}</b>`;
+  }
+
+  $guessInput.value = '';
+}
+
+function handleWin() {
+  isGameOver = true;
+  setMascotState('win');
+  setSpeech('<span style="font-size:15px">卧槽牛逼！！！</span><br><span style="font-size:11px">我就是猜词之王 👑</span>');
+  $scoreRing.classList.add('win-ring');
+  $scoreNum.style.color = 'var(--lime)';
+  $scoreLabel.textContent = '🎉 猜对!';
+  $scoreLabel.style.color = 'var(--lime)';
+  $scoreLabel.style.fontWeight = '900';
+  $gameStatus.innerHTML = '✅ 猜对!';
+  $gameStatus.style.color = 'var(--lime)';
+  $gameStatus.style.fontWeight = '900';
+
+  $inputRow.style.display = 'none';
+  $cooldownOverlay.style.display = 'none';
+  $winCard.style.display = 'block';
+  $guessInput.disabled = true;
+  $guessBtn.disabled = true;
+
+  spawnConfetti();
+  spawnParticles();
+  spawnSparkles();
+  screenShake();
+  spawnDanmaku(['🎉 牛批!!!','999999','🏆 大佬带带我','太强了吧','👑 王!','这就是大佬吗']);
+  setSpeech('<span style="font-size:15px">卧槽牛逼！！！</span><br><span style="font-size:11px">我就是猜词之王 👑</span>');
+}
+
+function resetGame() {
+  isGameOver = false;
+  isCooldown = false;
+  guesses = [];
+  guessCount = 0;
+  hintLevel = 0;
+
+  pickWord();
+  resetScoreDisplay();
+  clearGuessLog();
+  $guessLog.innerHTML = '<span style="font-size:11px;color:#bbb">还没开始猜呢...</span>';
+
+  setMascotState('normal');
+  setSpeech('来！猜这个词是啥？');
+
+  updateHints();
+  $dot1.classList.add('on');
+  $dot2.classList.remove('on');
+  $dot3.classList.remove('on');
+
+  $winCard.style.display = 'none';
+  $inputRow.style.display = 'flex';
+  $cooldownOverlay.style.display = 'none';
+  $guessInput.disabled = false;
+  $guessBtn.disabled = false;
+  $guessInput.value = '';
+  $progressWrap.style.display = 'none';
+  $progressBar.style.width = '0%';
+  $otherGuess.style.display = 'none';
+
+  $gameStatus.innerHTML = '🟢 游戏中';
+  $gameStatus.style.color = '';
+  $gameStatus.style.fontWeight = '';
+
+  $roundBadge.textContent = `第 ${roundNum} 轮`;
+
+  $confettiContainer.innerHTML = '';
+  $sparkleContainer.innerHTML = '';
+
+  $guessInput.focus();
+}
+
+// ========== EVENT LISTENERS ==========
+$guessBtn.addEventListener('click', handleGuess);
+$guessInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') handleGuess();
+});
+document.getElementById('nextRoundBtn').addEventListener('click', () => {
+  roundNum++;
+  resetGame();
+});
+document.getElementById('restartBtn').addEventListener('click', () => {
+  roundNum = 1;
+  resetGame();
+});
+
+// ========== INIT ==========
+pickWord();
+updateHints();
+setMascotState('normal');
+$guessInput.focus();
+
+// Initial danmaku
+spawnDanmaku(['🔥 这题我会!', '有人猜出来了吗', '🤔 到底是啥']);
+
+console.log('🍉 瓜瓜猜词 · 可玩原型已就绪');
+console.log('💡 提示：目标词跟"夏天""水果"有关...');
+console.log('🎮 在输入框里打字猜词，按回车或点"猜！"按钮');
+</script>
+</body>
+</html>

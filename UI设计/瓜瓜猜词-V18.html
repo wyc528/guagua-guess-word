@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V18 孟菲斯几何 — 瓜瓜猜词</title>
+<style>
+/* ============================================================
+   V18 孟菲斯几何 — Memphis Design / Geometric Abstract
+   反卡片 · 反圆角 · 反渐变 · 每屏不同构图
+   ============================================================ */
+
+:root {
+  --white: #FFFFFF;
+  --light: #F5F5F5;
+  --coral: #FF6B6B;
+  --mint: #4ECDC4;
+  --yellow: #FFE66D;
+  --blue: #6C5CE7;
+  --pink: #FF6B9D;
+  --ink: #1A1A1A;
+  --orange: #FF8E53;
+  --lime: #A8E05F;
+  --gold: #FFD93D;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: #1A1A1A;
+  font-family: 'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;
+  display:flex; flex-direction:column; align-items:center;
+  padding:20px 0 40px;
+}
+
+/* ---- Theme Label ---- */
+.theme-label {
+  color:var(--mint); font-size:13px; letter-spacing:4px;
+  font-weight:900; margin-bottom:16px;
+  border:2px solid var(--mint); padding:6px 20px;
+  text-align:center;
+}
+
+/* ---- 4×2 Grid ---- */
+.screens-grid {
+  display:grid;
+  grid-template-columns:repeat(4, 390px);
+  grid-template-rows:repeat(2, 844px);
+  gap:16px;
+}
+
+.screen {
+  width:390px; height:844px;
+  overflow:hidden;
+  position:relative;
+}
+/* Each screen gets its own solid bg via inline style or class */
+.screen[data-screen="home"]     { background:var(--white); }
+.screen[data-screen="game"]      { background:var(--light); }
+.screen[data-screen="wrong"]    { background:var(--white); }
+.screen[data-screen="close"]    { background:var(--white); }
+.screen[data-screen="win"]      { background:var(--yellow); }
+.screen[data-screen="global"]   { background:var(--light); }
+.screen[data-screen="area"]     { background:var(--white); }
+.screen[data-screen="profile"]  { background:var(--light); }
+
+/* ============================================================
+   KEYFRAME ANIMATIONS
+   ============================================================ */
+
+@keyframes float {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  25% { transform:translateY(-12px) rotate(2deg); }
+  75% { transform:translateY(8px) rotate(-2deg); }
+}
+
+@keyframes squiggle {
+  0%,100% { transform:translateX(0); }
+  25% { transform:translateX(6px); }
+  50% { transform:translateX(-4px); }
+  75% { transform:translateX(3px); }
+}
+
+@keyframes rotate3d {
+  0% { transform:perspective(400px) rotateY(0deg) rotateX(0deg); }
+  50% { transform:perspective(400px) rotateY(15deg) rotateX(5deg); }
+  100% { transform:perspective(400px) rotateY(0deg) rotateX(0deg); }
+}
+
+@keyframes popIn {
+  0% { transform:scale(0); opacity:0; }
+  60% { transform:scale(1.2); opacity:1; }
+  80% { transform:scale(0.9); }
+  100% { transform:scale(1); opacity:1; }
+}
+
+@keyframes starburstPulse {
+  0%,100% { transform:scale(1) rotate(0deg); }
+  50% { transform:scale(1.08) rotate(3deg); }
+}
+
+@keyframes dmFly {
+  0% { transform:translateX(390px); opacity:1; }
+  85% { opacity:1; }
+  100% { transform:translateX(-420px); opacity:0; }
+}
+
+@keyframes confettiFall {
+  0% { transform:translateY(-60px) rotate(0deg); opacity:1; }
+  100% { transform:translateY(900px) rotate(720deg); opacity:0; }
+}
+
+@keyframes actionLinePulse {
+  0%,100% { opacity:0.4; transform:scaleX(1); }
+  50% { opacity:1; transform:scaleX(1.3); }
+}
+
+@keyframes dotPulse {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.5); }
+}
+
+@keyframes wiggle {
+  0%,100% { transform:rotate(0deg) translate(0,0); }
+  25% { transform:rotate(1.5deg) translate(2px,-2px); }
+  50% { transform:rotate(-1deg) translate(-2px,2px); }
+  75% { transform:rotate(0.5deg) translate(1px,1px); }
+}
+
+@keyframes spinSlow {
+  0% { transform:rotate(0deg); }
+  100% { transform:rotate(360deg); }
+}
+
+@keyframes zigZag {
+  0%,100% { transform:translateX(0); }
+  50% { transform:translateX(8px); }
+}
+
+@keyframes explodeIn {
+  0% { transform:scale(0) rotate(-30deg); opacity:0; }
+  50% { transform:scale(1.3) rotate(5deg); opacity:1; }
+  100% { transform:scale(1) rotate(0deg); opacity:1; }
+}
+
+@keyframes shakeX {
+  0%,100% { transform:translateX(0); }
+  20% { transform:translateX(-6px); }
+  40% { transform:translateX(6px); }
+  60% { transform:translateX(-4px); }
+  80% { transform:translateX(4px); }
+}
+
+@keyframes bounceUpDown {
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-16px); }
+}
+
+/* ============================================================
+   DANMAKU SYSTEM
+   ============================================================ */
+
+.dm-layer {
+  position:absolute; inset:0; z-index:50;
+  pointer-events:none; overflow:hidden;
+}
+
+.dm {
+  position:absolute; white-space:nowrap;
+  font-size:14px; font-weight:900;
+  animation:dmFly linear infinite;
+  text-shadow:1px 1px 0 rgba(0,0,0,0.15);
+}
+
+.dm-coral  { color:var(--coral); }
+.dm-mint   { color:var(--mint); }
+.dm-yellow { color:#D4A017; }
+.dm-blue   { color:var(--blue); }
+.dm-pink   { color:var(--pink); }
+.dm-black  { color:var(--ink); }
+
+/* ============================================================
+   SHARED GEOMETRIC UTILITIES
+   ============================================================ */
+
+.geo-circle {
+  border-radius:0; /* sharp */
+  border:3px solid var(--ink);
+}
+
+.geo-triangle {
+  width:0; height:0;
+  border-left:30px solid transparent;
+  border-right:30px solid transparent;
+  border-bottom:50px solid var(--coral);
+}
+
+/* Thick outline text trick */
+.text-outline {
+  text-shadow:
+    -2px -2px 0 var(--ink),
+     2px -2px 0 var(--ink),
+    -2px  2px 0 var(--ink),
+     2px  2px 0 var(--ink),
+    -2px  0   0 var(--ink),
+     2px  0   0 var(--ink),
+     0   -2px 0 var(--ink),
+     0    2px 0 var(--ink);
+}
+
+.text-outline-thin {
+  text-shadow:
+    -1px -1px 0 var(--ink),
+     1px -1px 0 var(--ink),
+    -1px  1px 0 var(--ink),
+     1px  1px 0 var(--ink);
+}
+
+/* Squiggly underline */
+.squiggle-underline {
+  text-decoration:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='6'%3E%3Cpath d='M0 5 Q5 0 10 5 Q15 10 20 5' stroke='%231A1A1A' stroke-width='2' fill='none'/%3E%3C/svg%3E") repeat-x bottom;
+  background-size:14px 7px;
+  padding-bottom:8px;
+}
+
+.marker-underline {
+  text-decoration:none;
+  background:linear-gradient(transparent 55%, var(--yellow) 55%);
+  padding-bottom:2px;
+}
+
+/* ============================================================
+   SCREEN 0: HOME — Diagonal Split + Geometric Collage
+   ============================================================ */
+
+.s0-bg-shapes .s0-shape {
+  position:absolute; pointer-events:none;
+}
+
+.s0-zigzag-path {
+  position:absolute; right:20px; bottom:120px; width:120px; height:200px;
+}
+
+.s0-zigzag-path svg { width:100%; height:100%; }
+
+.s0-mascot-circle {
+  position:absolute; left:40px; top:80px;
+  width:160px; height:160px;
+  border:5px solid var(--ink);
+  background:var(--mint);
+  display:flex; align-items:center; justify-content:center;
+  animation:float 4s ease-in-out infinite;
+  transform:rotate(-2deg);
+}
+
+.s0-mascot-circle .mascot-emoji {
+  font-size:70px;
+}
+
+.s0-mascot-circle::after {
+  content:''; position:absolute;
+  top:-10px; left:-10px; right:-10px; bottom:-10px;
+  border:2px dashed var(--ink);
+  animation:rotate3d 6s ease-in-out infinite;
+}
+
+.s0-title-block {
+  position:absolute; right:30px; top:70px;
+  transform:rotate(3deg);
+  text-align:right;
+}
+
+.s0-title-block h1 {
+  font-size:38px; font-weight:900; color:var(--ink);
+  letter-spacing:2px; line-height:1.1;
+}
+
+.s0-title-block .s0-sub {
+  font-size:13px; color:var(--pink); font-weight:900;
+  letter-spacing:4px; margin-top:2px;
+}
+
+.s0-start-btn {
+  position:absolute; right:40px; bottom:120px;
+  width:0; height:0;
+  border-left:65px solid transparent;
+  border-right:65px solid transparent;
+  border-bottom:100px solid var(--coral);
+  cursor:pointer;
+  filter:drop-shadow(4px 4px 0 var(--ink));
+  animation:popIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  animation-delay:0.3s;
+  z-index:10;
+}
+
+.s0-start-btn::after {
+  content:'开始游戏';
+  position:absolute; top:48px; left:-40px;
+  font-size:15px; font-weight:900; color:var(--ink);
+  white-space:nowrap;
+  text-shadow:1px 1px 0 rgba(255,255,255,0.6);
+}
+
+.s0-polka-bar {
+  position:absolute; left:0; right:0; bottom:40px;
+  height:30px;
+  background-image:radial-gradient(var(--ink) 3px, transparent 3px);
+  background-size:20px 20px;
+  opacity:0.25;
+}
+
+.s0-checker-accent {
+  position:absolute; right:-5px; top:260px;
+  width:50px; height:50px;
+  background:conic-gradient(var(--pink) 0deg 90deg, var(--white) 90deg 180deg, var(--pink) 180deg 270deg, var(--white) 270deg 360deg);
+  background-size:25px 25px;
+  border:2px solid var(--ink);
+  animation:spinSlow 12s linear infinite;
+}
+
+.s0-squiggle-divider {
+  position:absolute; left:30px; right:30px; top:290px; height:14px;
+  overflow:visible;
+}
+
+.s0-squiggle-divider svg { width:100%; height:100%; }
+
+/* ============================================================
+   SCREEN 1: GAME — Comic Action Scene
+   ============================================================ */
+
+.s1-action-lines {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  overflow:hidden;
+}
+
+.s1-action-line {
+  position:absolute;
+  height:3px; background:var(--ink);
+  transform-origin:left center;
+  animation:actionLinePulse 1.5s ease-in-out infinite;
+}
+
+.s1-starburst-hint {
+  position:absolute; top:130px; left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+}
+
+.s1-starburst-hint .hint-text {
+  position:relative; z-index:2;
+  font-size:38px; font-weight:900; color:var(--yellow);
+  text-shadow:
+    -2px -2px 0 var(--ink), 2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink), 2px 2px 0 var(--ink);
+  text-align:center;
+  animation:starburstPulse 2s ease-in-out infinite;
+}
+
+.s1-category-tag {
+  position:absolute; top:210px; left:50%; transform:translateX(-50%) rotate(-2deg);
+  font-size:13px; font-weight:900; color:var(--ink);
+  background:var(--yellow);
+  padding:4px 14px;
+  border:2px solid var(--ink);
+  z-index:5;
+}
+
+.s1-parallelogram-input {
+  position:absolute; left:40px; right:40px; bottom:80px; height:56px;
+  background:var(--white);
+  border:4px solid var(--ink);
+  transform:skewX(-8deg);
+  display:flex; align-items:center;
+  z-index:5;
+}
+
+.s1-parallelogram-input .input-inner {
+  transform:skewX(8deg);
+  margin-left:24px;
+  font-size:18px; color:var(--ink); font-weight:700;
+}
+
+.s1-score-circle {
+  position:absolute; left:30px; top:40px;
+  width:68px; height:68px;
+  border:4px solid var(--ink); background:var(--coral);
+  display:flex; align-items:center; justify-content:center;
+  animation:starburstPulse 1.8s ease-in-out infinite;
+  z-index:5;
+}
+
+.s1-score-circle .score-num {
+  font-size:24px; font-weight:900; color:var(--white);
+  text-shadow:1px 1px 0 var(--ink);
+}
+
+.s1-chips-area {
+  position:absolute; left:20px; right:20px; bottom:170px;
+  display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+  z-index:5;
+}
+
+.s1-chip {
+  background:var(--mint); color:var(--ink);
+  font-size:13px; font-weight:900;
+  padding:7px 14px;
+  border:2px solid var(--ink);
+  transform:rotate(1deg);
+  cursor:pointer;
+}
+
+.s1-chip:nth-child(2) { background:var(--pink); transform:rotate(-1.5deg); }
+.s1-chip:nth-child(3) { background:var(--yellow); transform:rotate(0.5deg); }
+.s1-chip:nth-child(4) { background:var(--blue); color:var(--white); transform:rotate(-1deg); }
+.s1-chip:nth-child(5) { background:var(--coral); transform:rotate(2deg); }
+
+.s1-geo-float {
+  position:absolute; pointer-events:none; z-index:2;
+}
+
+.s1-triangle-accent {
+  position:absolute; right:25px; top:55px;
+  width:0; height:0;
+  border-left:20px solid transparent;
+  border-right:20px solid transparent;
+  border-bottom:30px solid var(--blue);
+  animation:rotate3d 3s ease-in-out infinite;
+}
+
+/* ============================================================
+   SCREEN 2: WRONG — Red Zigzag Slash
+   ============================================================ */
+
+.s2-zigzag-slash {
+  position:absolute; left:-30px; top:80px; width:480px; height:200px;
+  z-index:2; pointer-events:none;
+}
+
+.s2-zigzag-slash svg { width:100%; height:100%; }
+
+.s2-big-number {
+  position:absolute; left:50%; top:280px;
+  transform:translateX(-50%) rotate(-3deg);
+  font-size:140px; font-weight:900; color:var(--ink);
+  z-index:3;
+}
+
+.s2-slap-text {
+  position:absolute; left:50%; top:440px;
+  transform:translateX(-50%) rotate(8deg);
+  font-size:56px; font-weight:900; color:var(--coral);
+  text-shadow:
+    -3px -3px 0 var(--ink), 3px -3px 0 var(--ink),
+    -3px 3px 0 var(--ink), 3px 3px 0 var(--ink);
+  animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  animation-delay:0.2s;
+  z-index:3;
+}
+
+.s2-impact-marks {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+}
+
+.s2-impact-mark {
+  position:absolute;
+  width:50px; height:50px;
+  border:3px solid var(--coral);
+  animation:popIn 0.3s ease-out both;
+}
+
+.s2-impact-mark:nth-child(1) { left:60px; top:350px; animation-delay:0.1s; }
+.s2-impact-mark:nth-child(2) { right:80px; top:380px; animation-delay:0.2s; }
+.s2-impact-mark:nth-child(3) { left:140px; top:500px; animation-delay:0.3s; }
+
+.s2-doodle-line {
+  position:absolute; left:30px; right:30px; bottom:100px; height:8px;
+  z-index:3;
+}
+
+.s2-doodle-line svg { width:100%; height:100%; }
+
+.s2-retry-triangle {
+  position:absolute; left:50%; bottom:50px; transform:translateX(-50%);
+  width:0; height:0;
+  border-left:35px solid transparent;
+  border-right:35px solid transparent;
+  border-bottom:55px solid var(--mint);
+  filter:drop-shadow(3px 3px 0 var(--ink));
+  z-index:5;
+  animation:wiggle 1.5s ease-in-out infinite;
+}
+
+.s2-retry-triangle::after {
+  content:'再来';
+  position:absolute; top:22px; left:-10px;
+  font-size:13px; font-weight:900; color:var(--ink);
+  white-space:nowrap;
+}
+
+.s2-coral-dots {
+  position:absolute; right:30px; top:60px;
+  width:80px; height:80px;
+  background-image:radial-gradient(var(--coral) 4px, transparent 4px);
+  background-size:16px 16px;
+  transform:rotate(3deg);
+}
+
+/* ============================================================
+   SCREEN 3: CLOSE — Tension Target Rings
+   ============================================================ */
+
+.s3-concentric-rings {
+  position:absolute; left:50%; top:220px;
+  transform:translate(-50%, -50%);
+  z-index:3;
+}
+
+.s3-ring {
+  position:absolute; border:3px solid var(--ink);
+  border-radius:0;
+  left:50%; top:50%; transform:translate(-50%, -50%);
+}
+
+.s3-ring:nth-child(1) { width:240px; height:240px; border-color:var(--mint); }
+.s3-ring:nth-child(2) { width:190px; height:190px; border-color:var(--blue); }
+.s3-ring:nth-child(3) { width:140px; height:140px; border-color:var(--pink); }
+.s3-ring:nth-child(4) { width:90px; height:90px; border-color:var(--ink); background:var(--yellow); }
+
+.s3-ring-inner {
+  position:absolute; left:50%; top:50%; transform:translate(-50%, -50%);
+  font-size:52px; font-weight:900; color:var(--ink);
+  z-index:4;
+}
+
+.s3-almost-tag {
+  position:absolute; left:50%; top:330px;
+  transform:translateX(-50%) rotate(-2deg);
+  font-size:16px; font-weight:900; color:var(--gold);
+  text-shadow:
+    -1px -1px 0 var(--ink), 1px -1px 0 var(--ink),
+    -1px 1px 0 var(--ink), 1px 1px 0 var(--ink);
+  letter-spacing:3px;
+  z-index:4;
+}
+
+.s3-speed-lines {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+}
+
+.s3-speed-line {
+  position:absolute;
+  height:3px; background:var(--ink);
+  transform-origin:195px 220px;
+  animation:actionLinePulse 1.2s ease-in-out infinite;
+}
+
+.s3-starburst-cluster {
+  position:absolute; inset:0; pointer-events:none; z-index:2;
+}
+
+.s3-starburst {
+  position:absolute;
+  width:0; height:0;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  border-bottom:20px solid var(--gold);
+  animation:starburstPulse 1.6s ease-in-out infinite;
+}
+
+.s3-starburst:nth-child(1) { left:60px; top:160px; }
+.s3-starburst:nth-child(2) { right:70px; top:200px; animation-delay:0.4s; }
+.s3-starburst:nth-child(3) { left:100px; top:340px; animation-delay:0.8s; }
+.s3-starburst:nth-child(4) { right:100px; top:310px; animation-delay:1.2s; }
+
+.s3-guess-display {
+  position:absolute; left:40px; top:50px;
+  font-size:15px; font-weight:900; color:var(--ink);
+  border:2px solid var(--ink); background:var(--white);
+  padding:6px 14px; transform:rotate(-1deg);
+  z-index:4;
+}
+
+.s3-stripe-bar {
+  position:absolute; right:20px; bottom:80px;
+  width:100px; height:200px;
+  background:repeating-linear-gradient(
+    45deg, var(--yellow), var(--yellow) 8px,
+    var(--white) 8px, var(--white) 16px
+  );
+  border:3px solid var(--ink);
+  z-index:2;
+  transform:rotate(2deg);
+}
+
+/* ============================================================
+   SCREEN 4: WIN — Explosion Celebration
+   ============================================================ */
+
+.s4-bg-polka {
+  position:absolute; inset:0;
+  background-image:radial-gradient(var(--ink) 3px, transparent 3px);
+  background-size:22px 22px;
+  opacity:0.15;
+  z-index:0;
+}
+
+.s4-explosion-burst {
+  position:absolute; left:50%; top:240px;
+  transform:translate(-50%, -50%);
+  z-index:5;
+}
+
+.s4-explosion-burst .burst-center {
+  width:160px; height:160px;
+  background:var(--white);
+  border:5px solid var(--ink);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  animation:explodeIn 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+
+.s4-explosion-burst .burst-score {
+  font-size:64px; font-weight:900; color:var(--coral);
+  text-shadow:
+    -2px -2px 0 var(--ink), 2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink), 2px 2px 0 var(--ink);
+}
+
+.s4-explosion-burst .burst-label {
+  font-size:16px; font-weight:900; color:var(--ink);
+  letter-spacing:4px;
+}
+
+.s4-burst-rays {
+  position:absolute; left:50%; top:240px;
+  width:300px; height:300px;
+  transform:translate(-50%, -50%);
+  pointer-events:none; z-index:3;
+}
+
+.s4-burst-rays svg { width:100%; height:100%; }
+
+.s4-precise-char {
+  position:absolute; left:50%; top:380px;
+  transform:translateX(-50%);
+  font-size:90px; font-weight:900; color:var(--blue);
+  text-shadow:
+    -3px -3px 0 var(--ink), 3px -3px 0 var(--ink),
+    -3px 3px 0 var(--ink), 3px 3px 0 var(--ink);
+  z-index:5;
+  animation:popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  animation-delay:0.4s;
+}
+
+.s4-confetti-container {
+  position:absolute; inset:0; pointer-events:none; z-index:6;
+}
+
+.s4-confetti {
+  position:absolute;
+  animation:confettiFall 3s ease-in infinite;
+}
+
+.s4-confetti.triangle {
+  width:0; height:0;
+  border-left:8px solid transparent;
+  border-right:8px solid transparent;
+  border-bottom:14px solid var(--coral);
+}
+
+.s4-confetti.circle {
+  width:10px; height:10px;
+  background:var(--mint);
+  border:2px solid var(--ink);
+}
+
+.s4-confetti.square {
+  width:10px; height:10px;
+  background:var(--pink);
+  border:2px solid var(--ink);
+  transform:rotate(45deg);
+}
+
+.s4-badge-99 {
+  position:absolute; right:30px; top:55px;
+  width:80px; height:80px;
+  background:var(--coral);
+  border:4px solid var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  transform:rotate(5deg);
+  animation:wiggle 0.8s ease-in-out infinite;
+  z-index:5;
+}
+
+.s4-badge-99 span {
+  font-size:32px; font-weight:900; color:var(--white);
+  text-shadow:2px 2px 0 var(--ink);
+}
+
+.s4-combo-text {
+  position:absolute; left:50%; bottom:100px;
+  transform:translateX(-50%);
+  font-size:18px; font-weight:900; color:var(--ink);
+  letter-spacing:2px;
+  z-index:5;
+}
+
+/* ============================================================
+   SCREEN 5: GLOBAL RANK — Podium Pedestals
+   ============================================================ */
+
+.s5-bg-stripes {
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(
+    0deg, transparent, transparent 18px,
+    rgba(0,0,0,0.03) 18px, rgba(0,0,0,0.03) 20px
+  );
+  z-index:0; pointer-events:none;
+}
+
+.s5-podium-area {
+  position:absolute; left:30px; right:30px; top:200px;
+  display:flex; align-items:flex-end; justify-content:center;
+  gap:12px;
+  z-index:3;
+}
+
+.s5-pedestal {
+  border:4px solid var(--ink);
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:flex-end;
+  padding-bottom:14px;
+  position:relative;
+}
+
+.s5-pedestal.rank-1 {
+  width:120px; height:220px;
+  background:var(--yellow);
+}
+
+.s5-pedestal.rank-2 {
+  width:100px; height:170px;
+  background:var(--light);
+  border-color:var(--blue);
+}
+
+.s5-pedestal.rank-3 {
+  width:100px; height:130px;
+  background:var(--white);
+  border-color:var(--coral);
+}
+
+.s5-pedestal .pedestal-score {
+  font-size:22px; font-weight:900; color:var(--ink);
+  line-height:1;
+}
+
+.s5-pedestal .pedestal-name {
+  font-size:12px; font-weight:700; color:var(--ink);
+  margin-top:2px;
+}
+
+.s5-crown {
+  position:absolute; top:-38px; left:50%; transform:translateX(-50%);
+  width:0; height:0;
+  border-left:18px solid transparent;
+  border-right:18px solid transparent;
+  border-bottom:30px solid var(--gold);
+  filter:drop-shadow(2px 2px 0 var(--ink));
+}
+
+.s5-rank-title {
+  position:absolute; left:50%; top:80px;
+  transform:translateX(-50%);
+  font-size:28px; font-weight:900; color:var(--ink);
+  letter-spacing:6px;
+}
+
+.s5-list-area {
+  position:absolute; left:30px; right:30px; top:460px;
+  display:flex; flex-direction:column; gap:8px;
+  z-index:3;
+}
+
+.s5-rank-row {
+  display:flex; align-items:center; gap:10px;
+  background:var(--white);
+  border:2px solid var(--ink);
+  padding:8px 12px;
+  height:38px;
+  position:relative;
+}
+
+.s5-rank-row .row-rank {
+  font-size:14px; font-weight:900; color:var(--ink);
+  width:24px; text-align:center;
+}
+
+.s5-rank-row .row-name {
+  font-size:13px; font-weight:700; color:var(--ink);
+  flex:1;
+}
+
+.s5-rank-row .row-score {
+  font-size:14px; font-weight:900; color:var(--coral);
+}
+
+.s5-rank-row .row-bar {
+  position:absolute; left:0; top:0; bottom:0;
+  z-index:-1; opacity:0.15;
+}
+
+.s5-stripe-bar-4 { background:repeating-linear-gradient(90deg, var(--mint), var(--mint) 6px, transparent 6px, transparent 12px); }
+.s5-stripe-bar-5 { background:repeating-linear-gradient(90deg, var(--pink), var(--pink) 6px, transparent 6px, transparent 12px); }
+.s5-stripe-bar-6 { background:repeating-linear-gradient(90deg, var(--yellow), var(--yellow) 6px, transparent 6px, transparent 12px); }
+.s5-stripe-bar-7 { background:repeating-linear-gradient(90deg, var(--blue), var(--blue) 6px, transparent 6px, transparent 12px); }
+
+.s5-geo-accent {
+  position:absolute; left:15px; top:440px;
+  width:20px; height:20px;
+  background:var(--coral);
+  border:2px solid var(--ink);
+  transform:rotate(45deg);
+  animation:rotate3d 3s ease-in-out infinite;
+  z-index:4;
+}
+
+/* ============================================================
+   SCREEN 6: AREA RANK — Map Pin / Location Theme
+   ============================================================ */
+
+.s6-large-pin {
+  position:absolute; left:50%; top:100px;
+  transform:translateX(-50%);
+  z-index:3;
+}
+
+.s6-large-pin .pin-body {
+  width:70px; height:70px;
+  background:var(--coral);
+  border:4px solid var(--ink);
+  border-radius:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:36px;
+}
+
+.s6-large-pin .pin-point {
+  width:0; height:0;
+  border-left:22px solid transparent;
+  border-right:22px solid transparent;
+  border-top:36px solid var(--coral);
+  filter:drop-shadow(3px 3px 0 var(--ink));
+  margin-left:13px;
+}
+
+.s6-city-label {
+  position:absolute; left:50%; top:220px;
+  transform:translateX(-50%);
+  font-size:22px; font-weight:900; color:var(--ink);
+  letter-spacing:4px;
+}
+
+.s6-neighborhood-grid {
+  position:absolute; left:25px; right:25px; top:280px;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+  z-index:3;
+}
+
+.s6-nb-box {
+  background:var(--white);
+  border:3px solid var(--ink);
+  padding:10px 6px;
+  text-align:center;
+  font-size:12px; font-weight:700; color:var(--ink);
+}
+
+.s6-nb-box:nth-child(1) { transform:rotate(2deg); background:var(--mint); }
+.s6-nb-box:nth-child(2) { transform:rotate(-1.5deg); background:var(--yellow); }
+.s6-nb-box:nth-child(3) { transform:rotate(3deg); background:var(--pink); }
+.s6-nb-box:nth-child(4) { transform:rotate(-2deg); }
+.s6-nb-box:nth-child(5) { transform:rotate(1deg); background:var(--blue); color:var(--white); }
+.s6-nb-box:nth-child(6) { transform:rotate(-3deg); background:var(--coral); }
+.s6-nb-box:nth-child(7) { transform:rotate(2.5deg); }
+.s6-nb-box:nth-child(8) { transform:rotate(-1deg); background:var(--mint); }
+.s6-nb-box:nth-child(9) { transform:rotate(1.5deg); background:var(--yellow); }
+
+.s6-pin-small-cluster {
+  position:absolute; left:40px; bottom:120px;
+  display:flex; gap:6px; z-index:3;
+}
+
+.s6-pin-small {
+  width:0; height:0;
+  border-left:10px solid transparent;
+  border-right:10px solid transparent;
+  border-bottom:18px solid var(--ink);
+  animation:float 3s ease-in-out infinite;
+}
+
+.s6-pin-small:nth-child(2) { animation-delay:0.5s; border-bottom-color:var(--coral); }
+.s6-pin-small:nth-child(3) { animation-delay:1s; border-bottom-color:var(--mint); }
+
+.s6-dot-grid-bg {
+  position:absolute; right:20px; bottom:60px;
+  width:90px; height:90px;
+  background-image:radial-gradient(var(--ink) 2px, transparent 2px);
+  background-size:12px 12px;
+  opacity:0.2;
+  transform:rotate(3deg);
+}
+
+/* ============================================================
+   SCREEN 7: PROFILE — Poster / Zine Layout
+   ============================================================ */
+
+.s7-avatar-circle {
+  position:absolute; left:30px; top:60px;
+  width:110px; height:110px;
+  border:4px solid var(--ink);
+  background:var(--yellow);
+  display:flex; align-items:center; justify-content:center;
+  font-size:55px;
+  z-index:3;
+}
+
+.s7-avatar-circle::after {
+  content:''; position:absolute;
+  top:-8px; left:-8px; right:-8px; bottom:-8px;
+  border:2px dotted var(--pink);
+}
+
+.s7-poster-title {
+  position:absolute; right:35px; top:80px;
+  text-align:right; z-index:3;
+}
+
+.s7-poster-title h2 {
+  font-size:28px; font-weight:900; color:var(--ink);
+  line-height:1.1;
+}
+
+.s7-poster-title .rank-tag {
+  display:inline-block;
+  font-size:12px; font-weight:900;
+  color:var(--white); background:var(--blue);
+  padding:3px 10px; border:2px solid var(--ink);
+  margin-top:4px;
+  transform:rotate(-2deg);
+}
+
+.s7-stats-block {
+  position:absolute; left:30px; top:210px;
+  display:flex; gap:20px; z-index:3;
+}
+
+.s7-stat-item {
+  text-align:center;
+}
+
+.s7-stat-item .stat-num {
+  font-size:36px; font-weight:900; color:var(--coral);
+  text-shadow:
+    -2px -2px 0 var(--ink), 2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink), 2px 2px 0 var(--ink);
+  line-height:1;
+}
+
+.s7-stat-item .stat-label {
+  font-size:11px; font-weight:700; color:var(--ink);
+  letter-spacing:2px;
+}
+
+.s7-stat-item .stat-underline {
+  height:4px; background:var(--yellow);
+  margin-top:2px;
+  border:1px solid var(--ink);
+}
+
+.s7-badge-cluster {
+  position:absolute; right:30px; top:280px;
+  display:flex; flex-wrap:wrap; gap:8px;
+  width:150px;
+  z-index:3;
+}
+
+.s7-badge {
+  width:40px; height:40px;
+  border:3px solid var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px;
+}
+
+.s7-badge:nth-child(1) { background:var(--coral); transform:rotate(4deg); }
+.s7-badge:nth-child(2) { background:var(--mint); transform:rotate(-3deg); }
+.s7-badge:nth-child(3) { background:var(--yellow); transform:rotate(2deg); }
+.s7-badge:nth-child(4) { background:var(--pink); transform:rotate(-4deg); }
+.s7-badge:nth-child(5) { background:var(--blue); transform:rotate(1deg); }
+.s7-badge:nth-child(6) { background:var(--coral); transform:rotate(-2deg); }
+
+.s7-stripe-divider {
+  position:absolute; left:30px; right:30px; top:400px;
+  height:12px;
+  background:repeating-linear-gradient(
+    90deg, var(--ink), var(--ink) 6px,
+    var(--white) 6px, var(--white) 12px
+  );
+  border:2px solid var(--ink);
+  z-index:3;
+}
+
+.s7-history-block {
+  position:absolute; left:30px; right:30px; top:440px;
+  z-index:3;
+}
+
+.s7-history-block h3 {
+  font-size:15px; font-weight:900; color:var(--ink);
+  letter-spacing:3px;
+  display:inline;
+  text-decoration:underline;
+  text-decoration-color:var(--coral);
+  text-decoration-thickness:3px;
+  text-underline-offset:4px;
+}
+
+.s7-history-items {
+  display:flex; flex-direction:column; gap:6px; margin-top:12px;
+}
+
+.s7-history-row {
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; font-weight:700; color:var(--ink);
+  padding:4px 0;
+  border-bottom:2px dotted var(--ink);
+}
+
+.s7-history-row .h-date {
+  color:var(--blue); font-weight:900; min-width:50px;
+}
+
+.s7-history-row .h-score {
+  color:var(--coral); font-weight:900;
+  min-width:36px; text-align:right;
+}
+
+.s7-geo-corner {
+  position:absolute; right:-5px; bottom:-5px;
+  width:80px; height:80px;
+  border:3px solid var(--mint);
+  border-right:none; border-bottom:none;
+  z-index:2;
+}
+
+/* ============================================================
+   BRANDING WATERMARK (subtle, on every screen)
+   ============================================================ */
+
+.brand-watermark {
+  position:absolute; right:10px; bottom:10px;
+  font-size:10px; font-weight:900; color:var(--ink);
+  opacity:0.3; letter-spacing:2px;
+  z-index:60;
+}
+
+</style>
+</head>
+<body>
+
+<div class="theme-label">V18 孟菲斯几何 — Memphis Geometric Abstract</div>
+
+<div class="screens-grid">
+
+<!-- ============================================================
+  SCREEN 0: HOME — Diagonal Split + Geometric Collage
+  ============================================================ -->
+<div class="screen" data-screen="home">
+
+  <!-- Background floating shapes -->
+  <div class="s0-bg-shapes">
+    <div class="s0-shape" style="left:20px;top:310px;width:28px;height:28px;background:var(--yellow);border:2px solid var(--ink);animation:float 5s ease-in-out infinite;"></div>
+    <div class="s0-shape" style="left:180px;top:60px;width:16px;height:16px;background:var(--pink);border:2px solid var(--ink);animation:float 3.5s ease-in-out infinite 0.5s;"></div>
+    <div class="s0-shape" style="right:80px;top:420px;width:22px;height:22px;background:var(--mint);border:2px solid var(--ink);animation:float 4.5s ease-in-out infinite 1s;"></div>
+    <div class="s0-shape" style="left:260px;top:480px;width:18px;height:18px;background:var(--coral);border:2px solid var(--ink);animation:rotate3d 4s ease-in-out infinite;"></div>
+    <div class="s0-shape" style="left:100px;top:520px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:20px solid var(--blue);animation:float 5.5s ease-in-out infinite 2s;"></div>
+    <div class="s0-shape" style="right:50px;top:160px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid var(--coral);animation:rotate3d 3s ease-in-out infinite 0.8s;"></div>
+  </div>
+
+  <!-- Mascot circle -->
+  <div class="s0-mascot-circle">
+    <span class="mascot-emoji">🍉</span>
+  </div>
+
+  <!-- Title block at angle -->
+  <div class="s0-title-block">
+    <h1>瓜瓜<br>猜词</h1>
+    <div class="s0-sub">GUAGUA</div>
+  </div>
+
+  <!-- Squiggly divider -->
+  <div class="s0-squiggle-divider">
+    <svg viewBox="0 0 330 14"><path d="M0 7 Q20 0 40 7 Q60 14 80 7 Q100 0 120 7 Q140 14 160 7 Q180 0 200 7 Q220 14 240 7 Q260 0 280 7 Q300 14 320 7" stroke="#1A1A1A" stroke-width="2.5" fill="none"/></svg>
+  </div>
+
+  <!-- Start button (triangle) -->
+  <div class="s0-start-btn"></div>
+
+  <!-- Checker accent -->
+  <div class="s0-checker-accent"></div>
+
+  <!-- Polka bar -->
+  <div class="s0-polka-bar"></div>
+
+  <!-- Zigzag path decoration -->
+  <div class="s0-zigzag-path">
+    <svg viewBox="0 0 120 200"><polyline points="10,10 60,40 10,70 60,100 10,130 60,160 10,190" stroke="#1A1A1A" stroke-width="3" fill="none" stroke-dasharray="8,4"/><circle cx="60" cy="40" r="5" fill="#FF6B6B"/><circle cx="60" cy="100" r="5" fill="#4ECDC4"/><circle cx="60" cy="160" r="5" fill="#FF6B9D"/></svg>
+  </div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-coral"  style="top:8%; animation-duration:5.5s; animation-delay:0s;">🐮 牛啊牛啊</div>
+    <div class="dm dm-mint"   style="top:16%; animation-duration:6s; animation-delay:0.8s;">💀 绝了绝了</div>
+    <div class="dm dm-blue"   style="top:24%; animation-duration:5s; animation-delay:1.6s;">👀 围观围观</div>
+    <div class="dm dm-pink"   style="top:32%; animation-duration:6.5s; animation-delay:2.4s;">🔥 冲冲冲</div>
+    <div class="dm dm-black"  style="top:40%; animation-duration:5.8s; animation-delay:0.4s;">😂 笑死我了</div>
+    <div class="dm dm-coral"  style="top:50%; animation-duration:5.2s; animation-delay:3s;">👍 可以可以</div>
+    <div class="dm dm-mint"   style="top:60%; animation-duration:6.2s; animation-delay:2s;">🎯 太准了吧</div>
+    <div class="dm dm-yellow" style="top:70%; animation-duration:5.4s; animation-delay:0.6s;">✨ 秀儿</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+<!-- ============================================================
+  SCREEN 1: GAME — Comic Action Scene
+  ============================================================ -->
+<div class="screen" data-screen="game">
+
+  <!-- Action lines radiating -->
+  <div class="s1-action-lines">
+    <div class="s1-action-line" style="left:0;top:120px;width:80px;transform:rotate(15deg);animation-delay:0s;"></div>
+    <div class="s1-action-line" style="left:310px;top:100px;width:90px;transform:rotate(-20deg);animation-delay:0.3s;"></div>
+    <div class="s1-action-line" style="left:0;top:280px;width:70px;transform:rotate(-10deg);animation-delay:0.6s;"></div>
+    <div class="s1-action-line" style="left:300px;top:300px;width:100px;transform:rotate(25deg);animation-delay:0.9s;"></div>
+    <div class="s1-action-line" style="left:20px;top:400px;width:60px;transform:rotate(-5deg);animation-delay:0.15s;"></div>
+    <div class="s1-action-line" style="left:310px;top:450px;width:85px;transform:rotate(-30deg);animation-delay:0.45s;"></div>
+  </div>
+
+  <!-- Score circle -->
+  <div class="s1-score-circle">
+    <span class="score-num">8</span>
+  </div>
+
+  <!-- Triangle accent -->
+  <div class="s1-triangle-accent"></div>
+
+  <!-- Starburst hint area -->
+  <div class="s1-starburst-hint" style="top:100px;">
+    <svg width="280" height="100" style="position:absolute;left:-140px;top:-50px;z-index:1;" viewBox="0 0 280 100">
+      <polygon points="140,5 148,40 185,40 154,62 165,98 140,77 115,98 126,62 95,40 132,40" fill="#4ECDC4" stroke="#1A1A1A" stroke-width="2" opacity="0.2"/>
+    </svg>
+    <div class="hint-text">_ _ _ _ _</div>
+  </div>
+
+  <!-- Category tag -->
+  <div class="s1-category-tag">水果</div>
+
+  <!-- Floating geometric shapes -->
+  <div class="s1-geo-float" style="left:30px;top:180px;width:14px;height:14px;background:var(--yellow);border:2px solid var(--ink);animation:float 3.5s ease-in-out infinite;"></div>
+  <div class="s1-geo-float" style="right:40px;top:200px;width:12px;height:12px;background:var(--pink);border:2px solid var(--ink);transform:rotate(45deg);animation:float 4s ease-in-out infinite 0.8s;"></div>
+  <div class="s1-geo-float" style="left:180px;top:350px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:16px solid var(--blue);animation:float 3.8s ease-in-out infinite 1.5s;"></div>
+
+  <!-- Chip suggestions -->
+  <div class="s1-chips-area">
+    <div class="s1-chip">西瓜</div>
+    <div class="s1-chip">苹果</div>
+    <div class="s1-chip">橙子</div>
+    <div class="s1-chip">草莓</div>
+    <div class="s1-chip">香蕉</div>
+  </div>
+
+  <!-- Parallelogram input -->
+  <div class="s1-parallelogram-input">
+    <div class="input-inner">输入答案...</div>
+  </div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-pink"   style="top:5%; animation-duration:5.6s; animation-delay:0s;">🎯 这题简单</div>
+    <div class="dm dm-mint"   style="top:14%; animation-duration:6.3s; animation-delay:1.2s;">🤔 让我想想</div>
+    <div class="dm dm-coral"  style="top:23%; animation-duration:5.1s; animation-delay:2.4s;">🔥 快猜快猜</div>
+    <div class="dm dm-blue"   style="top:34%; animation-duration:5.9s; animation-delay:0.6s;">👀 到底是什么</div>
+    <div class="dm dm-black"  style="top:45%; animation-duration:6.1s; animation-delay:3s;">💡 有想法了</div>
+    <div class="dm dm-yellow" style="top:56%; animation-duration:5.4s; animation-delay:1.8s;">🐮 键盘侠来了</div>
+    <div class="dm dm-mint"   style="top:68%; animation-duration:5.7s; animation-delay:0.2s;">👍 靠谱</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+<!-- ============================================================
+  SCREEN 2: WRONG — Red Zigzag Slash + Impact
+  ============================================================ -->
+<div class="screen" data-screen="wrong">
+
+  <!-- Coral dots background -->
+  <div class="s2-coral-dots"></div>
+
+  <!-- Diagonal zigzag slash -->
+  <div class="s2-zigzag-slash">
+    <svg viewBox="0 0 480 200">
+      <polyline points="0,180 60,20 120,180 180,20 240,180 300,20 360,180 420,20 480,180"
+        stroke="#FF6B6B" stroke-width="8" fill="none" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Big number -->
+  <div class="s2-big-number" style="animation:popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275) both 0.1s;">
+    23
+  </div>
+
+  <!-- Slap text -->
+  <div class="s2-slap-text">啪!</div>
+
+  <!-- Impact marks -->
+  <div class="s2-impact-marks">
+    <svg style="position:absolute;left:60px;top:350px;width:50px;height:50px;" viewBox="0 0 50 50"><path d="M25,5 L30,18 L45,22 L33,33 L36,48 L25,39 L14,48 L17,33 L5,22 L20,18 Z" fill="none" stroke="#FF6B6B" stroke-width="3"/></svg>
+    <svg style="position:absolute;right:80px;top:380px;width:50px;height:50px;" viewBox="0 0 50 50"><path d="M25,5 L30,18 L45,22 L33,33 L36,48 L25,39 L14,48 L17,33 L5,22 L20,18 Z" fill="none" stroke="#FF6B6B" stroke-width="3"/></svg>
+    <svg style="position:absolute;left:140px;top:500px;width:50px;height:50px;" viewBox="0 0 50 50"><path d="M25,5 L30,18 L45,22 L33,33 L36,48 L25,39 L14,48 L17,33 L5,22 L20,18 Z" fill="none" stroke="#FF6B6B" stroke-width="3"/></svg>
+  </div>
+
+  <!-- Doodle line -->
+  <div class="s2-doodle-line">
+    <svg viewBox="0 0 330 8"><path d="M0 4 Q15 0 30 4 Q45 8 60 4 Q75 0 90 4 Q105 8 120 4 Q135 0 150 4 Q165 8 180 4 Q195 0 210 4 Q225 8 240 4 Q255 0 270 4 Q285 8 300 4 Q315 0 330 4" stroke="#1A1A1A" stroke-width="2" fill="none"/></svg>
+  </div>
+
+  <!-- Retry triangle -->
+  <div class="s2-retry-triangle"></div>
+
+  <!-- Hint display -->
+  <div style="position:absolute;left:30px;top:40px;font-size:14px;font-weight:900;color:var(--ink);border:2px solid var(--ink);padding:4px 12px;z-index:3;transform:rotate(1deg);">
+    答案: 西瓜
+  </div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-coral"  style="top:6%; animation-duration:5.3s; animation-delay:0s;">😱 差一点</div>
+    <div class="dm dm-black"  style="top:15%; animation-duration:6s; animation-delay:0.7s;">💀 太难了</div>
+    <div class="dm dm-blue"   style="top:25%; animation-duration:5.7s; animation-delay:1.5s;">🤣 哈哈哈哈</div>
+    <div class="dm dm-pink"   style="top:35%; animation-duration:5.1s; animation-delay:2.2s;">😤 我不服</div>
+    <div class="dm dm-mint"   style="top:46%; animation-duration:6.2s; animation-delay:0.3s;">🔥 再来再来</div>
+    <div class="dm dm-yellow" style="top:57%; animation-duration:5.5s; animation-delay:2.9s;">👀 这题有毒</div>
+    <div class="dm dm-coral"  style="top:68%; animation-duration:5.9s; animation-delay:1s;">👍 下次一定</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+<!-- ============================================================
+  SCREEN 3: CLOSE — Tension Target Rings
+  ============================================================ -->
+<div class="screen" data-screen="close">
+
+  <!-- Concentric rings -->
+  <div class="s3-concentric-rings">
+    <div class="s3-ring"></div>
+    <div class="s3-ring"></div>
+    <div class="s3-ring"></div>
+    <div class="s3-ring"></div>
+    <div class="s3-ring-inner">87</div>
+  </div>
+
+  <!-- Almost tag -->
+  <div class="s3-almost-tag">接近了!</div>
+
+  <!-- Speed lines -->
+  <div class="s3-speed-lines">
+    <div class="s3-speed-line" style="left:195px;top:80px;width:30px;transform:rotate(-90deg);"></div>
+    <div class="s3-speed-line" style="left:195px;top:360px;width:30px;transform:rotate(90deg);"></div>
+    <div class="s3-speed-line" style="left:55px;top:220px;width:30px;transform:rotate(180deg);"></div>
+    <div class="s3-speed-line" style="left:305px;top:220px;width:30px;"></div>
+    <div class="s3-speed-line" style="left:95px;top:120px;width:24px;transform:rotate(-135deg);"></div>
+    <div class="s3-speed-line" style="left:260px;top:290px;width:24px;transform:rotate(45deg);"></div>
+  </div>
+
+  <!-- Starburst cluster -->
+  <div class="s3-starburst-cluster">
+    <div class="s3-starburst"></div>
+    <div class="s3-starburst"></div>
+    <div class="s3-starburst"></div>
+    <div class="s3-starburst"></div>
+  </div>
+
+  <!-- Guess display -->
+  <div class="s3-guess-display">你的猜测: 冬瓜</div>
+
+  <!-- Stripe bar -->
+  <div class="s3-stripe-bar"></div>
+
+  <!-- Tension dots -->
+  <div style="position:absolute;left:50px;bottom:50px;display:flex;gap:8px;z-index:3;">
+    <div style="width:10px;height:10px;background:var(--ink);border-radius:0;animation:dotPulse 0.8s ease-in-out infinite;"></div>
+    <div style="width:10px;height:10px;background:var(--ink);border-radius:0;animation:dotPulse 0.8s ease-in-out infinite 0.2s;"></div>
+    <div style="width:10px;height:10px;background:var(--ink);border-radius:0;animation:dotPulse 0.8s ease-in-out infinite 0.4s;"></div>
+  </div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-mint"   style="top:5%; animation-duration:5.4s; animation-delay:0s;">😬 紧张紧张</div>
+    <div class="dm dm-gold"   style="top:14%; animation-duration:6.1s; animation-delay:0.9s; color:#D4A017;">🎯 就差一点</div>
+    <div class="dm dm-coral"  style="top:24%; animation-duration:5.8s; animation-delay:1.8s;">🔥 要对了要对了</div>
+    <div class="dm dm-blue"   style="top:35%; animation-duration:5.2s; animation-delay:2.7s;">👀 好像是的</div>
+    <div class="dm dm-black"  style="top:46%; animation-duration:6s; animation-delay:0.5s;">💡 方向对了</div>
+    <div class="dm dm-pink"   style="top:57%; animation-duration:5.6s; animation-delay:1.4s;">🤔 接近了接近了</div>
+    <div class="dm dm-yellow" style="top:68%; animation-duration:5.3s; animation-delay:2.2s;">✨ 加油加油</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+<!-- ============================================================
+  SCREEN 4: WIN — Explosion Celebration
+  ============================================================ -->
+<div class="screen" data-screen="win">
+
+  <!-- Polka dot background -->
+  <div class="s4-bg-polka"></div>
+
+  <!-- Burst rays -->
+  <div class="s4-burst-rays">
+    <svg viewBox="0 0 300 300">
+      <g transform="translate(150,150)">
+        <line x1="0" y1="-140" x2="0" y2="-80" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="99" y1="-99" x2="57" y2="-57" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="140" y1="0" x2="80" y2="0" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="99" y1="99" x2="57" y2="57" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="0" y1="140" x2="0" y2="80" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="-99" y1="99" x2="-57" y2="57" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="-140" y1="0" x2="-80" y2="0" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="-99" y1="-99" x2="-57" y2="-57" stroke="#1A1A1A" stroke-width="3" opacity="0.6"/>
+        <line x1="50" y1="-130" x2="29" y2="-74" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+        <line x1="130" y1="-50" x2="74" y2="-29" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+        <line x1="130" y1="50" x2="74" y2="29" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+        <line x1="50" y1="130" x2="29" y2="74" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+        <line x1="-50" y1="130" x2="-29" y2="74" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+        <line x1="-130" y1="50" x2="-74" y2="29" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+        <line x1="-130" y1="-50" x2="-74" y2="-29" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+        <line x1="-50" y1="-130" x2="-29" y2="-74" stroke="#1A1A1A" stroke-width="2" opacity="0.4"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Explosion center -->
+  <div class="s4-explosion-burst">
+    <div class="burst-center">
+      <span class="burst-score">99+</span>
+      <span class="burst-label">猜对了!</span>
+    </div>
+  </div>
+
+  <!-- Precise character -->
+  <div class="s4-precise-char">准</div>
+
+  <!-- Badge -->
+  <div class="s4-badge-99">
+    <span>MVP</span>
+  </div>
+
+  <!-- Combo text -->
+  <div class="s4-combo-text">连续猜对 5 次!</div>
+
+  <!-- Confetti - triangles -->
+  <div class="s4-confetti-container">
+    <div class="s4-confetti triangle" style="left:10%;top:-20px;animation-delay:0.2s;animation-duration:3.2s;"></div>
+    <div class="s4-confetti triangle" style="left:30%;top:-40px;animation-delay:0.6s;animation-duration:2.8s;border-bottom-color:var(--blue);"></div>
+    <div class="s4-confetti circle"   style="left:50%;top:-15px;animation-delay:0.1s;animation-duration:3.5s;"></div>
+    <div class="s4-confetti square"   style="left:70%;top:-35px;animation-delay:0.9s;animation-duration:3s;"></div>
+    <div class="s4-confetti triangle" style="left:85%;top:-25px;animation-delay:0.4s;animation-duration:3.1s;border-bottom-color:var(--pink);"></div>
+    <div class="s4-confetti circle"   style="left:20%;top:-50px;animation-delay:1.2s;animation-duration:2.9s;background:var(--yellow);"></div>
+    <div class="s4-confetti square"   style="left:60%;top:-45px;animation-delay:0.7s;animation-duration:3.3s;background:var(--mint);"></div>
+    <div class="s4-confetti triangle" style="left:40%;top:-30px;animation-delay:1.5s;animation-duration:2.7s;"></div>
+    <div class="s4-confetti circle"   style="left:75%;top:-55px;animation-delay:0.3s;animation-duration:3.4s;background:var(--coral);"></div>
+    <div class="s4-confetti square"   style="left:5%;top:-38px;animation-delay:1.8s;animation-duration:3.6s;background:var(--blue);"></div>
+    <!-- More confetti from bottom -->
+    <div class="s4-confetti circle"   style="left:15%;top:500px;animation-delay:0s;animation-duration:4s;"></div>
+    <div class="s4-confetti triangle" style="left:45%;top:520px;animation-delay:0.5s;animation-duration:3.5s;"></div>
+    <div class="s4-confetti square"   style="left:80%;top:480px;animation-delay:1s;animation-duration:3.8s;background:var(--yellow);"></div>
+    <div class="s4-confetti circle"   style="left:35%;top:550px;animation-delay:0.8s;animation-duration:4.2s;background:var(--pink);"></div>
+    <div class="s4-confetti triangle" style="left:65%;top:530px;animation-delay:1.3s;animation-duration:3s;border-bottom-color:var(--mint);"></div>
+  </div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-coral"  style="top:5%; animation-duration:4.8s; animation-delay:0s;">🎉 太厉害了</div>
+    <div class="dm dm-mint"   style="top:13%; animation-duration:5.5s; animation-delay:0.6s;">🔥 神操作</div>
+    <div class="dm dm-yellow" style="top:22%; animation-duration:5s; animation-delay:1.2s;">👑 词王词王</div>
+    <div class="dm dm-blue"   style="top:31%; animation-duration:5.8s; animation-delay:1.8s;">✨ 精准打击</div>
+    <div class="dm dm-pink"   style="top:40%; animation-duration:4.6s; animation-delay:2.4s;">🐮 这也太强</div>
+    <div class="dm dm-black"  style="top:50%; animation-duration:5.2s; animation-delay:0.3s;">💀 666</div>
+    <div class="dm dm-coral"  style="top:60%; animation-duration:5.4s; animation-delay:1s;">🎯 满分拿下</div>
+    <div class="dm dm-mint"   style="top:70%; animation-duration:4.9s; animation-delay:1.7s;">👍 甘拜下风</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+<!-- ============================================================
+  SCREEN 5: GLOBAL RANK — Podium Pedestals
+  ============================================================ -->
+<div class="screen" data-screen="global">
+
+  <!-- Background stripes -->
+  <div class="s5-bg-stripes"></div>
+
+  <!-- Title -->
+  <div class="s5-rank-title">全球排行</div>
+
+  <!-- Podium -->
+  <div class="s5-podium-area">
+    <!-- Rank 2 -->
+    <div class="s5-pedestal rank-2">
+      <span class="pedestal-score">92</span>
+      <span class="pedestal-name">西瓜大王</span>
+    </div>
+    <!-- Rank 1 -->
+    <div class="s5-pedestal rank-1">
+      <div class="s5-crown"></div>
+      <span class="pedestal-score">99</span>
+      <span class="pedestal-name">词神降临</span>
+    </div>
+    <!-- Rank 3 -->
+    <div class="s5-pedestal rank-3">
+      <span class="pedestal-score">85</span>
+      <span class="pedestal-name">猜谜高手</span>
+    </div>
+  </div>
+
+  <!-- Rank list -->
+  <div class="s5-list-area">
+    <div class="s5-rank-row">
+      <span class="row-rank">4</span>
+      <span class="row-name">果果达人</span>
+      <span class="row-score">78</span>
+      <div class="row-bar s5-stripe-bar-4" style="width:60%;"></div>
+    </div>
+    <div class="s5-rank-row">
+      <span class="row-rank">5</span>
+      <span class="row-name">闪电猜词</span>
+      <span class="row-score">72</span>
+      <div class="row-bar s5-stripe-bar-5" style="width:52%;"></div>
+    </div>
+    <div class="s5-rank-row">
+      <span class="row-rank">6</span>
+      <span class="row-name">快乐吃瓜</span>
+      <span class="row-score">68</span>
+      <div class="row-bar s5-stripe-bar-6" style="width:45%;"></div>
+    </div>
+    <div class="s5-rank-row">
+      <span class="row-rank">7</span>
+      <span class="row-name">词汇无限</span>
+      <span class="row-score">63</span>
+      <div class="row-bar s5-stripe-bar-7" style="width:38%;"></div>
+    </div>
+  </div>
+
+  <!-- Geo accent -->
+  <div class="s5-geo-accent"></div>
+
+  <!-- Floating geometry -->
+  <div style="position:absolute;right:30px;top:140px;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:22px solid var(--gold);animation:float 4s ease-in-out infinite;z-index:2;"></div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-mint"   style="top:5%; animation-duration:5.6s; animation-delay:0s;">👑 排行榜来了</div>
+    <div class="dm dm-coral"  style="top:14%; animation-duration:6s; animation-delay:0.8s;">🔥 冲排名冲排名</div>
+    <div class="dm dm-blue"   style="top:24%; animation-duration:5.2s; animation-delay:1.6s;">🐮 都是大佬</div>
+    <div class="dm dm-pink"   style="top:35%; animation-duration:5.9s; animation-delay:2.3s;">✨ 我也要上榜</div>
+    <div class="dm dm-yellow" style="top:46%; animation-duration:5.4s; animation-delay:0.4s;">💀 卷起来了</div>
+    <div class="dm dm-black"  style="top:57%; animation-duration:6.1s; animation-delay:1.2s;">👍 词神是我目标</div>
+    <div class="dm dm-mint"   style="top:68%; animation-duration:5.7s; animation-delay:2s;">🎯 每天一练</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+<!-- ============================================================
+  SCREEN 6: AREA RANK — Map Pin / Location Theme
+  ============================================================ -->
+<div class="screen" data-screen="area">
+
+  <!-- Large pin -->
+  <div class="s6-large-pin">
+    <div class="pin-body">📍</div>
+    <div class="pin-point"></div>
+  </div>
+
+  <!-- City label -->
+  <div class="s6-city-label">同 城 榜</div>
+
+  <!-- Neighborhood grid -->
+  <div class="s6-neighborhood-grid">
+    <div class="s6-nb-box">朝阳区<span style="display:block;font-size:16px;margin-top:2px;">92</span></div>
+    <div class="s6-nb-box">海淀区<span style="display:block;font-size:16px;margin-top:2px;">88</span></div>
+    <div class="s6-nb-box">西城区<span style="display:block;font-size:16px;margin-top:2px;">85</span></div>
+    <div class="s6-nb-box">东城区<span style="display:block;font-size:16px;margin-top:2px;">79</span></div>
+    <div class="s6-nb-box">丰台区<span style="display:block;font-size:16px;margin-top:2px;">74</span></div>
+    <div class="s6-nb-box">石景山<span style="display:block;font-size:16px;margin-top:2px;">70</span></div>
+    <div class="s6-nb-box">通州区<span style="display:block;font-size:16px;margin-top:2px;">66</span></div>
+    <div class="s6-nb-box">大兴区<span style="display:block;font-size:16px;margin-top:2px;">62</span></div>
+    <div class="s6-nb-box">昌平区<span style="display:block;font-size:16px;margin-top:2px;">58</span></div>
+  </div>
+
+  <!-- Small pin cluster -->
+  <div class="s6-pin-small-cluster">
+    <div class="s6-pin-small"></div>
+    <div class="s6-pin-small"></div>
+    <div class="s6-pin-small"></div>
+  </div>
+
+  <!-- Dot grid -->
+  <div class="s6-dot-grid-bg"></div>
+
+  <!-- Current location indicator -->
+  <div style="position:absolute;left:30px;top:40px;font-size:12px;font-weight:900;color:var(--ink);border:2px solid var(--ink);padding:4px 10px;z-index:3;transform:rotate(-2deg);">
+    你的位置: 朝阳区
+  </div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-blue"   style="top:5%; animation-duration:5.5s; animation-delay:0s;">📍 朝阳群众</div>
+    <div class="dm dm-coral"  style="top:14%; animation-duration:6s; animation-delay:0.9s;">🔥 海淀学霸区</div>
+    <div class="dm dm-mint"   style="top:24%; animation-duration:5.3s; animation-delay:1.7s;">👀 同城PK</div>
+    <div class="dm dm-yellow" style="top:35%; animation-duration:5.8s; animation-delay:2.4s;">🐮 我们区第一</div>
+    <div class="dm dm-pink"   style="top:46%; animation-duration:6.2s; animation-delay:0.5s;">💡 隔壁好强</div>
+    <div class="dm dm-black"  style="top:57%; animation-duration:5.1s; animation-delay:1.4s;">✨ 为区争光</div>
+    <div class="dm dm-mint"   style="top:68%; animation-duration:5.6s; animation-delay:2.1s;">👍 加油啊</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+<!-- ============================================================
+  SCREEN 7: PROFILE — Poster / Zine Layout
+  ============================================================ -->
+<div class="screen" data-screen="profile">
+
+  <!-- Avatar -->
+  <div class="s7-avatar-circle">🍉</div>
+
+  <!-- Poster title -->
+  <div class="s7-poster-title">
+    <h2>西瓜<br>大王</h2>
+    <div class="rank-tag">#全球 排名 4</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="s7-stats-block">
+    <div class="s7-stat-item">
+      <div class="stat-num">128</div>
+      <div class="stat-label">总场次</div>
+      <div class="stat-underline"></div>
+    </div>
+    <div class="s7-stat-item">
+      <div class="stat-num" style="color:var(--mint);">87</div>
+      <div class="stat-label">猜对</div>
+      <div class="stat-underline"></div>
+    </div>
+    <div class="s7-stat-item">
+      <div class="stat-num" style="color:var(--blue);">68%</div>
+      <div class="stat-label">正确率</div>
+      <div class="stat-underline"></div>
+    </div>
+  </div>
+
+  <!-- Badge cluster -->
+  <div class="s7-badge-cluster">
+    <div class="s7-badge">🔥</div>
+    <div class="s7-badge">🎯</div>
+    <div class="s7-badge">👑</div>
+    <div class="s7-badge">⚡</div>
+    <div class="s7-badge">💎</div>
+    <div class="s7-badge">🌟</div>
+  </div>
+
+  <!-- Stripe divider -->
+  <div class="s7-stripe-divider"></div>
+
+  <!-- History -->
+  <div class="s7-history-block">
+    <h3>近期记录</h3>
+    <div class="s7-history-items">
+      <div class="s7-history-row">
+        <span class="h-date">5/31</span>
+        <span style="flex:1;">西瓜 · 草莓 · 橙子</span>
+        <span class="h-score">99</span>
+      </div>
+      <div class="s7-history-row">
+        <span class="h-date">5/30</span>
+        <span style="flex:1;">苹果 · 香蕉 · 葡萄</span>
+        <span class="h-score">87</span>
+      </div>
+      <div class="s7-history-row">
+        <span class="h-date">5/29</span>
+        <span style="flex:1;">芒果 · 柠檬 · 梨子</span>
+        <span class="h-score">23</span>
+      </div>
+      <div class="s7-history-row">
+        <span class="h-date">5/28</span>
+        <span style="flex:1;">桃子 · 樱桃 · 菠萝</span>
+        <span class="h-score">92</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Geometric corner -->
+  <div class="s7-geo-corner"></div>
+
+  <!-- Small floating shape -->
+  <div style="position:absolute;right:50px;top:210px;width:16px;height:16px;background:var(--coral);border:2px solid var(--ink);animation:rotate3d 4s ease-in-out infinite;z-index:2;"></div>
+
+  <!-- Danmaku -->
+  <div class="dm-layer">
+    <div class="dm dm-coral"  style="top:5%; animation-duration:5.7s; animation-delay:0s;">🍉 瓜主来了</div>
+    <div class="dm dm-mint"   style="top:14%; animation-duration:6s; animation-delay:0.8s;">🔥 战绩不错</div>
+    <div class="dm dm-yellow" style="top:24%; animation-duration:5.2s; animation-delay:1.6s;">👑 大佬好</div>
+    <div class="dm dm-blue"   style="top:35%; animation-duration:5.9s; animation-delay:2.3s;">✨ 徽章好多</div>
+    <div class="dm dm-pink"   style="top:46%; animation-duration:6.1s; animation-delay:0.3s;">💀 68%很稳</div>
+    <div class="dm dm-black"  style="top:57%; animation-duration:5.4s; animation-delay:1.2s;">👍 继续加油</div>
+    <div class="dm dm-mint"   style="top:68%; animation-duration:5.8s; animation-delay:2s;">🎯 冲99</div>
+  </div>
+
+  <div class="brand-watermark">瓜瓜猜词</div>
+</div>
+
+</div><!-- /screens-grid -->
+
+<!-- ============================================================
+  BGM — Web Audio API (Pentatonic, Triangle lead + Square bass)
+  ============================================================ -->
+<script>
+(function() {
+  var AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  var ctx = null;
+  var playing = false;
+  var timer = null;
+
+  // Pentatonic scale (C D E G A)
+  var pentatonic = [523.25, 587.33, 659.25, 783.99, 880.00,
+                    1046.50, 1174.66, 1318.51, 1567.98, 1760.00];
+  var bassNotes  = [130.81, 146.83, 164.81, 196.00, 220.00];
+
+  function playNote(time, freq, dur, type, vol, dest) {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, time);
+    gain.gain.setValueAtTime(vol, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(time);
+    osc.stop(time + dur);
+  }
+
+  function playMelody() {
+    if (!ctx) ctx = new AudioContext();
+    var now = ctx.currentTime;
+    var master = ctx.createGain();
+    master.gain.setValueAtTime(0.08, now);
+    master.connect(ctx.destination);
+
+    // Triangle lead (quirky melody)
+    var melody = [0,2,4,7,9,7,4,2, 0,4,7,9,7,4,2,0, 2,4,7,9,7,9,7,4, 0,2,4,7,9,7,4,2];
+    var rhythm  = [0.18,0.18,0.18,0.18,0.18,0.18,0.18,0.18, 0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2, 0.15,0.15,0.15,0.15,0.15,0.15,0.15,0.15, 0.18,0.18,0.18,0.18,0.18,0.18,0.18,0.36];
+
+    var t = now;
+    for (var i = 0; i < melody.length; i++) {
+      var freq = pentatonic[melody[i] % pentatonic.length];
+      playNote(t, freq, rhythm[i] * 0.9, 'triangle', 0.3, master);
+      t += rhythm[i];
+    }
+
+    // Square wave bass
+    var bassPattern = [0,0,0,0, 3,3,3,3, 4,4,4,4, 2,2,2,2, 4,4,4,4, 0,0,0,0, 3,3,3,3, 2,2,2,2];
+    var bassRhythm  = [0.36,0.36,0.36,0.36, 0.4,0.4,0.4,0.4, 0.4,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+                       0.4,0.4,0.4,0.4, 0.36,0.36,0.36,0.36, 0.4,0.4,0.4,0.4, 0.4,0.4,0.4,0.4];
+    var bt = now;
+    for (var j = 0; j < bassPattern.length; j++) {
+      playNote(bt, bassNotes[bassPattern[j]], bassRhythm[j] * 0.85, 'square', 0.15, master);
+      bt += bassRhythm[j];
+    }
+
+    // Loop
+    var totalDur = t > bt ? t - now : bt - now;
+    timer = setTimeout(playMelody, (totalDur + 0.3) * 1000);
+  }
+
+  // Start on first click
+  document.addEventListener('click', function startBGM() {
+    if (playing) return;
+    playing = true;
+    playMelody();
+  }, { once: false });
+
+  // Also start on any touch
+  document.addEventListener('touchstart', function startBGM2() {
+    if (playing) return;
+    playing = true;
+    playMelody();
+  }, { once: false });
+
+})();
+</script>
+
+<script>
+// ============================================================
+// INIT: Restart danmaku animations for infinite loop
+// ============================================================
+(function() {
+  var dmLayers = document.querySelectorAll('.dm-layer');
+  dmLayers.forEach(function(layer) {
+    var items = layer.querySelectorAll('.dm');
+    items.forEach(function(item, idx) {
+      // Add slight random offset to each danmaku start position
+      var delay = Math.random() * 5;
+      var dur = 4.5 + Math.random() * 2.5;
+      item.style.animationDelay = delay + 's';
+      item.style.animationDuration = dur + 's';
+      // Random vertical position slight variation
+      var top = parseFloat(item.style.top) || (8 + idx * 10);
+      item.style.top = (top + (Math.random() - 0.5) * 4) + '%';
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

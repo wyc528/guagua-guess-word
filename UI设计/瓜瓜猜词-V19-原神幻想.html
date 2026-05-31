@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V19 原神幻想 — Genshin Fantasy</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS (CSS Custom Properties)
+   ============================================================ */
+:root {
+  --bg: #F5F7FA;
+  --card-bg: rgba(255,255,255,0.85);
+  --card-blur: blur(12px);
+  --gold: #E6C200;
+  --gold-soft: rgba(230,194,0,0.20);
+  --gold-glow: rgba(230,194,0,0.12);
+  --gold-border: rgba(230,194,0,0.30);
+  --sky: #4A90E2;
+  --sky-soft: rgba(74,144,226,0.15);
+  --text-primary: #2C3E50;
+  --text-secondary: #7F8C8D;
+  --success: #2ECC71;
+  --error: #E74C3C;
+  --warning: #F39C12;
+  --radius: 8px;
+  --font-serif: Georgia, 'Times New Roman', Songti SC, STSong, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* ============================================================
+   GLOBAL RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #E8ECF1;
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page header */
+.page-theme-label {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+  text-align: center;
+}
+.page-theme-label .gold-accent { color: var(--gold); }
+.page-theme-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+/* ============================================================
+   PHONE GRID (4 columns x 2 rows)
+   ============================================================ */
+.phone-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 390px);
+  grid-template-rows: repeat(2, 844px);
+  gap: 24px;
+  justify-content: center;
+}
+
+/* ============================================================
+   PHONE FRAME
+   ============================================================ */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: var(--bg);
+  border-radius: 28px;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 2px rgba(230,194,0,0.18),
+    0 4px 24px var(--gold-glow),
+    0 12px 48px rgba(0,0,0,0.06);
+}
+
+/* Subtle parchment texture overlay */
+.phone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  border-radius: 28px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(220,210,180,0.03) 2px,
+      rgba(220,210,180,0.03) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 3px,
+      rgba(210,200,170,0.02) 3px,
+      rgba(210,200,170,0.02) 6px
+    );
+}
+
+/* ============================================================
+   STAR PARTICLES (shared across screens)
+   ============================================================ */
+.star-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  pointer-events: none;
+  z-index: 0;
+}
+.star-particle.small  { width: 2px; height: 2px; opacity: 0.30; }
+.star-particle.medium { width: 3px; height: 3px; opacity: 0.22; }
+.star-particle.large  { width: 4px; height: 4px; opacity: 0.16; }
+.star-particle.dim    { opacity: 0.10; }
+
+.star-twinkle-1 { animation: starTwinkle 3.2s ease-in-out infinite; }
+.star-twinkle-2 { animation: starTwinkle 4.1s ease-in-out 0.5s infinite; }
+.star-twinkle-3 { animation: starTwinkle 3.7s ease-in-out 1.2s infinite; }
+.star-twinkle-4 { animation: starTwinkle 4.5s ease-in-out 0.8s infinite; }
+.star-twinkle-5 { animation: starTwinkle 3.0s ease-in-out 1.8s infinite; }
+.star-twinkle-6 { animation: starTwinkle 5.0s ease-in-out 2.1s infinite; }
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.10; transform: scale(1); }
+  30% { opacity: 0.45; transform: scale(1.5); }
+  60% { opacity: 0.12; transform: scale(0.9); }
+  85% { opacity: 0.35; transform: scale(1.3); }
+}
+
+/* ============================================================
+   CONSTELLATION LINES
+   ============================================================ */
+.constellation-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.constellation-line svg {
+  width: 100%;
+  height: 100%;
+}
+.constellation-line line {
+  stroke: rgba(230,194,0,0.14);
+  stroke-width: 1;
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: constellationDraw 6s ease-in-out infinite alternate;
+}
+@keyframes constellationDraw {
+  0%   { stroke-dashoffset: 120; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes floatSubtle {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2px); }
+}
+
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  15%      { transform: translateX(-3px); }
+  30%      { transform: translateX(3px); }
+  45%      { transform: translateX(-2px); }
+  60%      { transform: translateX(2px); }
+  75%      { transform: translateX(-1px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes starlightFlow {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes goldParticleBurst {
+  0%   { opacity: 0.9; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+}
+
+@keyframes haloDiffuse {
+  0%   { transform: scale(0.5); opacity: 0.7; border-width: 3px; }
+  100% { transform: scale(2.5); opacity: 0; border-width: 0.5px; }
+}
+
+@keyframes haloDiffuse2 {
+  0%   { transform: scale(0.3); opacity: 0.8; border-width: 2px; }
+  100% { transform: scale(3.0); opacity: 0; border-width: 0.5px; }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 8px var(--gold-soft); }
+  50%      { box-shadow: 0 0 20px rgba(230,194,0,0.30); }
+}
+
+@keyframes progressFill {
+  from { width: 0%; }
+}
+
+/* ============================================================
+   SHARED COMPONENTS
+   ============================================================ */
+
+/* Screen container */
+.screen {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Glass card */
+.glass-card {
+  background: var(--card-bg);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  border-radius: var(--radius);
+  border: 1px solid var(--gold-border);
+  box-shadow: 0 2px 12px var(--gold-glow);
+}
+
+/* Gold decorative line */
+.gold-line {
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto;
+  border-radius: 1px;
+}
+
+/* Buttons */
+.btn-capsule {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 50px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  padding: 11px 28px;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #E8C810, #D4A800);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(230,194,0,0.25);
+}
+.btn-gold:hover {
+  box-shadow: 0 4px 16px rgba(230,194,0,0.40);
+  transform: translateY(-1px);
+}
+
+.btn-sky {
+  background: linear-gradient(135deg, #5BA0F0, #3A7FD4);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(74,144,226,0.20);
+}
+.btn-sky:hover {
+  box-shadow: 0 4px 16px rgba(74,144,226,0.35);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--sky);
+  border: 1px solid rgba(74,144,226,0.35);
+}
+.btn-ghost:hover {
+  background: var(--sky-soft);
+}
+
+/* Input */
+.glass-input {
+  width: 100%;
+  background: rgba(255,255,255,0.70);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--gold-border);
+  border-radius: 50px;
+  padding: 12px 20px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.25s ease;
+}
+.glass-input::placeholder { color: #B0B8C1; }
+.glass-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(230,194,0,0.10);
+}
+
+/* Tab bar */
+.tab-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(230,194,0,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 10;
+  border-radius: 0 0 28px 28px;
+}
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.tab-item.active { color: var(--gold); }
+.tab-item svg { width: 22px; height: 22px; }
+.tab-item.active svg { filter: drop-shadow(0 0 3px rgba(230,194,0,0.30)); }
+
+/* Section title */
+.section-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--text-primary);
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   ICONS (simple linear SVG)
+   ============================================================ */
+.icon-sm  { width: 18px; height: 18px; flex-shrink: 0; }
+.icon-md  { width: 24px; height: 24px; flex-shrink: 0; }
+.icon-lg  { width: 32px; height: 32px; flex-shrink: 0; }
+.icon-xl  { width: 44px; height: 44px; flex-shrink: 0; }
+.icon-huge { width: 72px; height: 72px; flex-shrink: 0; }
+
+/* ============================================================
+   SCREEN 1: HOME
+   ============================================================ */
+.screen-home {
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(230,194,0,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 60%, rgba(74,144,226,0.03) 0%, transparent 50%),
+    var(--bg);
+}
+
+.home-header {
+  text-align: center;
+  padding: 20px 0 12px;
+  position: relative;
+  z-index: 1;
+}
+.home-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  color: var(--text-primary);
+  letter-spacing: 3px;
+  margin-bottom: 6px;
+}
+.home-subtitle {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.home-rank-card {
+  margin: 8px 0 16px;
+  padding: 20px 24px;
+  text-align: center;
+  animation: float 5s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+.home-rank-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.home-rank-level {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.home-rank-exp {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.home-rank-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.home-rank-bar-fill {
+  height: 100%;
+  width: 62%;
+  background: linear-gradient(90deg, var(--sky), var(--gold));
+  border-radius: 2px;
+  animation: progressFill 1.5s ease-out forwards;
+}
+
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0 0 16px;
+  position: relative;
+  z-index: 1;
+}
+.home-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.home-shortcut-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  border: 1px solid var(--gold-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px var(--gold-glow);
+  transition: all 0.25s ease;
+}
+.home-shortcut-icon.primary {
+  background: linear-gradient(135deg, #E8C810, #D4A800);
+  border-color: #D4A800;
+  box-shadow: 0 3px 12px rgba(230,194,0,0.30);
+}
+.home-shortcut-icon.primary svg { stroke: #fff; }
+.home-shortcut-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+}
+
+.home-news-card {
+  margin: 0 0 8px;
+  padding: 14px 18px;
+  position: relative;
+  z-index: 1;
+  animation: floatSubtle 4.5s ease-in-out infinite;
+}
+.home-news-title {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.home-news-text {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   SCREEN 2: GAME
+   ============================================================ */
+.screen-game {
+  background:
+    radial-gradient(ellipse at 60% 30%, rgba(230,194,0,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse at 30% 70%, rgba(74,144,226,0.04) 0%, transparent 50%),
+    var(--bg);
+}
+
+.game-header {
+  text-align: center;
+  padding: 14px 0 8px;
+  position: relative;
+  z-index: 1;
+}
+.game-header-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+  margin-bottom: 2px;
+}
+.game-header-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+}
+
+.game-score-ring {
+  width: 120px;
+  height: 120px;
+  margin: 16px auto;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--card-bg);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px var(--gold-glow), 0 0 0 4px rgba(230,194,0,0.03);
+  animation: pulseGlow 3s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+.game-score-number {
+  font-family: var(--font-serif);
+  font-size: 42px;
+  color: var(--gold);
+  line-height: 1;
+}
+.game-score-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+.game-hint-card {
+  margin: 0 0 12px;
+  padding: 16px 20px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  animation: float 5.5s ease-in-out infinite;
+}
+.game-hint-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.game-hint-text {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+  line-height: 1.5;
+}
+
+.game-hint-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  position: relative;
+  z-index: 1;
+}
+.game-hint-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.12);
+}
+.game-hint-dot.filled { background: var(--gold); }
+.game-hint-dot.current {
+  background: var(--sky);
+  box-shadow: 0 0 6px rgba(74,144,226,0.30);
+}
+
+.game-input-row {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  margin-bottom: 72px;
+  position: relative;
+  z-index: 1;
+}
+.game-input-row .glass-input { flex: 1; }
+.game-input-row .btn-capsule { white-space: nowrap; padding: 12px 22px; }
+
+/* ============================================================
+   SCREEN 3: WRONG - Score 23
+   ============================================================ */
+.screen-wrong {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(231,76,60,0.06) 0%, transparent 50%),
+    var(--bg);
+  justify-content: center;
+}
+
+.wrong-card {
+  margin: 0 12px;
+  padding: 36px 24px;
+  text-align: center;
+  border: 1px solid rgba(231,76,60,0.20);
+  box-shadow: 0 2px 12px rgba(231,76,60,0.08);
+  position: relative;
+  z-index: 1;
+  animation: float 5s ease-in-out infinite;
+}
+.wrong-score {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  color: var(--error);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  animation: gentleShake 0.6s ease-in-out;
+}
+.wrong-label {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--error);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+.wrong-msg {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.wrong-divider {
+  width: 40px;
+  height: 1px;
+  background: rgba(231,76,60,0.25);
+  margin: 0 auto 20px;
+}
+
+/* ============================================================
+   SCREEN 4: CLOSE - Score 87
+   ============================================================ */
+.screen-close {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(243,156,18,0.07) 0%, transparent 50%),
+    var(--bg);
+  justify-content: center;
+}
+
+.close-card {
+  margin: 0 12px;
+  padding: 36px 24px;
+  text-align: center;
+  border: 1px solid rgba(243,156,18,0.25);
+  box-shadow: 0 2px 12px rgba(243,156,18,0.10);
+  position: relative;
+  z-index: 1;
+  animation: float 5s ease-in-out infinite;
+}
+.close-score {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  color: var(--warning);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.close-label {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--warning);
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.close-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(0,0,0,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 16px 0;
+}
+.close-progress-fill {
+  height: 100%;
+  width: 87%;
+  background: linear-gradient(90deg, var(--gold), var(--warning));
+  border-radius: 3px;
+  animation: progressFill 1.8s ease-out forwards;
+}
+.close-msg {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.close-divider {
+  width: 40px;
+  height: 1px;
+  background: rgba(243,156,18,0.30);
+  margin: 0 auto 20px;
+}
+
+/* ============================================================
+   SCREEN 5: WIN - Score 99+
+   ============================================================ */
+.screen-win {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(230,194,0,0.10) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 60%, rgba(230,194,0,0.04) 0%, transparent 50%),
+    var(--bg);
+  justify-content: center;
+  align-items: center;
+}
+
+.win-halo-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+}
+.win-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 140px;
+  height: 140px;
+  margin: -70px 0 0 -70px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  animation: haloDiffuse 2.5s ease-out infinite;
+}
+.win-halo-2 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160px;
+  height: 160px;
+  margin: -80px 0 0 -80px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(230,194,0,0.50);
+  animation: haloDiffuse2 3.0s ease-out 0.6s infinite;
+}
+
+.win-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.win-particle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+}
+.win-particle:nth-child(1)  { top: 35%; left: 50%; --dx: -40px; --dy: -60px; animation: goldParticleBurst 1.5s ease-out 0.0s infinite; }
+.win-particle:nth-child(2)  { top: 36%; left: 52%; --dx: 35px;  --dy: -55px; animation: goldParticleBurst 1.6s ease-out 0.2s infinite; }
+.win-particle:nth-child(3)  { top: 38%; left: 48%; --dx: -50px; --dy: -30px; animation: goldParticleBurst 1.4s ease-out 0.3s infinite; }
+.win-particle:nth-child(4)  { top: 34%; left: 54%; --dx: 48px;  --dy: -40px; animation: goldParticleBurst 1.7s ease-out 0.5s infinite; }
+.win-particle:nth-child(5)  { top: 37%; left: 46%; --dx: -35px; --dy: -50px; animation: goldParticleBurst 1.5s ease-out 0.7s infinite; }
+.win-particle:nth-child(6)  { top: 33%; left: 50%; --dx: 20px;  --dy: -65px; animation: goldParticleBurst 1.6s ease-out 0.1s infinite; }
+.win-particle:nth-child(7)  { top: 39%; left: 49%; --dx: -45px; --dy: -35px; animation: goldParticleBurst 1.3s ease-out 0.4s infinite; }
+.win-particle:nth-child(8)  { top: 35%; left: 55%; --dx: 55px;  --dy: -45px; animation: goldParticleBurst 1.8s ease-out 0.6s infinite; }
+
+.win-card {
+  margin: 0 12px;
+  padding: 32px 24px;
+  text-align: center;
+  position: relative;
+  z-index: 3;
+  border: 1px solid rgba(230,194,0,0.40);
+  box-shadow: 0 2px 20px var(--gold-glow), 0 0 40px rgba(230,194,0,0.08);
+  animation: float 4s ease-in-out infinite;
+}
+.win-score {
+  font-family: var(--font-serif);
+  font-size: 58px;
+  color: var(--gold);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  filter: drop-shadow(0 0 8px rgba(230,194,0,0.25));
+}
+.win-label {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+.win-reward-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.win-reward-item {
+  padding: 12px 8px;
+  text-align: center;
+  background: rgba(255,255,255,0.60);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: var(--radius);
+  border: 1px solid rgba(230,194,0,0.15);
+}
+.win-reward-val {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--gold);
+}
+.win-reward-lbl {
+  font-size: 10px;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+.win-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* ============================================================
+   SCREEN 6: GLOBAL RANK
+   ============================================================ */
+.screen-rank {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(230,194,0,0.04) 0%, transparent 50%),
+    var(--bg);
+}
+
+.rank-header {
+  text-align: center;
+  padding: 14px 0 6px;
+  position: relative;
+  z-index: 1;
+}
+.rank-header-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+  margin-bottom: 2px;
+}
+.rank-header-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+}
+
+.rank-podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 10px 0 14px;
+  position: relative;
+  z-index: 1;
+}
+.rank-podium-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  min-width: 85px;
+}
+.rank-podium-item.rank-1 {
+  border: 1px solid rgba(230,194,0,0.40);
+  background: rgba(255,255,255,0.90);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 3px 16px rgba(230,194,0,0.18);
+}
+.rank-podium-item.rank-2 {
+  border: 1px solid rgba(180,180,180,0.35);
+  background: rgba(255,255,255,0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.rank-podium-item.rank-3 {
+  border: 1px solid rgba(200,150,100,0.30);
+  background: rgba(255,255,255,0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.rank-podium-medal {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+.rank-podium-medal.gold   { background: linear-gradient(135deg, #E8C810, #D4A800); color: #fff; }
+.rank-podium-medal.silver { background: linear-gradient(135deg, #C0C8D0, #A0A8B0); color: #fff; }
+.rank-podium-medal.bronze { background: linear-gradient(135deg, #D4A080, #B87860); color: #fff; }
+.rank-podium-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+.rank-podium-score {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--gold);
+}
+
+.rank-list {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 68px;
+  position: relative;
+  z-index: 1;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.60);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid transparent;
+}
+.rank-row.self {
+  background: rgba(255,255,255,0.88);
+  border: 1px solid rgba(230,194,0,0.30);
+  box-shadow: 0 1px 8px var(--gold-glow);
+}
+.rank-row-num {
+  width: 26px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.rank-row-name {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.rank-row-score {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--gold);
+}
+.rank-row-badge {
+  font-size: 10px;
+  color: var(--sky);
+  background: var(--sky-soft);
+  padding: 2px 8px;
+  border-radius: 10px;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   SCREEN 7: AREA RANK
+   ============================================================ */
+.screen-area {
+  background:
+    radial-gradient(ellipse at 30% 25%, rgba(230,194,0,0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 55%, rgba(74,144,226,0.03) 0%, transparent 50%),
+    var(--bg);
+}
+
+.area-header {
+  text-align: center;
+  padding: 14px 0 6px;
+  position: relative;
+  z-index: 1;
+}
+.area-header-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  letter-spacing: 3px;
+  margin-bottom: 2px;
+}
+.area-header-title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+}
+.area-location-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  position: relative;
+  z-index: 1;
+}
+
+.area-list {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 68px;
+  position: relative;
+  z-index: 1;
+}
+.area-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.60);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid transparent;
+}
+.area-row.self {
+  background: rgba(255,255,255,0.88);
+  border: 1px solid rgba(230,194,0,0.30);
+  box-shadow: 0 1px 8px var(--gold-glow);
+}
+.area-row-num {
+  width: 26px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.area-row-name {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.area-row-city {
+  font-size: 11px;
+  color: var(--sky);
+  letter-spacing: 1px;
+}
+.area-row-score {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--gold);
+}
+
+/* ============================================================
+   SCREEN 8: PROFILE
+   ============================================================ */
+.screen-profile {
+  background:
+    radial-gradient(ellipse at 50% 15%, rgba(230,194,0,0.04) 0%, transparent 50%),
+    var(--bg);
+  align-items: center;
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  color: var(--gold);
+  background: var(--card-bg);
+  backdrop-filter: var(--card-blur);
+  -webkit-backdrop-filter: var(--card-blur);
+  box-shadow: 0 2px 12px var(--gold-glow);
+  margin: 20px auto 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.profile-name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+  margin-bottom: 2px;
+  position: relative;
+  z-index: 1;
+}
+.profile-level-badge {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--sky);
+  background: var(--sky-soft);
+  padding: 2px 10px;
+  border-radius: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 14px;
+  position: relative;
+  z-index: 1;
+}
+.profile-stat-card {
+  padding: 14px 12px;
+  text-align: center;
+}
+.profile-stat-val {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--gold);
+  margin-bottom: 2px;
+}
+.profile-stat-lbl {
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+}
+
+.profile-achievements {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  position: relative;
+  z-index: 1;
+}
+.profile-ach-title {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.profile-ach-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.profile-ach-badge {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.70);
+  border: 1px solid rgba(230,194,0,0.20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-ach-label {
+  font-size: 9px;
+  color: var(--text-secondary);
+  text-align: center;
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+.profile-bottom-btns {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 72px;
+  position: relative;
+  z-index: 1;
+}
+.profile-bottom-btns .btn-capsule { flex: 1; }
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+.screen::-webkit-scrollbar { width: 3px; }
+.screen::-webkit-scrollbar-track { background: transparent; }
+.screen::-webkit-scrollbar-thumb { background: rgba(230,194,0,0.15); border-radius: 2px; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media screen and (max-width: 1660px) {
+  .phone-grid {
+    grid-template-columns: repeat(2, 390px);
+  }
+}
+@media screen and (max-width: 860px) {
+  .phone-grid {
+    grid-template-columns: 390px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Page header -->
+<div class="page-theme-label">V19 <span class="gold-accent">原神幻想</span></div>
+<div class="page-theme-sub">Genshin Fantasy</div>
+
+<!-- 4x2 phone grid -->
+<div class="phone-grid">
+
+<!-- ============================================================
+  SCREEN 1: HOME
+  ============================================================ -->
+<div class="phone">
+  <!-- Star particles -->
+  <div class="star-particle small star-twinkle-1" style="top:8%;left:12%;"></div>
+  <div class="star-particle medium star-twinkle-2" style="top:18%;left:82%;"></div>
+  <div class="star-particle small star-twinkle-3" style="top:28%;left:8%;"></div>
+  <div class="star-particle large star-twinkle-4" style="top:40%;left:88%;"></div>
+  <div class="star-particle small star-twinkle-5" style="top:55%;left:14%;"></div>
+  <div class="star-particle medium star-twinkle-6" style="top:68%;left:78%;"></div>
+  <div class="star-particle dim star-twinkle-1" style="top:72%;left:22%;"></div>
+  <div class="star-particle dim star-twinkle-3" style="top:82%;left:90%;"></div>
+
+  <!-- Constellation lines -->
+  <div class="constellation-line" style="top:5%;left:5%;width:90%;height:90%;">
+    <svg viewBox="0 0 350 780" xmlns="http://www.w3.org/2000/svg">
+      <line x1="30" y1="40" x2="310" y2="120" />
+      <line x1="310" y1="120" x2="50" y2="220" />
+      <line x1="30" y1="40" x2="60" y2="280" />
+    </svg>
+  </div>
+
+  <div class="screen screen-home">
+    <div class="home-header">
+      <div class="home-title">瓜瓜猜词</div>
+      <div class="gold-line" style="margin-bottom:6px;"></div>
+      <div class="home-subtitle">冒险之证</div>
+    </div>
+
+    <div class="home-rank-card glass-card">
+      <div class="home-rank-label">冒险等阶</div>
+      <div class="home-rank-level">Lv. 42</div>
+      <div class="home-rank-exp">EXP 6,280 / 10,000</div>
+      <div class="home-rank-bar">
+        <div class="home-rank-bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="home-shortcuts">
+      <div class="home-shortcut">
+        <div class="home-shortcut-icon primary">
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="12,3 22,9 22,21 2,21 2,9"/>
+            <line x1="12" y1="14" x2="12" y2="18"/>
+          </svg>
+        </div>
+        <span class="home-shortcut-label">开始猜词</span>
+      </div>
+      <div class="home-shortcut">
+        <div class="home-shortcut-icon">
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.5">
+            <rect x="3" y="6" width="18" height="14" rx="1"/>
+            <line x1="8" y1="10" x2="16" y2="10"/>
+            <line x1="8" y1="14" x2="14" y2="14"/>
+          </svg>
+        </div>
+        <span class="home-shortcut-label">排行榜</span>
+      </div>
+      <div class="home-shortcut">
+        <div class="home-shortcut-icon">
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.5">
+            <circle cx="12" cy="8" r="5"/>
+            <polygon points="12,13 10,22 12,19 14,22"/>
+          </svg>
+        </div>
+        <span class="home-shortcut-label">成就</span>
+      </div>
+      <div class="home-shortcut">
+        <div class="home-shortcut-icon">
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.5">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        <span class="home-shortcut-label">设置</span>
+      </div>
+    </div>
+
+    <div class="home-news-card glass-card">
+      <div class="home-news-title">今日密语</div>
+      <div class="home-news-text">星辰交织之处，谜题等待着旅人的灵光一闪</div>
+    </div>
+
+    <div class="home-news-card glass-card" style="animation-delay:1.5s;">
+      <div class="home-news-title">秘境轮换</div>
+      <div class="home-news-text">风龙废墟秘境已开启，全新词库等待探索</div>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  SCREEN 2: GAME
+  ============================================================ -->
+<div class="phone">
+  <div class="star-particle small star-twinkle-1" style="top:6%;left:18%;"></div>
+  <div class="star-particle medium star-twinkle-3" style="top:22%;left:84%;"></div>
+  <div class="star-particle small star-twinkle-2" style="top:45%;left:10%;"></div>
+  <div class="star-particle large star-twinkle-5" style="top:60%;left:86%;"></div>
+  <div class="star-particle dim star-twinkle-4" style="top:78%;left:20%;"></div>
+
+  <div class="screen screen-game">
+    <div class="game-header">
+      <div class="game-header-label">DOMAIN EXPLORATION</div>
+      <div class="game-header-title">秘境探索</div>
+      <div class="gold-line" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="game-score-ring">
+      <div class="game-score-number">47</div>
+      <div class="game-score-label">当前得分</div>
+    </div>
+
+    <div class="game-hint-card glass-card">
+      <div class="game-hint-label">提示线索 03</div>
+      <div class="game-hint-text">它生于寒冬，却在暖春消融；<br/>它看似柔软，却能承载世界的倒影</div>
+    </div>
+
+    <div class="game-hint-dots">
+      <span class="game-hint-dot filled"></span>
+      <span class="game-hint-dot filled"></span>
+      <span class="game-hint-dot current"></span>
+      <span class="game-hint-dot"></span>
+      <span class="game-hint-dot"></span>
+    </div>
+
+    <div style="flex:1;"></div>
+
+    <div class="game-input-row">
+      <input class="glass-input" type="text" placeholder="输入你的猜想..." value="雪花">
+      <button class="btn-capsule btn-sky">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9,18 15,12 9,6"/>
+        </svg>
+        提交
+      </button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  SCREEN 3: WRONG - Score 23
+  ============================================================ -->
+<div class="phone">
+  <div class="star-particle small star-twinkle-2" style="top:10%;left:25%;"></div>
+  <div class="star-particle medium star-twinkle-4" style="top:30%;left:80%;"></div>
+  <div class="star-particle small star-twinkle-1" style="top:55%;left:15%;"></div>
+  <div class="star-particle dim star-twinkle-5" style="top:75%;left:85%;"></div>
+
+  <div class="screen screen-wrong">
+    <div class="wrong-card glass-card">
+      <div class="wrong-score">23</div>
+      <div class="wrong-label">共鸣未达</div>
+      <div class="wrong-divider"></div>
+      <div class="wrong-msg">元素的共鸣尚不够强烈<br/>星辰的启示暂未降临</div>
+      <button class="btn-capsule btn-sky">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1,4 1,10 7,10"/>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+        </svg>
+        再次挑战
+      </button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  SCREEN 4: CLOSE - Score 87
+  ============================================================ -->
+<div class="phone">
+  <div class="star-particle small star-twinkle-3" style="top:8%;left:20%;"></div>
+  <div class="star-particle medium star-twinkle-1" style="top:25%;left:78%;"></div>
+  <div class="star-particle small star-twinkle-5" style="top:50%;left:12%;"></div>
+  <div class="star-particle large star-twinkle-2" style="top:70%;left:82%;"></div>
+  <div class="star-particle dim star-twinkle-4" style="top:80%;left:30%;"></div>
+
+  <div class="screen screen-close">
+    <div class="close-card glass-card">
+      <div class="close-score">87</div>
+      <div class="close-label">即将突破</div>
+      <div class="close-divider"></div>
+      <div class="close-progress-bar">
+        <div class="close-progress-fill"></div>
+      </div>
+      <div class="close-msg">元素力已凝聚至87%<br/>再靠近一步，祈愿即将实现</div>
+      <button class="btn-capsule btn-sky">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <polyline points="5,12 12,19 19,12"/>
+        </svg>
+        继续猜想
+      </button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  SCREEN 5: WIN - Score 99+
+  ============================================================ -->
+<div class="phone">
+  <!-- Extra star particles for celebration -->
+  <div class="star-particle small star-twinkle-1" style="top:4%;left:15%;"></div>
+  <div class="star-particle medium star-twinkle-2" style="top:14%;left:85%;"></div>
+  <div class="star-particle small star-twinkle-3" style="top:30%;left:8%;"></div>
+  <div class="star-particle large star-twinkle-4" style="top:42%;left:90%;"></div>
+  <div class="star-particle small star-twinkle-5" style="top:60%;left:10%;"></div>
+  <div class="star-particle medium star-twinkle-6" style="top:74%;left:82%;"></div>
+  <div class="star-particle dim star-twinkle-1" style="top:82%;left:18%;"></div>
+  <div class="star-particle small star-twinkle-2" style="top:20%;left:45%;"></div>
+  <div class="star-particle medium star-twinkle-3" style="top:50%;left:72%;"></div>
+  <div class="star-particle dim star-twinkle-4" style="top:88%;left:55%;"></div>
+
+  <div class="win-halo-container">
+    <div class="win-halo"></div>
+    <div class="win-halo-2"></div>
+  </div>
+
+  <div class="win-particles">
+    <div class="win-particle"></div>
+    <div class="win-particle"></div>
+    <div class="win-particle"></div>
+    <div class="win-particle"></div>
+    <div class="win-particle"></div>
+    <div class="win-particle"></div>
+    <div class="win-particle"></div>
+    <div class="win-particle"></div>
+  </div>
+
+  <div class="screen screen-win">
+    <div class="win-card glass-card">
+      <div class="win-score">99</div>
+      <div class="win-label">祈愿成功</div>
+      <div class="win-reward-grid">
+        <div class="win-reward-item">
+          <div class="win-reward-val">+120</div>
+          <div class="win-reward-lbl">积分获得</div>
+        </div>
+        <div class="win-reward-item">
+          <div class="win-reward-val">x7</div>
+          <div class="win-reward-lbl">连击次数</div>
+        </div>
+        <div class="win-reward-item">
+          <div class="win-reward-val">98%</div>
+          <div class="win-reward-lbl">超越玩家</div>
+        </div>
+      </div>
+      <div class="win-buttons">
+        <button class="btn-capsule btn-ghost">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="18" cy="5" r="3"/>
+            <circle cx="6" cy="12" r="3"/>
+            <circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+          分享
+        </button>
+        <button class="btn-capsule btn-gold">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9,18 15,12 9,6"/>
+          </svg>
+          继续
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  SCREEN 6: GLOBAL RANK
+  ============================================================ -->
+<div class="phone">
+  <div class="star-particle small star-twinkle-1" style="top:6%;left:20%;"></div>
+  <div class="star-particle medium star-twinkle-3" style="top:18%;left:80%;"></div>
+  <div class="star-particle dim star-twinkle-5" style="top:50%;left:88%;"></div>
+
+  <div class="screen screen-rank">
+    <div class="rank-header">
+      <div class="rank-header-label">SPIRAL ABYSS</div>
+      <div class="rank-header-title">深境螺旋</div>
+      <div class="gold-line" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="rank-podium">
+      <div class="rank-podium-item rank-2">
+        <div class="rank-podium-medal silver">2</div>
+        <div class="rank-podium-name">凝光之瞳</div>
+        <div class="rank-podium-score">9,450</div>
+      </div>
+      <div class="rank-podium-item rank-1">
+        <div class="rank-podium-medal gold">1</div>
+        <div class="rank-podium-name">星穹旅人</div>
+        <div class="rank-podium-score">12,830</div>
+      </div>
+      <div class="rank-podium-item rank-3">
+        <div class="rank-podium-medal bronze">3</div>
+        <div class="rank-podium-name">风之翼</div>
+        <div class="rank-podium-score">8,210</div>
+      </div>
+    </div>
+
+    <div class="rank-list">
+      <div class="rank-row">
+        <span class="rank-row-num">4</span>
+        <span class="rank-row-name">明月照心</span>
+        <span class="rank-row-badge">Lv.55</span>
+        <span class="rank-row-score">7,650</span>
+      </div>
+      <div class="rank-row">
+        <span class="rank-row-num">5</span>
+        <span class="rank-row-name">琉璃花瓣</span>
+        <span class="rank-row-badge">Lv.48</span>
+        <span class="rank-row-score">6,920</span>
+      </div>
+      <div class="rank-row">
+        <span class="rank-row-num">6</span>
+        <span class="rank-row-name">晨曦酒庄</span>
+        <span class="rank-row-badge">Lv.53</span>
+        <span class="rank-row-score">6,340</span>
+      </div>
+      <div class="rank-row">
+        <span class="rank-row-num">7</span>
+        <span class="rank-row-name">风起之地</span>
+        <span class="rank-row-badge">Lv.44</span>
+        <span class="rank-row-score">5,880</span>
+      </div>
+      <div class="rank-row">
+        <span class="rank-row-num">8</span>
+        <span class="rank-row-name">岩之印</span>
+        <span class="rank-row-badge">Lv.50</span>
+        <span class="rank-row-score">5,210</span>
+      </div>
+      <div class="rank-row">
+        <span class="rank-row-num">9</span>
+        <span class="rank-row-name">蒲公英骑士</span>
+        <span class="rank-row-badge">Lv.42</span>
+        <span class="rank-row-score">4,950</span>
+      </div>
+      <div class="rank-row self">
+        <span class="rank-row-num">12</span>
+        <span class="rank-row-name">旅行者</span>
+        <span class="rank-row-badge">Lv.42</span>
+        <span class="rank-row-score">3,620</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  SCREEN 7: AREA RANK
+  ============================================================ -->
+<div class="phone">
+  <div class="star-particle small star-twinkle-2" style="top:8%;left:22%;"></div>
+  <div class="star-particle medium star-twinkle-4" style="top:22%;left:78%;"></div>
+  <div class="star-particle dim star-twinkle-1" style="top:48%;left:10%;"></div>
+  <div class="star-particle small star-twinkle-6" style="top:68%;left:84%;"></div>
+
+  <div class="screen screen-area">
+    <div class="area-header">
+      <div class="area-header-label">REGIONAL REPUTATION</div>
+      <div class="area-header-title">地区声望</div>
+      <div class="gold-line" style="margin-top:6px;"></div>
+    </div>
+    <div class="area-location-row">
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="1.5">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span>璃月港</span>
+    </div>
+
+    <div class="area-list">
+      <div class="area-row">
+        <span class="area-row-num">1</span>
+        <span class="area-row-name">璃月七星</span>
+        <span class="area-row-city">璃月港</span>
+        <span class="area-row-score">8,420</span>
+      </div>
+      <div class="area-row">
+        <span class="area-row-num">2</span>
+        <span class="area-row-name">往生堂主</span>
+        <span class="area-row-city">璃月港</span>
+        <span class="area-row-score">7,850</span>
+      </div>
+      <div class="area-row">
+        <span class="area-row-num">3</span>
+        <span class="area-row-name">不卜庐</span>
+        <span class="area-row-city">璃月港</span>
+        <span class="area-row-score">6,930</span>
+      </div>
+      <div class="area-row">
+        <span class="area-row-num">4</span>
+        <span class="area-row-name">望舒客栈</span>
+        <span class="area-row-city">荻花洲</span>
+        <span class="area-row-score">5,610</span>
+      </div>
+      <div class="area-row">
+        <span class="area-row-num">5</span>
+        <span class="area-row-name">轻策庄</span>
+        <span class="area-row-city">轻策庄</span>
+        <span class="area-row-score">4,880</span>
+      </div>
+      <div class="area-row">
+        <span class="area-row-num">6</span>
+        <span class="area-row-name">天衡山</span>
+        <span class="area-row-city">璃月港</span>
+        <span class="area-row-score">4,250</span>
+      </div>
+      <div class="area-row self">
+        <span class="area-row-num">9</span>
+        <span class="area-row-name">旅行者</span>
+        <span class="area-row-city">璃月港</span>
+        <span class="area-row-score">2,860</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  SCREEN 8: PROFILE
+  ============================================================ -->
+<div class="phone">
+  <div class="star-particle small star-twinkle-1" style="top:5%;left:18%;"></div>
+  <div class="star-particle medium star-twinkle-3" style="top:15%;left:80%;"></div>
+  <div class="star-particle dim star-twinkle-5" style="top:42%;left:8%;"></div>
+  <div class="star-particle small star-twinkle-2" style="top:55%;left:88%;"></div>
+  <div class="star-particle dim star-twinkle-4" style="top:70%;left:14%;"></div>
+  <div class="star-particle small star-twinkle-6" style="top:78%;left:76%;"></div>
+
+  <div class="screen screen-profile">
+    <div class="profile-avatar">旅</div>
+    <div class="profile-name">旅行者</div>
+    <span class="profile-level-badge">Lv. 42 · 冒险家</span>
+
+    <div class="profile-stats-grid">
+      <div class="profile-stat-card glass-card">
+        <div class="profile-stat-val">328</div>
+        <div class="profile-stat-lbl">猜词次数</div>
+      </div>
+      <div class="profile-stat-card glass-card">
+        <div class="profile-stat-val">78%</div>
+        <div class="profile-stat-lbl">胜率</div>
+      </div>
+      <div class="profile-stat-card glass-card">
+        <div class="profile-stat-val">12</div>
+        <div class="profile-stat-lbl">最高连击</div>
+      </div>
+      <div class="profile-stat-card glass-card">
+        <div class="profile-stat-val">8,420</div>
+        <div class="profile-stat-lbl">总分</div>
+      </div>
+    </div>
+
+    <div class="profile-achievements glass-card">
+      <div class="profile-ach-title">成就徽章</div>
+      <div class="profile-ach-grid">
+        <div class="profile-ach-item">
+          <div class="profile-ach-badge">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+              <circle cx="12" cy="8" r="5"/>
+              <polygon points="12,13 10,22 12,19 14,22"/>
+            </svg>
+          </div>
+          <div class="profile-ach-label">初入秘境</div>
+        </div>
+        <div class="profile-ach-item">
+          <div class="profile-ach-badge">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+              <polygon points="12,3 15,9 22,9 16,14 18,21 12,17 6,21 8,14 2,9 9,9"/>
+            </svg>
+          </div>
+          <div class="profile-ach-label">星辰指引</div>
+        </div>
+        <div class="profile-ach-item">
+          <div class="profile-ach-badge">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--sky)" stroke-width="1.5">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2z"/>
+            </svg>
+          </div>
+          <div class="profile-ach-label">元素精通</div>
+        </div>
+        <div class="profile-ach-item">
+          <div class="profile-ach-badge">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1.5">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12,7 12,12 16,14"/>
+            </svg>
+          </div>
+          <div class="profile-ach-label">时光旅者</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-bottom-btns">
+      <button class="btn-capsule btn-ghost">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+        背包
+      </button>
+      <button class="btn-capsule btn-ghost">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        设置
+      </button>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span>首页</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="6" width="18" height="14" rx="1"/>
+        <line x1="8" y1="10" x2="16" y2="10"/>
+        <line x1="8" y1="14" x2="14" y2="14"/>
+      </svg>
+      <span>排行</span>
+    </div>
+    <div class="tab-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="10" r="3"/>
+        <path d="M12 21v-4"/>
+        <path d="M8 17h8"/>
+      </svg>
+      <span>同城</span>
+    </div>
+    <div class="tab-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>我的</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /phone-grid -->
+
+<!-- ============================================================
+  BGM: Web Audio API - Pentatonic Harp
+  ============================================================ -->
+<div style="text-align:center;margin-top:20px;">
+  <button id="bgm-btn" class="btn-capsule btn-gold" style="font-size:13px;padding:10px 24px;">
+    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <polygon points="11,5 6,9 2,9 2,15 6,15 11,19 11,5"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+    </svg>
+    播放 BGM
+  </button>
+</div>
+
+<script>
+// ============================================================
+// BGM - Pentatonic Harp Melody with Orchestral Pad
+// ============================================================
+(function() {
+  let audioCtx = null;
+  let isPlaying = false;
+  let melodyTimer = null;
+
+  const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00]; // C4 D4 E4 G4 A4
+  const pentatonicHigh = [523.25, 587.33, 659.25, 783.99, 880.00]; // C5 D5 E5 G5 A5
+  const pentatonicLow  = [130.81, 146.83, 164.81, 196.00, 220.00]; // C3 D3 E3 G3 A3
+
+  // Melody phrases (index into pentatonic scales, durations in beats at 72bpm)
+  const melody = [
+    { note: 2, oct: 'mid', dur: 2 },  // E
+    { note: 3, oct: 'mid', dur: 1 },  // G
+    { note: 4, oct: 'mid', dur: 2 },  // A
+    { note: 3, oct: 'mid', dur: 1 },  // G
+    { note: 2, oct: 'mid', dur: 1 },  // E
+    { note: 1, oct: 'mid', dur: 2 },  // D
+    { note: 2, oct: 'mid', dur: 2 },  // E
+    { note: 0, oct: 'mid', dur: 3 },  // C
+
+    { note: 0, oct: 'high', dur: 1 }, // C
+    { note: 1, oct: 'high', dur: 1 }, // D
+    { note: 2, oct: 'high', dur: 2 }, // E
+    { note: 1, oct: 'high', dur: 1 }, // D
+    { note: 0, oct: 'high', dur: 1 }, // C
+    { note: 4, oct: 'mid', dur: 2 },  // A
+    { note: 3, oct: 'mid', dur: 1 },  // G
+    { note: 2, oct: 'mid', dur: 3 },  // E
+
+    { note: 3, oct: 'mid', dur: 1 },  // G
+    { note: 4, oct: 'mid', dur: 1 },  // A
+    { note: 0, oct: 'high', dur: 2 }, // C
+    { note: 4, oct: 'mid', dur: 1 },  // A
+    { note: 3, oct: 'mid', dur: 1 },  // G
+    { note: 2, oct: 'mid', dur: 1 },  // E
+    { note: 1, oct: 'mid', dur: 1 },  // D
+    { note: 0, oct: 'mid', dur: 4 },  // C
+  ];
+
+  function getFreq(note) {
+    if (note.oct === 'high') return pentatonicHigh[note.note];
+    if (note.oct === 'low') return pentatonicLow[note.note];
+    return pentatonic[note.note];
+  }
+
+  function playNote(ctx, freq, startTime, duration, gain) {
+    // Harp-like: sum of two sine waves with slight detune + soft envelope
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    osc1.type = 'sine';
+    osc1.frequency.value = freq;
+    osc2.type = 'triangle';
+    osc2.frequency.value = freq * 1.003;
+
+    const now = startTime;
+    const attack = 0.04;
+    const decay = duration * 0.6;
+    const sustain = gain * 0.3;
+    const release = duration * 0.35;
+
+    gainNode.gain.setValueAtTime(0, now);
+    gainNode.gain.linearRampToValueAtTime(gain, now + attack);
+    gainNode.gain.linearRampToValueAtTime(sustain, now + attack + decay);
+    gainNode.gain.linearRampToValueAtTime(0, now + duration);
+
+    osc1.connect(gainNode);
+    osc2.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + duration + 0.01);
+    osc2.stop(now + duration + 0.01);
+  }
+
+  function startPad(ctx) {
+    // Soft orchestral pad
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0.04;
+
+    const notes = [130.81, 164.81, 196.00, 261.63, 329.63]; // C3 E3 G3 C4 E4
+    const oscs = notes.map(freq => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = freq;
+      osc.detune.value = (Math.random() - 0.5) * 8;
+      return osc;
+    });
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 400;
+    filter.Q.value = 0.5;
+
+    oscs.forEach(o => o.connect(filter));
+    filter.connect(padGain);
+    padGain.connect(ctx.destination);
+
+    oscs.forEach(o => o.start());
+    return { oscs, padGain, filter };
+  }
+
+  let padNodes = null;
+  let melodyIndex = 0;
+  let melodyStartTime = 0;
+  const bpm = 72;
+  const beatDuration = 60 / bpm;
+
+  function scheduleMelody(ctx) {
+    const now = ctx.currentTime;
+
+    // Schedule next few notes
+    while (melodyIndex < melody.length) {
+      const note = melody[melodyIndex];
+      const freq = getFreq(note);
+      const duration = note.dur * beatDuration;
+      const startTime = melodyStartTime;
+
+      if (startTime < now + 0.5) {
+        playNote(ctx, freq, startTime, duration * 0.85, 0.18);
+        melodyStartTime += duration;
+        melodyIndex++;
+      } else {
+        break;
+      }
+    }
+
+    // Loop
+    if (melodyIndex >= melody.length) {
+      melodyIndex = 0;
+      melodyStartTime = Math.max(melodyStartTime, ctx.currentTime + 0.2);
+    }
+
+    melodyTimer = setTimeout(() => scheduleMelody(ctx), 200);
+  }
+
+  function startBGM() {
+    if (isPlaying) return;
+    isPlaying = true;
+
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {
+      console.warn('Web Audio API not supported');
+      return;
+    }
+
+    padNodes = startPad(audioCtx);
+    melodyIndex = 0;
+    melodyStartTime = audioCtx.currentTime + 0.1;
+    scheduleMelody(audioCtx);
+
+    document.getElementById('bgm-btn').innerHTML = `
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:18px;height:18px;">
+        <rect x="6" y="4" width="4" height="16"/>
+        <rect x="14" y="4" width="4" height="16"/>
+      </svg>
+      暂停 BGM
+    `;
+  }
+
+  function stopBGM() {
+    if (!isPlaying) return;
+    isPlaying = false;
+
+    if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; }
+    if (padNodes) {
+      padNodes.oscs.forEach(o => { try { o.stop(); } catch(e) {} });
+      padNodes = null;
+    }
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+
+    document.getElementById('bgm-btn').innerHTML = `
+      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:18px;height:18px;">
+        <polygon points="11,5 6,9 2,9 2,15 6,15 11,19 11,5"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      </svg>
+      播放 BGM
+    `;
+  }
+
+  document.getElementById('bgm-btn').addEventListener('click', function() {
+    if (isPlaying) {
+      stopBGM();
+    } else {
+      startBGM();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

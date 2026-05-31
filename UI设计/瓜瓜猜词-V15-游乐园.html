@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 — 游乐园+弹幕</title>
+<style>
+/* ===== CARNIVAL THEME ===== */
+:root {
+  --sky: #E8F4FD;
+  --tent-r: #E8303A;
+  --tent-r-d: #B82028;
+  --gold: #FFC800;
+  --gold-d: #C89800;
+  --pink: #FF6090;
+  --pink-d: #D44068;
+  --mint: #40D880;
+  --mint-d: #28A860;
+  --blue: #4098E8;
+  --blue-d: #2870B8;
+  --white: #FFFFFF;
+  --cream: #FFF8EC;
+  --text: #1A1A20;
+  --text2: #6A6070;
+  --text3: #A098A8;
+  --border: #E8E0E8;
+  --font: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#D8E8F4;display:flex;justify-content:center;align-items:center;
+  min-height:100vh;font-family:var(--font);padding:20px;
+}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1600px;width:100%;}
+@media(max-width:1400px){.gallery{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:1050px){.gallery{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:700px){.gallery{grid-template-columns:1fr;}}
+
+.phone{
+  width:390px;height:844px;background:var(--sky);
+  border-radius:32px;overflow:hidden;position:relative;margin:0 auto;
+  border:3px solid #C8D8E8;box-shadow:0 0 50px rgba(64,152,232,0.1);
+}
+.phone-inner{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;position:relative;}
+.phone-inner::-webkit-scrollbar{width:3px;}
+.phone-inner::-webkit-scrollbar-thumb{background:#C0D4E4;border-radius:2px;}
+
+/* ===== CARNIVAL SKY BG ===== */
+.carnival-bg{
+  position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:32px;
+}
+.carnival-bg::before{
+  content:'';position:absolute;bottom:-40px;left:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,200,0,0.15),transparent 65%);
+  animation:bgPulse1 4s ease-in-out infinite;
+}
+.carnival-bg::after{
+  content:'';position:absolute;top:-30px;right:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,96,144,0.12),transparent 65%);
+  animation:bgPulse2 5s ease-in-out infinite 1.5s;
+}
+@keyframes bgPulse1{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@keyframes bgPulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* ===== DANMAKU ===== */
+.dm-layer{position:absolute;inset:0;pointer-events:none;z-index:50;overflow:hidden;border-radius:32px;}
+.dm{
+  position:absolute;white-space:nowrap;font-size:13px;font-weight:800;
+  padding:5px 14px;border-radius:14px;letter-spacing:0.5px;
+  animation:dmFly linear infinite;
+  box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+@keyframes dmFly{
+  0%{transform:translateX(390px);opacity:0;}
+  3%{opacity:1;}
+  90%{opacity:1;}
+  100%{transform:translateX(-420px);opacity:0;}
+}
+.dm-r{background:var(--tent-r);color:#fff;}
+.dm-g{background:var(--gold);color:#4A2800;}
+.dm-b{background:var(--blue);color:#fff;}
+.dm-gr{background:var(--mint);color:#fff;}
+.dm-p{background:var(--pink);color:#fff;}
+.dm-w{background:rgba(255,255,255,0.9);color:var(--text);}
+
+/* Bunting/garland */
+.bunting{
+  position:absolute;top:0;left:0;right:0;height:30px;pointer-events:none;z-index:5;
+  background:repeating-linear-gradient(90deg,
+    var(--tent-r) 0px,var(--tent-r) 8px,transparent 8px,transparent 10px,
+    var(--gold) 10px,var(--gold) 18px,transparent 18px,transparent 20px,
+    var(--blue) 20px,var(--blue) 28px,transparent 28px,transparent 30px,
+    var(--pink) 30px,var(--pink) 38px,transparent 38px,transparent 40px,
+    var(--mint) 40px,var(--mint) 48px,transparent 48px,transparent 50px
+  );
+  opacity:0.5;
+}
+
+/* Floating carnival emoji */
+.carn-float{
+  position:absolute;font-size:24px;pointer-events:none;z-index:0;
+  animation:carnFloat 5s ease-in-out infinite;opacity:0.35;
+}
+@keyframes carnFloat{
+  0%,100%{transform:translateY(0) rotate(0deg);}
+  33%{transform:translateY(-16px) rotate(8deg);}
+  66%{transform:translateY(6px) rotate(-5deg);}
+}
+
+/* ===== 3D CARNIVAL BUTTONS ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--font);font-weight:900;border:none;cursor:pointer;
+  letter-spacing:1px;transition:all 0.08s;position:relative;
+}
+.btn:active{transform:translateY(4px);}
+
+.btn-red{
+  background:var(--tent-r);color:#fff;font-size:16px;padding:14px 30px;
+  border-radius:50px;
+  box-shadow:0 6px 0 var(--tent-r-d),0 10px 24px rgba(232,48,58,0.2);
+}
+.btn-red:active{box-shadow:0 1px 0 var(--tent-r-d),0 3px 8px rgba(232,48,58,0.2);}
+
+.btn-gold{
+  background:linear-gradient(135deg,#FFE040,var(--gold),#FFA000);
+  color:#4A2800;font-size:16px;padding:14px 30px;border-radius:50px;
+  box-shadow:0 6px 0 var(--gold-d),0 10px 24px rgba(255,200,0,0.2);
+}
+.btn-gold:active{box-shadow:0 1px 0 var(--gold-d),0 3px 8px rgba(255,200,0,0.2);}
+
+.btn-blue{
+  background:var(--blue);color:#fff;font-size:15px;padding:13px 26px;border-radius:50px;
+  box-shadow:0 5px 0 var(--blue-d),0 8px 20px rgba(64,152,232,0.2);
+}
+.btn-blue:active{box-shadow:0 1px 0 var(--blue-d);}
+
+.btn-pink{
+  background:var(--pink);color:#fff;font-size:15px;padding:13px 26px;border-radius:50px;
+  box-shadow:0 5px 0 var(--pink-d),0 8px 20px rgba(255,96,144,0.2);
+}
+.btn-pink:active{box-shadow:0 1px 0 var(--pink-d);}
+
+.btn-outline{
+  background:transparent;color:var(--text2);border:2px solid var(--border);
+  box-shadow:none;font-size:13px;padding:11px 22px;border-radius:50px;
+}
+.btn-outline:active{transform:translateY(2px);background:rgba(0,0,0,0.02);}
+.btn-sm{padding:8px 18px;font-size:12px;}
+
+/* ===== TICKET CARD ===== */
+.ticket-card{
+  background:var(--white);border-radius:18px;padding:18px;
+  border:2px solid var(--border);
+  box-shadow:0 4px 0 #E0D8E8,0 6px 16px rgba(0,0,0,0.04);
+  position:relative;
+}
+.ticket-card::before{
+  content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;border-radius:50%;background:var(--sky);
+  border:2px solid var(--border);border-left-color:transparent;
+}
+.ticket-card::after{
+  content:'';position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;border-radius:50%;background:var(--sky);
+  border:2px solid var(--border);border-right-color:transparent;
+}
+
+/* ===== STRIPED HEADER ===== */
+.striped-header{
+  background:repeating-linear-gradient(-5deg,
+    var(--tent-r) 0px,var(--tent-r) 14px,
+    #fff 14px,#fff 18px,
+    var(--tent-r) 18px,var(--tent-r) 32px
+  );
+  border-radius:18px 18px 0 0;padding:20px 18px;position:relative;
+  overflow:hidden;
+}
+.striped-header::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:6px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0px,var(--gold) 10px,transparent 10px,transparent 14px);
+}
+
+/* ===== TAG ===== */
+.tag{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;
+}
+.tag-r{background:#FFF0F0;color:var(--tent-r);}
+.tag-g{background:#F0FFF4;color:var(--mint);}
+.tag-y{background:#FFFBE8;color:#B89800;}
+.tag-b{background:#F0F6FF;color:var(--blue);}
+
+/* ===== MASCOT ===== */
+.mascot-wrap{
+  display:flex;align-items:center;justify-content:center;
+  position:relative;padding:8px 0;
+}
+.mascot-wrap .main{
+  font-size:76px;position:relative;z-index:1;
+  animation:mascotDance 3s ease-in-out infinite;
+  filter:drop-shadow(0 6px 12px rgba(0,0,0,0.1));
+}
+.mascot-wrap .main:active{animation:squish 0.3s ease;}
+.mascot-wrap .orb{
+  position:absolute;font-size:18px;
+  animation:orbitCarn 4s linear infinite;
+}
+@keyframes mascotDance{
+  0%,100%{transform:translateY(0) rotate(0deg);}
+  30%{transform:translateY(-14px) rotate(5deg);}
+  60%{transform:translateY(-4px) rotate(-3deg);}
+}
+@keyframes orbitCarn{
+  0%{transform:rotate(0deg) translateX(60px);}
+  100%{transform:rotate(360deg) translateX(60px);}
+}
+@keyframes squish{0%,100%{transform:scale(1,1)}30%{transform:scale(1.25,0.75)}60%{transform:scale(0.85,1.15)}}
+
+/* ===== SCORE ===== */
+.score-big{
+  font-size:58px;font-weight:900;letter-spacing:-1px;line-height:1;
+}
+.score-lo{color:var(--tent-r);text-shadow:0 2px 0 var(--tent-r-d);}
+.score-mid{color:var(--gold);text-shadow:0 2px 0 var(--gold-d);}
+.score-win{
+  color:var(--mint);
+  text-shadow:0 2px 0 var(--mint-d),0 0 30px rgba(64,216,128,0.3);
+  animation:winPop 0.5s ease infinite alternate;
+}
+@keyframes winPop{0%{transform:scale(1)}100%{transform:scale(1.06)}}
+
+/* ===== BALLOON PROGRESS ===== */
+.balloon-bar-wrap{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:50px;}
+.balloon{
+  width:18px;border-radius:50% 50% 30% 30%;transition:all 0.4s;
+  position:relative;
+}
+.balloon::after{
+  content:'';position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  width:2px;height:6px;background:var(--text3);border-radius:0 0 1px 1px;
+}
+.balloon.popped{opacity:0.3;transform:translateY(0) scale(0.7);}
+.balloon.alive{transform:translateY(-6px);animation:balloonBob 1.5s ease-in-out infinite;}
+@keyframes balloonBob{0%,100%{transform:translateY(-4px)}50%{transform:translateY(-10px)}}
+
+/* ===== INPUT ===== */
+.carn-input{
+  width:100%;background:var(--white);border:3px solid var(--border);
+  color:var(--text);font-size:16px;padding:14px 18px;
+  border-radius:50px;outline:none;font-family:var(--font);font-weight:700;
+  transition:all 0.2s;
+}
+.carn-input::placeholder{color:var(--text3);font-size:14px;font-weight:500;}
+.carn-input:focus{border-color:var(--tent-r);box-shadow:0 0 0 4px rgba(232,48,58,0.08);}
+
+/* ===== CHAT ROW ===== */
+.chat-r{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--white);border-radius:14px;border:1px solid var(--border);
+}
+.chat-r .cr-em{font-size:22px;}
+.chat-r .cr-txt{flex:1;font-size:13px;color:var(--text2);font-weight:600;}
+.chat-r .cr-pt{font-size:14px;font-weight:900;}
+
+/* ===== SCREEN ===== */
+.scr{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:100%;position:relative;z-index:1;}
+
+/* ===== TAB ===== */
+.tab-bar{
+  display:flex;background:var(--white);border-radius:16px 16px 0 0;
+  margin-top:auto;border-top:1px solid var(--border);
+}
+.tb{
+  flex:1;text-align:center;padding:8px 4px;font-size:10px;
+  color:var(--text3);cursor:pointer;font-weight:700;
+}
+.tb .ico{font-size:16px;display:block;margin-bottom:1px;}
+.tb.on{color:var(--tent-r);}
+
+/* ===== SEC HEADER ===== */
+.sec-h{
+  font-size:11px;font-weight:800;color:var(--text3);letter-spacing:2px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-h::after{content:"";flex:1;height:2px;background:var(--border);border-radius:1px;}
+
+/* ===== PODIUM ===== */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:12px 0;}
+.pod-s{text-align:center;}
+.pod-s .pav{
+  width:50px;height:50px;border-radius:50%;margin:0 auto 6px;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  background:var(--white);border:2px solid var(--border);
+  box-shadow:0 3px 0 #E0D8E8;
+}
+.pod-s.t1 .pav{width:66px;height:66px;font-size:36px;border-color:var(--gold);box-shadow:0 4px 0 var(--gold-d),0 0 20px rgba(255,200,0,0.2);}
+.pod-s .pbar{
+  width:56px;border-radius:10px 10px 0 0;margin:0 auto;
+  display:flex;align-items:flex-end;justify-content:center;
+  font-size:16px;font-weight:900;color:#fff;padding-top:8px;
+}
+.pod-s.t1 .pbar{width:74px;height:84px;background:linear-gradient(180deg,#FFE040,var(--gold),#FFA000);color:#4A2800;font-size:22px;}
+.pod-s.t2 .pbar{height:62px;background:linear-gradient(180deg,#E0E0F0,#C0C0D8);}
+.pod-s.t3 .pbar{height:46px;background:linear-gradient(180deg,#FFB080,#E88050);}
+.pod-s .pnm{font-size:11px;font-weight:800;color:var(--text);margin-top:6px;}
+.pod-s .psc{font-size:10px;color:var(--text3);}
+
+/* ===== H-SCROLL ===== */
+.h-scroll{display:flex;gap:10px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x mandatory;}
+.h-scroll::-webkit-scrollbar{height:0;}
+.hs-c{
+  min-width:140px;scroll-snap-align:start;text-align:center;
+  background:var(--white);border-radius:16px;padding:16px 12px;
+  border:2px solid var(--border);box-shadow:0 4px 0 #E0D8E8;
+  transition:all 0.15s;cursor:pointer;
+}
+.hs-c:active{transform:translateY(3px);box-shadow:0 1px 0 #E0D8E8;}
+.hs-c .hs-em{font-size:40px;margin-bottom:6px;}
+.hs-c .hs-t{font-size:13px;font-weight:900;color:var(--text);}
+.hs-c .hs-s{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* ===== ACHIEVEMENT ===== */
+.ach{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 14px;
+  border-radius:20px;font-size:11px;font-weight:800;border:2px solid;
+  box-shadow:0 3px 0 rgba(0,0,0,0.06);
+}
+.ach-gold{color:#B89800;background:#FFFBE8;border-color:#F0D860;}
+.ach-red{color:var(--tent-r);background:#FFF0F0;border-color:#F0B8B8;}
+.ach-blue{color:var(--blue);background:#F0F6FF;border-color:#C0D8F0;}
+.ach-green{color:var(--mint);background:#F0FFF4;border-color:#B8E8C8;}
+
+/* ===== PROFILE ===== */
+.pf-center{text-align:center;}
+.pf-center .pf-av{
+  width:80px;height:80px;border-radius:50%;margin:0 auto 12px;
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+  background:linear-gradient(135deg,#FFF0F0,#FFFBE8,#F0FFF4);
+  border:3px solid var(--tent-r);box-shadow:0 4px 0 var(--tent-r-d),0 0 20px rgba(232,48,58,0.15);
+}
+.pf-center .pf-nm{font-size:20px;font-weight:900;color:var(--text);}
+.pf-center .pf-rl{font-size:12px;color:var(--tent-r);font-weight:800;margin-top:2px;}
+
+.stat-grid{display:flex;gap:8px;}
+.stat-it{
+  flex:1;text-align:center;padding:14px 6px;background:var(--white);
+  border-radius:16px;border:2px solid var(--border);
+  box-shadow:0 3px 0 #E0D8E8;
+}
+.stat-it .sv{font-size:22px;font-weight:900;}
+.stat-it .sl{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* ===== CONFETTI ===== */
+.conf{
+  position:absolute;width:10px;height:10px;border-radius:3px;
+  animation:confFall 2.2s ease-in forwards;pointer-events:none;z-index:300;
+}
+@keyframes confFall{
+  0%{transform:translateY(-40px) rotate(0deg) scale(1);opacity:1;}
+  80%{opacity:0.7;}
+  100%{transform:translateY(860px) rotate(720deg) scale(0.4);opacity:0;}
+}
+
+/* ===== FIREWORK BURST ===== */
+.firework{
+  position:absolute;font-size:40px;pointer-events:none;z-index:300;
+  animation:fwBurst 1.5s ease-out forwards;
+}
+@keyframes fwBurst{
+  0%{transform:scale(0) rotate(0);opacity:1;}
+  60%{transform:scale(1.8) rotate(15deg);opacity:0.9;}
+  100%{transform:scale(2.5) rotate(-10deg);opacity:0;}
+}
+
+/* ===== STAT BADGE ===== */
+.stat-badge{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 16px;background:var(--white);border-radius:14px;
+  border:2px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--text2);
+}
+.stat-badge .dot{
+  width:8px;height:8px;border-radius:50%;background:var(--mint);
+  animation:dotBlink 0.8s ease infinite;
+}
+@keyframes dotBlink{0%,100%{opacity:1}50%{opacity:0.3}}
+</style>
+</head>
+<body>
+<div class="gallery">
+
+<!-- ==================== ① HOME · 游乐园入口 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <div class="bunting"></div>
+  <span class="carn-float" style="top:4%;left:6%;animation-delay:0s;">🎪</span>
+  <span class="carn-float" style="top:10%;right:8%;animation-delay:0.7s;">🎈</span>
+  <span class="carn-float" style="top:32%;left:4%;animation-delay:1.4s;">🎠</span>
+  <span class="carn-float" style="top:38%;right:5%;animation-delay:2.1s;">🎡</span>
+  <span class="carn-float" style="top:55%;left:8%;animation-delay:2.8s;">🎪</span>
+  <span class="carn-float" style="top:62%;right:10%;animation-delay:3.5s;">🎈</span>
+
+  <div class="phone-inner">
+    <div class="scr">
+      <!-- Striped carnival header -->
+      <div class="striped-header" style="text-align:center;">
+        <div style="font-size:28px;font-weight:900;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,0.2);letter-spacing:2px;">
+          🎪 瓜瓜游乐园
+        </div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.85);font-weight:700;letter-spacing:2px;margin-top:2px;">
+          嘉年华猜词大挑战
+        </div>
+      </div>
+
+      <!-- Mascot -->
+      <div class="mascot-wrap" style="margin-top:-10px;">
+        <span class="main">🍉</span>
+        <span class="orb" style="animation-delay:0s;">🎈</span>
+        <span class="orb" style="animation-delay:1.3s;">🎪</span>
+        <span class="orb" style="animation-delay:2.6s;">🎠</span>
+      </div>
+
+      <!-- Stats -->
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1;text-align:center;padding:16px 8px;background:var(--white);border-radius:16px;border:2px solid var(--border);box-shadow:0 4px 0 #E0D8E8;">
+          <div style="font-size:26px;font-weight:900;color:var(--tent-r);">9,999</div>
+          <div style="font-size:10px;color:var(--text3);font-weight:700;">🎪 今日游客</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:16px 8px;background:var(--white);border-radius:16px;border:2px solid var(--border);box-shadow:0 4px 0 #E0D8E8;">
+          <div style="font-size:26px;font-weight:900;color:var(--gold);">358</div>
+          <div style="font-size:10px;color:var(--text3);font-weight:700;">🎯 挑战中</div>
+        </div>
+      </div>
+
+      <!-- Online -->
+      <div class="stat-badge" style="justify-content:center;">
+        <span class="dot"></span> 园区在线 <b style="color:var(--text);margin-left:4px;">89人</b>
+        <span style="margin-left:8px;" class="tag tag-r">🔥 热门项目</span>
+      </div>
+
+      <!-- Attractions -->
+      <div class="sec-h">🎯 热门项目</div>
+      <div class="h-scroll">
+        <div class="hs-c">
+          <div class="hs-em">🎯</div><div class="hs-t">瓜王擂台</div><div class="hs-s">247人排队中</div>
+        </div>
+        <div class="hs-c">
+          <div class="hs-em">🎈</div><div class="hs-t">新手体验区</div><div class="hs-s">工作人员带玩</div>
+        </div>
+        <div class="hs-c">
+          <div class="hs-em">⚡</div><div class="hs-t">极速飞车</div><div class="hs-s">高手专属</div>
+        </div>
+        <div class="hs-c">
+          <div class="hs-em">👻</div><div class="hs-t">恐怖屋</div><div class="hs-s">无限续命</div>
+        </div>
+      </div>
+
+      <button class="btn btn-red" style="width:100%;font-size:17px;">🎪 入园挑战 · 冲!!</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-gold btn-sm" style="flex:1;">🎲 随机项目</button>
+        <button class="btn btn-outline btn-sm" style="flex:1;">🔗 拉朋友来玩</button>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tb on"><span class="ico">🎪</span>入口</div>
+        <div class="tb"><span class="ico">🎯</span>挑战</div>
+        <div class="tb"><span class="ico">🏆</span>排行</div>
+        <div class="tb"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ② GAME · 打气球 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <div class="bunting"></div>
+  <span class="carn-float" style="top:5%;left:10%;animation-delay:0s;">🎯</span>
+  <span class="carn-float" style="top:15%;right:6%;animation-delay:1s;">🎈</span>
+  <span class="carn-float" style="top:50%;left:5%;animation-delay:2s;">🎪</span>
+
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:18px;font-weight:900;color:var(--text);">🎯 气球射击场</div>
+        <span class="tag tag-r">第 3/10 轮</span>
+      </div>
+
+      <div style="text-align:center;font-size:12px;color:var(--text3);font-weight:700;">
+        ⏱️ 剩余时间: <b style="color:var(--tent-r);">1:42</b>
+      </div>
+
+      <!-- Balloon progress -->
+      <div class="balloon-bar-wrap">
+        <div class="balloon alive" style="background:var(--tent-r);height:40px;animation-delay:0s;"></div>
+        <div class="balloon alive" style="background:var(--gold);height:36px;animation-delay:0.2s;"></div>
+        <div class="balloon alive" style="background:var(--mint);height:38px;animation-delay:0.4s;"></div>
+        <div class="balloon alive" style="background:var(--blue);height:34px;animation-delay:0.6s;"></div>
+        <div class="balloon alive" style="background:var(--pink);height:40px;animation-delay:0.8s;"></div>
+        <div class="balloon popped" style="background:var(--text3);height:30px;"></div>
+        <div class="balloon popped" style="background:var(--text3);height:30px;"></div>
+      </div>
+
+      <!-- Target card -->
+      <div class="ticket-card" style="text-align:center;">
+        <div style="font-size:36px;margin-bottom:6px;">🎯</div>
+        <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 提示 01/03 ◂</div>
+        <div style="font-size:20px;font-weight:900;color:var(--text);margin-top:4px;">"四个字 · 网络流行语"</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:6px;font-weight:600;">🔍 形容一个人特别特别厉害</div>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <input class="carn-input" placeholder="射击答案..." value="绝绝子" style="flex:1;">
+        <button class="btn btn-red" style="padding:14px 22px;">🎯 射击!</button>
+      </div>
+
+      <div style="font-size:11px;color:var(--text3);text-align:center;font-weight:700;">已射 3 发 · 剩余 7 发子弹</div>
+
+      <div class="chat-r">
+        <span class="cr-em">😅</span><span class="cr-txt">"牛逼哄哄"</span><span class="cr-pt" style="color:var(--tent-r);">23</span>
+      </div>
+      <div class="chat-r">
+        <span class="cr-em">🤨</span><span class="cr-txt">"有点东西"</span><span class="cr-pt" style="color:#E87840;">45</span>
+      </div>
+      <div class="chat-r">
+        <span class="cr-em">😯</span><span class="cr-txt">"绝绝子"</span><span class="cr-pt" style="color:var(--gold);">87</span>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🎪</span>入口</div>
+        <div class="tb on"><span class="ico">🎯</span>挑战</div>
+        <div class="tb"><span class="ico">🏆</span>排行</div>
+        <div class="tb"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ③ WRONG · 脱靶 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <span class="carn-float" style="top:8%;left:15%;animation-delay:0s;">💨</span>
+  <span class="carn-float" style="top:25%;right:12%;animation-delay:0.8s;">😅</span>
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;text-align:center;justify-content:center;">
+      <div style="font-size:72px;">🎯💨😅</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 脱靶!! ◂</div>
+      <div class="score-big score-lo">23</div>
+      <div style="font-size:11px;color:var(--text3);font-weight:700;">/ 100 分</div>
+
+      <div class="ticket-card" style="width:100%;text-align:center;">
+        <div style="font-size:16px;font-weight:900;color:var(--tent-r);">"偏太远了兄弟!!脱靶了!"</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;font-weight:600;">方向完全不对 · 重新瞄准吧</div>
+      </div>
+
+      <div style="font-size:11px;color:var(--text3);font-weight:700;">⏱️ 装弹中 5秒后可以再射</div>
+
+      <button class="btn btn-red" style="width:100%;">🔄 重新装弹 · 再来!!</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">💡 看提示 (白嫖)</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tb"><span class="ico">🎪</span>入口</div>
+        <div class="tb on"><span class="ico">🎯</span>挑战</div>
+        <div class="tb"><span class="ico">🏆</span>排行</div>
+        <div class="tb"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ④ CLOSE · 擦边 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <span class="carn-float" style="top:6%;left:20%;animation-delay:0s;">🎯</span>
+  <span class="carn-float" style="top:20%;right:8%;animation-delay:1.2s;">😤</span>
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;text-align:center;justify-content:center;">
+      <div style="font-size:72px;">🎯😤⚡</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 擦边!!就差一点 ◂</div>
+      <div class="score-big score-mid">87</div>
+      <div style="font-size:11px;color:var(--text3);font-weight:700;">/ 100 分</div>
+
+      <div class="ticket-card" style="width:100%;text-align:center;border-color:#F0E0B0;">
+        <div style="font-size:16px;font-weight:900;color:#B89800;">"擦到边了!!差一步!"</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;font-weight:600;">很接近了 · 微调一下角度就行</div>
+      </div>
+
+      <div style="font-size:11px;color:var(--text3);font-weight:700;">⏱️ 装弹中 5秒</div>
+
+      <button class="btn btn-gold" style="width:100%;color:#4A2800;">⚡ 继续射击 · 差一步!!</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">💡 最后一个提示</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tb"><span class="ico">🎪</span>入口</div>
+        <div class="tb on"><span class="ico">🎯</span>挑战</div>
+        <div class="tb"><span class="ico">🏆</span>排行</div>
+        <div class="tb"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑤ WIN · 中大奖 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <!-- Fireworks -->
+  <span class="firework" style="top:18%;left:20%;animation-delay:0.1s;">🎆</span>
+  <span class="firework" style="top:15%;left:55%;animation-delay:0.5s;">🎇</span>
+  <span class="firework" style="top:25%;left:40%;animation-delay:0.9s;">🎆</span>
+  <span class="firework" style="top:20%;left:70%;animation-delay:0.3s;">🎇</span>
+  <!-- Balloon pop bursts -->
+  <span class="firework" style="top:35%;left:25%;animation-delay:0.7s;font-size:30px;">🎈</span>
+  <span class="firework" style="top:30%;left:60%;animation-delay:1.1s;font-size:30px;">🎈</span>
+  <!-- Confetti -->
+  <span class="conf" style="left:8%;background:var(--tent-r);animation-delay:0s;"></span>
+  <span class="conf" style="left:22%;background:var(--gold);animation-delay:0.2s;"></span>
+  <span class="conf" style="left:36%;background:var(--mint);animation-delay:0.4s;"></span>
+  <span class="conf" style="left:50%;background:var(--blue);animation-delay:0.6s;"></span>
+  <span class="conf" style="left:64%;background:var(--pink);animation-delay:0.8s;"></span>
+  <span class="conf" style="left:78%;background:var(--gold);animation-delay:1s;"></span>
+  <span class="conf" style="left:15%;background:var(--mint);animation-delay:0.3s;"></span>
+  <span class="conf" style="left:44%;background:var(--pink);animation-delay:0.5s;"></span>
+  <span class="conf" style="left:70%;background:var(--tent-r);animation-delay:0.7s;"></span>
+  <span class="conf" style="left:58%;background:var(--blue);animation-delay:0.9s;"></span>
+
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;text-align:center;justify-content:center;">
+      <div style="font-size:72px;">🎪🏆🎉</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 中大奖啦!! ◂</div>
+      <div class="score-big score-win">99+</div>
+      <div style="font-size:14px;color:var(--mint);font-weight:900;animation:dotBlink 0.5s ease infinite;">★ 恭喜通关 ★</div>
+
+      <div class="ticket-card" style="width:100%;text-align:center;border-color:#B8E8C8;background:linear-gradient(135deg,#FAFFFC,#FFFEFA);">
+        <div style="font-size:17px;font-weight:900;color:var(--mint);">"卧槽中大奖了!!通关!!"</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;font-weight:600;">全园区广播你的名字 · 快去发朋友圈</div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <span class="ach ach-gold">🏆 嘉年华冠军</span>
+        <span class="ach ach-red">🎯 神枪手</span>
+        <span class="ach ach-blue">🎟️ 大奖得主</span>
+      </div>
+
+      <button class="btn btn-gold" style="width:100%;color:#4A2800;font-size:16px;">📸 截图发朋友圈装逼</button>
+      <button class="btn btn-red" style="width:100%;">🔄 继续挑战下一个项目</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tb"><span class="ico">🎪</span>入口</div>
+        <div class="tb on"><span class="ico">🎯</span>挑战</div>
+        <div class="tb"><span class="ico">🏆</span>排行</div>
+        <div class="tb"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑥ GLOBAL RANK · 积分榜 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <span class="carn-float" style="top:5%;left:8%;animation-delay:0s;">🏆</span>
+  <span class="carn-float" style="top:20%;right:6%;animation-delay:1.5s;">🌟</span>
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:18px;font-weight:900;color:var(--text);">🏆 游乐园积分榜</div>
+        <span class="tag tag-y">🎪 全服</span>
+      </div>
+
+      <div style="display:flex;background:var(--white);border-radius:12px;padding:3px;border:2px solid var(--border);">
+        <div style="flex:1;text-align:center;padding:9px;font-size:12px;font-weight:800;color:#fff;background:var(--gold);border-radius:10px;">🌍 全球</div>
+        <div style="flex:1;text-align:center;padding:9px;font-size:12px;color:var(--text3);font-weight:700;border-radius:10px;">📍 同城</div>
+      </div>
+
+      <div class="podium">
+        <div class="pod-s t2"><div class="pav">🔥</div><div class="pbar">2</div><div class="pnm">猜词永动机</div><div class="psc">8,742</div></div>
+        <div class="pod-s t1"><div class="pav">👑</div><div class="pbar">1</div><div class="pnm">吃瓜王者</div><div class="psc">9,999</div></div>
+        <div class="pod-s t3"><div class="pav">⚡</div><div class="pbar">3</div><div class="pnm">闪电侠</div><div class="psc">8,310</div></div>
+      </div>
+
+      <div class="chat-r"><span style="font-weight:900;color:var(--text3);width:24px;">4</span><span class="cr-em">🎯</span><span class="cr-txt" style="font-weight:800;color:var(--text);">精准打击</span><span class="cr-pt" style="color:var(--gold);">7,956</span></div>
+      <div class="chat-r"><span style="font-weight:900;color:var(--text3);width:24px;">5</span><span class="cr-em">💪</span><span class="cr-txt" style="font-weight:800;color:var(--text);">大力出奇迹</span><span class="cr-pt" style="color:var(--gold);">7,421</span></div>
+
+      <div style="background:linear-gradient(135deg,#FFFBE8,#FFF8EC);border:2px solid #F0D860;border-radius:16px;padding:14px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 #E0C840;">
+        <span style="font-weight:900;color:var(--gold);font-size:24px;">#42</span>
+        <span style="font-size:24px;">🍉</span>
+        <span style="flex:1;font-weight:800;color:var(--text);">你</span>
+        <span class="tag tag-y">🎪 游园新手</span>
+        <span style="font-weight:900;color:var(--gold);">3,210</span>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🎪</span>入口</div>
+        <div class="tb"><span class="ico">🎯</span>挑战</div>
+        <div class="tb on"><span class="ico">🏆</span>排行</div>
+        <div class="tb"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑦ AREA RANK · 同城 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <span class="carn-float" style="top:8%;right:12%;animation-delay:0s;">📍</span>
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:18px;font-weight:900;color:var(--text);">📍 北京同城乐园</div>
+          <div style="font-size:10px;color:var(--text3);font-weight:600;">附近的游客都在这里</div>
+        </div>
+        <span class="tag tag-b">📍 同城</span>
+      </div>
+
+      <div style="display:flex;background:var(--white);border-radius:12px;padding:3px;border:2px solid var(--border);">
+        <div style="flex:1;text-align:center;padding:9px;font-size:12px;color:var(--text3);font-weight:700;border-radius:10px;">🌍 全球</div>
+        <div style="flex:1;text-align:center;padding:9px;font-size:12px;font-weight:800;color:#fff;background:var(--blue);border-radius:10px;">📍 同城</div>
+      </div>
+
+      <div class="podium">
+        <div class="pod-s t2"><div class="pav">🎮</div><div class="pbar">2</div><div class="pnm">海淀学霸</div><div class="psc">5,888</div></div>
+        <div class="pod-s t1"><div class="pav">🍉</div><div class="pbar">1</div><div class="pnm">朝阳群众</div><div class="psc">6,420</div></div>
+        <div class="pod-s t3"><div class="pav">☕</div><div class="pbar">3</div><div class="pnm">国贸摸鱼王</div><div class="psc">5,210</div></div>
+      </div>
+
+      <div class="chat-r"><span style="font-weight:900;color:var(--text3);width:24px;">4</span><span class="cr-em">🚇</span><span class="cr-txt" style="font-weight:800;color:var(--text);">地铁战神</span><span class="cr-pt" style="color:var(--gold);">4,890</span></div>
+
+      <div style="background:linear-gradient(135deg,#F0F6FF,#FFFBF2);border:2px solid #C0D8F0;border-radius:16px;padding:14px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 0 #A8C0E0;">
+        <span style="font-weight:900;color:var(--blue);font-size:24px;">#8</span>
+        <span style="font-size:24px;">🍉</span>
+        <span style="flex:1;font-weight:800;color:var(--text);">你</span>
+        <span class="tag tag-b">⭐ 城里有名</span>
+        <span style="font-weight:900;color:var(--gold);">3,210</span>
+      </div>
+
+      <button class="btn btn-blue" style="width:100%;">📢 喊附近的人来游乐园</button>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🎪</span>入口</div>
+        <div class="tb"><span class="ico">🎯</span>挑战</div>
+        <div class="tb on"><span class="ico">🏆</span>排行</div>
+        <div class="tb"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑧ PROFILE · 我的奖品 ==================== -->
+<div class="phone">
+  <div class="carnival-bg"></div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div class="pf-center">
+        <div class="pf-av">🍉</div>
+        <div class="pf-nm">吃瓜群众_01</div>
+        <div class="pf-rl">🎪 游园新手</div>
+        <div style="display:flex;gap:20px;justify-content:center;margin-top:6px;font-size:11px;color:var(--text3);font-weight:600;">
+          <span>关注 <b style="color:var(--text2);">128</b></span>
+          <span>粉丝 <b style="color:var(--text2);">3.4k</b></span>
+          <span>获赞 <b style="color:var(--text2);">9.9k</b></span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-it"><div class="sv" style="color:var(--mint);">3,210</div><div class="sl">🎟️ 总积分</div></div>
+        <div class="stat-it"><div class="sv" style="color:var(--gold);">87%</div><div class="sl">🎯 命中率</div></div>
+        <div class="stat-it"><div class="sv" style="color:var(--tent-r);">42</div><div class="sl">🔥 连胜</div></div>
+      </div>
+
+      <div class="sec-h">🏆 赢得的奖品</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="ach ach-gold">🏆 大奖x3</span>
+        <span class="ach ach-red">🎯 神枪手</span>
+        <span class="ach ach-blue">⚡ 连胜王</span>
+        <span class="ach ach-green">🌟 全勤游客</span>
+        <span class="ach ach-gold">💎 VIP游客</span>
+      </div>
+
+      <button class="btn btn-red" style="width:100%;">📸 晒奖品 · 朋友圈装逼</button>
+      <button class="btn btn-gold" style="width:100%;color:#4A2800;">🔗 拉朋友来游乐园</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">⚙️ 设置 & 关于游乐园</button>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🎪</span>入口</div>
+        <div class="tb"><span class="ico">🎯</span>挑战</div>
+        <div class="tb"><span class="ico">🏆</span>排行</div>
+        <div class="tb on"><span class="ico">🎟️</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===== BGM ===== -->
+<script>
+(function(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  let ctx=null,playing=false;
+  function start(){
+    if(playing)return;playing=true;ctx=new AC();
+    const m=ctx.createGain();m.gain.value=0.045;m.connect(ctx.destination);
+    const notes=[262,330,392,523,659,784,1047];
+    const chords=[[262,330,392],[349,440,523],[262,330,392],[392,494,587]];
+    let s=0;
+    function t(){
+      if(!playing)return;
+      const T=ctx.currentTime;
+      chords[s%4].forEach(f=>{
+        const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(f,T);
+        const g=ctx.createGain();g.gain.setValueAtTime(0.022,T);
+        g.gain.exponentialRampToValueAtTime(0.001,T+0.7);
+        o.connect(g).connect(m);o.start(T);o.stop(T+0.7);
+      });
+      const k=ctx.createOscillator();k.type='sine';
+      k.frequency.setValueAtTime(90,T);k.frequency.exponentialRampToValueAtTime(25,T+0.1);
+      const kg=ctx.createGain();kg.gain.setValueAtTime(0.14,T);
+      kg.gain.exponentialRampToValueAtTime(0.001,T+0.16);
+      k.connect(kg).connect(m);k.start(T);k.stop(T+0.16);
+      const h=ctx.createOscillator();h.type='square';h.frequency.setValueAtTime(6000,T);
+      const hg=ctx.createGain();hg.gain.setValueAtTime(0.01,T);
+      hg.gain.exponentialRampToValueAtTime(0.001,T+0.04);
+      h.connect(hg).connect(m);h.start(T);h.stop(T+0.04);
+      if(s%2===0){
+        const mel=ctx.createOscillator();mel.type='triangle';
+        mel.frequency.setValueAtTime(notes[s%7],T);
+        const mg=ctx.createGain();mg.gain.setValueAtTime(0.04,T);
+        mg.gain.exponentialRampToValueAtTime(0.001,T+0.22);
+        mel.connect(mg).connect(m);mel.start(T);mel.stop(T+0.22);
+      }
+      s++;setTimeout(t,380);
+    }
+    t();
+  }
+  document.addEventListener('click',start,{once:true});
+  document.addEventListener('touchstart',start,{once:true});
+  setTimeout(()=>{try{start()}catch(e){}},500);
+})();
+</script>
+</body>
+</html>

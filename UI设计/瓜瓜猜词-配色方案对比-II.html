@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 · 配色方案对比 II</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background: #0E0E18;
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh; padding: 28px 20px;
+  display: flex; justify-content: center;
+}
+
+.gallery{
+  display: grid; grid-template-columns: repeat(2,1fr);
+  gap: 30px 30px; max-width: 900px; width: 100%; position: relative; z-index: 1;
+}
+@media(max-width:850px){.gallery{grid-template-columns:1fr;max-width:390px;margin:0 auto}}
+
+.phone{
+  width: 100%; max-width: 390px; height: 640px;
+  border-radius: 26px; position: relative; overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.08),
+    0 8px 44px rgba(0,0,0,0.5),
+    0 2px 8px rgba(0,0,0,0.3);
+  justify-self: center;
+}
+
+.phone::before{
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.015) 20%, transparent 40%, rgba(255,255,255,0.015) 70%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.015) 30%, transparent 60%, rgba(255,255,255,0.015) 85%, transparent 100%);
+  border-radius: 26px;
+}
+
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:8px 20px 12px}
+
+.sbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:6px 4px;font-size:10px;font-weight:500;letter-spacing:.5px;
+}
+.sbar .time{font-size:12px;font-weight:600}
+
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 0 10px;
+}
+.hdr-tit{
+  font-family:'Noto Serif SC',serif;font-size:18px;font-weight:600;letter-spacing:1.2px;
+}
+
+.scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px 0;scrollbar-width:none}
+
+.panel{
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 16px;padding: 16px 18px;
+}
+
+.srow{display:flex;gap:8px}
+.sit{
+  flex:1;text-align:center;padding:14px 8px;border-radius:10px;
+  backdrop-filter:blur(8px);
+}
+.sit-n{font-size:22px;font-weight:700;font-family:'Noto Serif SC',serif}
+.sit-l{font-size:9px;margin-top:2px;letter-spacing:.5px}
+
+.btn{
+  display:inline-block;padding:12px 28px;font-size:14px;font-weight:600;
+  text-align:center;font-family:inherit;border:none;outline:none;
+  letter-spacing:.6px;border-radius:22px;
+}
+.btn-block{width:100%}
+.btn-outline{background:transparent;}
+
+.pbar{width:100%;height:5px;border-radius:8px;overflow:hidden}
+.pfill{height:100%;border-radius:8px;}
+
+.loc-card{padding:12px 16px;border-radius:10px;position:relative;}
+.loc-card::after{content:'\25C6';position:absolute;top:10px;right:14px;font-size:10px;}
+
+.div-ornament{display:flex;align-items:center;gap:12px;padding:4px 0}
+.div-ornament::before,.div-ornament::after{content:'';flex:1;height:1px}
+.div-diamond{font-size:8px;}
+
+.uc{display:flex;align-items:center;gap:14px}
+.un{font-size:15px;font-weight:600;letter-spacing:.3px}
+.uid{font-size:10px;margin-top:1px}
+
+.ua{
+  width:52px;height:52px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.ua-inner{width:38px;height:38px;border-radius:50%;}
+
+.tbar{
+  display:flex;justify-content:space-around;align-items:center;
+  padding:8px 4px 2px;margin-top:auto;
+  border-top-width:1px;border-top-style:solid;
+}
+.tb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:500;}
+.tb.on{font-weight:600}
+.tb-dot{width:4px;height:4px;border-radius:50%;background:transparent;}
+
+.s-label{
+  position:absolute;top:-30px;left:50%;transform:translateX(-50%);
+  background:#1A1A28;color:#ACA598;padding:4px 18px;
+  border-radius:16px;font-size:10px;font-weight:500;letter-spacing:1px;
+  white-space:nowrap;border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 2px 12px rgba(0,0,0,.3);
+}
+
+.emblem{display:inline-flex;align-items:center;gap:6px;}
+.emblem-mark{width:22px;height:22px;border-radius:45% 45% 40% 40%;position:relative;}
+.emblem-mark::after{content:'\25C6';position:absolute;top:-5px;left:50%;transform:translateX(-50%);font-size:6px;}
+</style>
+</head>
+<body>
+
+<div class="gallery">
+
+<!-- ================================================================
+  E — 勃艮第玫瑰 (Burgundy Rose) — classic wine/luxury palette
+  ================================================================ -->
+<div class="phone" style="
+  background: #1A0E10;
+  --text: #E8D8D6;
+  --text2: #C0A8A4;
+  --text3: #8B706C;
+  --accent: #C05060;
+  --accent2: #D47880;
+  --accent-dim: rgba(192,80,96,0.12);
+  --accent-border: rgba(192,80,96,0.2);
+  --btn-primary-bg: linear-gradient(135deg,#C05060,#9B3040);
+  --btn-primary-text: #FCF6F6;
+  --btn-primary-shadow: 0 2px 16px rgba(155,48,64,0.3);
+  --btn-outline-border: rgba(192,80,96,0.35);
+  --btn-outline-text: #D47880;
+  --card-bg: rgba(26,14,16,0.72);
+  --card-border: rgba(192,80,96,0.17);
+  --panel-accent-border: rgba(192,80,96,0.5);
+  --sit-bg: rgba(26,14,16,0.5);
+  --sit-border: rgba(192,80,96,0.1);
+  --pbar-bg: rgba(192,80,96,0.08);
+  --pfill-bg: linear-gradient(90deg,rgba(192,80,96,.5),#C05060);
+  --loc-bg: linear-gradient(135deg,rgba(192,80,96,.08),rgba(192,80,96,.02));
+  --loc-border: rgba(192,80,96,0.16);
+  --loc-after: rgba(192,80,96,0.3);
+  --div-dia: rgba(192,80,96,0.4);
+  --ua-bg: linear-gradient(135deg,rgba(192,80,96,.15),rgba(192,80,96,.04));
+  --ua-border: rgba(192,80,96,0.25);
+  --ua-inner-bg: linear-gradient(145deg,#D47880,#9B3040);
+  --emblem-bg: linear-gradient(145deg,rgba(192,80,96,.4),rgba(155,48,64,.6));
+  --emblem-border: rgba(192,80,96,0.3);
+  --emblem-shadow: 0 0 8px rgba(192,80,96,.2);
+  --tbar-border: rgba(192,80,96,0.07);
+  --tb-dot-bg: #C05060;
+  --tb-dot-shadow: 0 0 6px rgba(192,80,96,.4);
+  --rank-gold: #D47880;
+">
+  <span class="s-label">勃艮第玫瑰 · Wine Rose</span>
+  <div class="screen">
+    <div class="sbar"><span class="time" style="color:var(--text2)">9:41</span><span style="color:var(--text3)">信号 · 电量 92%</span></div>
+    <div class="hdr">
+      <span class="emblem"><span class="emblem-mark" style="background:var(--emblem-bg);border:1px solid var(--emblem-border);box-shadow:inset 0 3px 6px rgba(255,255,255,.06),var(--emblem-shadow)"></span><span class="hdr-tit" style="color:var(--text)">瓜瓜猜词</span></span>
+      <span style="font-size:10px;color:var(--text3);letter-spacing:.8px">v 1.0</span>
+    </div>
+    <div class="scroll">
+      <div class="panel panel-accent" style="background:var(--card-bg);border:1px solid var(--card-border);border-left:2px solid var(--panel-accent-border)">
+        <div class="uc">
+          <div class="ua" style="background:var(--ua-bg);border:1.5px solid var(--ua-border)"><div class="ua-inner" style="background:var(--ua-inner-bg);box-shadow:inset 0 3px 8px rgba(255,255,255,.08),inset 0 -4px 8px rgba(0,0,0,.15)"></div></div>
+          <div><div class="un" style="color:var(--text)">吃瓜群众小王</div><div class="uid" style="color:var(--text3)">ID GuaGua_2024 · 等级 6</div></div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">12</div><div class="sit-l" style="color:var(--text3)">连胜次数</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">89<span style="font-size:13px">%</span></div><div class="sit-l" style="color:var(--text3)">命中率</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">247</div><div class="sit-l" style="color:var(--text3)">累计总分</div></div>
+      </div>
+      <div class="div-ornament"><span class="div-diamond" style="color:var(--div-dia)">&#9670;</span></div>
+      <button class="btn btn-primary btn-block" style="background:var(--btn-primary-bg);color:var(--btn-primary-text);box-shadow:var(--btn-primary-shadow)">快速匹配</button>
+      <button class="btn btn-outline btn-block" style="color:var(--btn-outline-text);border:1.5px solid var(--btn-outline-border)">加入房间</button>
+      <div class="panel" style="background:var(--card-bg);border:1px solid var(--card-border)">
+        <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:8px">地区荣誉战 · 广东</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--text3)">今日排名</span>
+          <span style="font-size:20px;font-weight:700;color:var(--rank-gold);font-family:'Noto Serif SC',serif">第 3 名</span>
+        </div>
+        <div class="pbar" style="background:var(--pbar-bg)"><div class="pfill" style="width:72%;background:var(--pfill-bg)"></div></div>
+        <div style="font-size:9px;color:var(--text3);margin-top:4px">距离第2名还差 380 分</div>
+      </div>
+      <div class="loc-card" style="background:var(--loc-bg);border:1px solid var(--loc-border)">
+        <div style="font-weight:600;font-size:11px;color:var(--text2);margin-bottom:6px">玩法说明</div>
+        <div style="font-size:10px;color:var(--text3);line-height:1.8">AI 出题 · 打字猜词 · 0-100 评分<br>3 条渐进提示 · 5 秒冷却 · 地区争霸</div>
+      </div>
+    </div>
+    <div class="tbar" style="border-top-color:var(--tbar-border)">
+      <div class="tb on" style="color:var(--accent2)"><span class="tb-dot" style="background:var(--tb-dot-bg);box-shadow:var(--tb-dot-shadow)"></span>首页</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>游戏</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>排行</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+  F — 极光暗夜 (Aurora Dark) — inspired by Linear / Vercel dark mode
+  ================================================================ -->
+<div class="phone" style="
+  background: #0D0D14;
+  --text: #E2E0E8;
+  --text2: #B0AEC0;
+  --text3: #706E80;
+  --accent: #7088D0;
+  --accent2: #90A8F0;
+  --accent-dim: rgba(112,136,208,0.12);
+  --accent-border: rgba(112,136,208,0.2);
+  --btn-primary-bg: linear-gradient(135deg,#7088D0,#5060B0);
+  --btn-primary-text: #F4F4FC;
+  --btn-primary-shadow: 0 2px 16px rgba(80,96,176,0.35);
+  --btn-outline-border: rgba(112,136,208,0.35);
+  --btn-outline-text: #90A8F0;
+  --card-bg: rgba(13,13,20,0.72);
+  --card-border: rgba(112,136,208,0.16);
+  --panel-accent-border: rgba(112,136,208,0.5);
+  --sit-bg: rgba(13,13,20,0.5);
+  --sit-border: rgba(112,136,208,0.08);
+  --pbar-bg: rgba(112,136,208,0.08);
+  --pfill-bg: linear-gradient(90deg,rgba(112,136,208,.5),#7088D0);
+  --loc-bg: linear-gradient(135deg,rgba(112,136,208,.08),rgba(112,136,208,.02));
+  --loc-border: rgba(112,136,208,0.15);
+  --loc-after: rgba(112,136,208,0.3);
+  --div-dia: rgba(112,136,208,0.4);
+  --ua-bg: linear-gradient(135deg,rgba(112,136,208,.15),rgba(112,136,208,.04));
+  --ua-border: rgba(112,136,208,0.22);
+  --ua-inner-bg: linear-gradient(145deg,#90A8F0,#5060B0);
+  --emblem-bg: linear-gradient(145deg,rgba(112,136,208,.4),rgba(80,96,176,.6));
+  --emblem-border: rgba(112,136,208,0.3);
+  --emblem-shadow: 0 0 8px rgba(112,136,208,.2);
+  --tbar-border: rgba(112,136,208,0.06);
+  --tb-dot-bg: #7088D0;
+  --tb-dot-shadow: 0 0 6px rgba(112,136,208,.4);
+  --rank-gold: #90A8F0;
+">
+  <span class="s-label">极光暗夜 · Aurora</span>
+  <div class="screen">
+    <div class="sbar"><span class="time" style="color:var(--text2)">9:41</span><span style="color:var(--text3)">信号 · 电量 92%</span></div>
+    <div class="hdr">
+      <span class="emblem"><span class="emblem-mark" style="background:var(--emblem-bg);border:1px solid var(--emblem-border);box-shadow:inset 0 3px 6px rgba(255,255,255,.06),var(--emblem-shadow)"></span><span class="hdr-tit" style="color:var(--text)">瓜瓜猜词</span></span>
+      <span style="font-size:10px;color:var(--text3);letter-spacing:.8px">v 1.0</span>
+    </div>
+    <div class="scroll">
+      <div class="panel panel-accent" style="background:var(--card-bg);border:1px solid var(--card-border);border-left:2px solid var(--panel-accent-border)">
+        <div class="uc">
+          <div class="ua" style="background:var(--ua-bg);border:1.5px solid var(--ua-border)"><div class="ua-inner" style="background:var(--ua-inner-bg);box-shadow:inset 0 3px 8px rgba(255,255,255,.08),inset 0 -4px 8px rgba(0,0,0,.15)"></div></div>
+          <div><div class="un" style="color:var(--text)">吃瓜群众小王</div><div class="uid" style="color:var(--text3)">ID GuaGua_2024 · 等级 6</div></div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">12</div><div class="sit-l" style="color:var(--text3)">连胜次数</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">89<span style="font-size:13px">%</span></div><div class="sit-l" style="color:var(--text3)">命中率</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">247</div><div class="sit-l" style="color:var(--text3)">累计总分</div></div>
+      </div>
+      <div class="div-ornament"><span class="div-diamond" style="color:var(--div-dia)">&#9670;</span></div>
+      <button class="btn btn-primary btn-block" style="background:var(--btn-primary-bg);color:var(--btn-primary-text);box-shadow:var(--btn-primary-shadow)">快速匹配</button>
+      <button class="btn btn-outline btn-block" style="color:var(--btn-outline-text);border:1.5px solid var(--btn-outline-border)">加入房间</button>
+      <div class="panel" style="background:var(--card-bg);border:1px solid var(--card-border)">
+        <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:8px">地区荣誉战 · 广东</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--text3)">今日排名</span>
+          <span style="font-size:20px;font-weight:700;color:var(--rank-gold);font-family:'Noto Serif SC',serif">第 3 名</span>
+        </div>
+        <div class="pbar" style="background:var(--pbar-bg)"><div class="pfill" style="width:72%;background:var(--pfill-bg)"></div></div>
+        <div style="font-size:9px;color:var(--text3);margin-top:4px">距离第2名还差 380 分</div>
+      </div>
+      <div class="loc-card" style="background:var(--loc-bg);border:1px solid var(--loc-border)">
+        <div style="font-weight:600;font-size:11px;color:var(--text2);margin-bottom:6px">玩法说明</div>
+        <div style="font-size:10px;color:var(--text3);line-height:1.8">AI 出题 · 打字猜词 · 0-100 评分<br>3 条渐进提示 · 5 秒冷却 · 地区争霸</div>
+      </div>
+    </div>
+    <div class="tbar" style="border-top-color:var(--tbar-border)">
+      <div class="tb on" style="color:var(--accent2)"><span class="tb-dot" style="background:var(--tb-dot-bg);box-shadow:var(--tb-dot-shadow)"></span>首页</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>游戏</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>排行</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+  G — 暮紫烟霞 (Smoky Violet) — Gruvbox / Dracula inspired
+  ================================================================ -->
+<div class="phone" style="
+  background: #181420;
+  --text: #E0DAE8;
+  --text2: #B8AEC8;
+  --text3: #7B7088;
+  --accent: #9880B8;
+  --accent2: #B8A0D4;
+  --accent-dim: rgba(152,128,184,0.12);
+  --accent-border: rgba(152,128,184,0.2);
+  --btn-primary-bg: linear-gradient(135deg,#9880B8,#7058A0);
+  --btn-primary-text: #F8F4FC;
+  --btn-primary-shadow: 0 2px 16px rgba(112,88,160,0.3);
+  --btn-outline-border: rgba(152,128,184,0.35);
+  --btn-outline-text: #B8A0D4;
+  --card-bg: rgba(24,20,32,0.72);
+  --card-border: rgba(152,128,184,0.16);
+  --panel-accent-border: rgba(152,128,184,0.5);
+  --sit-bg: rgba(24,20,32,0.5);
+  --sit-border: rgba(152,128,184,0.08);
+  --pbar-bg: rgba(152,128,184,0.08);
+  --pfill-bg: linear-gradient(90deg,rgba(152,128,184,.5),#9880B8);
+  --loc-bg: linear-gradient(135deg,rgba(152,128,184,.08),rgba(152,128,184,.02));
+  --loc-border: rgba(152,128,184,0.15);
+  --loc-after: rgba(152,128,184,0.3);
+  --div-dia: rgba(152,128,184,0.4);
+  --ua-bg: linear-gradient(135deg,rgba(152,128,184,.15),rgba(152,128,184,.04));
+  --ua-border: rgba(152,128,184,0.22);
+  --ua-inner-bg: linear-gradient(145deg,#B8A0D4,#7058A0);
+  --emblem-bg: linear-gradient(145deg,rgba(152,128,184,.4),rgba(112,88,160,.6));
+  --emblem-border: rgba(152,128,184,0.3);
+  --emblem-shadow: 0 0 8px rgba(152,128,184,.2);
+  --tbar-border: rgba(152,128,184,0.06);
+  --tb-dot-bg: #9880B8;
+  --tb-dot-shadow: 0 0 6px rgba(152,128,184,.4);
+  --rank-gold: #B8A0D4;
+">
+  <span class="s-label">暮紫烟霞 · Smoky Violet</span>
+  <div class="screen">
+    <div class="sbar"><span class="time" style="color:var(--text2)">9:41</span><span style="color:var(--text3)">信号 · 电量 92%</span></div>
+    <div class="hdr">
+      <span class="emblem"><span class="emblem-mark" style="background:var(--emblem-bg);border:1px solid var(--emblem-border);box-shadow:inset 0 3px 6px rgba(255,255,255,.06),var(--emblem-shadow)"></span><span class="hdr-tit" style="color:var(--text)">瓜瓜猜词</span></span>
+      <span style="font-size:10px;color:var(--text3);letter-spacing:.8px">v 1.0</span>
+    </div>
+    <div class="scroll">
+      <div class="panel panel-accent" style="background:var(--card-bg);border:1px solid var(--card-border);border-left:2px solid var(--panel-accent-border)">
+        <div class="uc">
+          <div class="ua" style="background:var(--ua-bg);border:1.5px solid var(--ua-border)"><div class="ua-inner" style="background:var(--ua-inner-bg);box-shadow:inset 0 3px 8px rgba(255,255,255,.08),inset 0 -4px 8px rgba(0,0,0,.15)"></div></div>
+          <div><div class="un" style="color:var(--text)">吃瓜群众小王</div><div class="uid" style="color:var(--text3)">ID GuaGua_2024 · 等级 6</div></div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">12</div><div class="sit-l" style="color:var(--text3)">连胜次数</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">89<span style="font-size:13px">%</span></div><div class="sit-l" style="color:var(--text3)">命中率</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">247</div><div class="sit-l" style="color:var(--text3)">累计总分</div></div>
+      </div>
+      <div class="div-ornament"><span class="div-diamond" style="color:var(--div-dia)">&#9670;</span></div>
+      <button class="btn btn-primary btn-block" style="background:var(--btn-primary-bg);color:var(--btn-primary-text);box-shadow:var(--btn-primary-shadow)">快速匹配</button>
+      <button class="btn btn-outline btn-block" style="color:var(--btn-outline-text);border:1.5px solid var(--btn-outline-border)">加入房间</button>
+      <div class="panel" style="background:var(--card-bg);border:1px solid var(--card-border)">
+        <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:8px">地区荣誉战 · 广东</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--text3)">今日排名</span>
+          <span style="font-size:20px;font-weight:700;color:var(--rank-gold);font-family:'Noto Serif SC',serif">第 3 名</span>
+        </div>
+        <div class="pbar" style="background:var(--pbar-bg)"><div class="pfill" style="width:72%;background:var(--pfill-bg)"></div></div>
+        <div style="font-size:9px;color:var(--text3);margin-top:4px">距离第2名还差 380 分</div>
+      </div>
+      <div class="loc-card" style="background:var(--loc-bg);border:1px solid var(--loc-border)">
+        <div style="font-weight:600;font-size:11px;color:var(--text2);margin-bottom:6px">玩法说明</div>
+        <div style="font-size:10px;color:var(--text3);line-height:1.8">AI 出题 · 打字猜词 · 0-100 评分<br>3 条渐进提示 · 5 秒冷却 · 地区争霸</div>
+      </div>
+    </div>
+    <div class="tbar" style="border-top-color:var(--tbar-border)">
+      <div class="tb on" style="color:var(--accent2)"><span class="tb-dot" style="background:var(--tb-dot-bg);box-shadow:var(--tb-dot-shadow)"></span>首页</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>游戏</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>排行</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+  H — 暖棕拿铁 (Espresso Latte) — warm coffee / earthy palette
+  ================================================================ -->
+<div class="phone" style="
+  background: #1C1612;
+  --text: #E8DED0;
+  --text2: #C0B098;
+  --text3: #8B7B68;
+  --accent: #C09878;
+  --accent2: #D8B898;
+  --accent-dim: rgba(192,152,120,0.12);
+  --accent-border: rgba(192,152,120,0.2);
+  --btn-primary-bg: linear-gradient(135deg,#C09878,#A07858);
+  --btn-primary-text: #1C1410;
+  --btn-primary-shadow: 0 2px 16px rgba(160,120,88,0.3);
+  --btn-outline-border: rgba(192,152,120,0.35);
+  --btn-outline-text: #D8B898;
+  --card-bg: rgba(28,22,18,0.72);
+  --card-border: rgba(192,152,120,0.17);
+  --panel-accent-border: rgba(192,152,120,0.5);
+  --sit-bg: rgba(28,22,18,0.5);
+  --sit-border: rgba(192,152,120,0.1);
+  --pbar-bg: rgba(192,152,120,0.08);
+  --pfill-bg: linear-gradient(90deg,rgba(192,152,120,.5),#C09878);
+  --loc-bg: linear-gradient(135deg,rgba(192,152,120,.08),rgba(192,152,120,.02));
+  --loc-border: rgba(192,152,120,0.16);
+  --loc-after: rgba(192,152,120,0.3);
+  --div-dia: rgba(192,152,120,0.4);
+  --ua-bg: linear-gradient(135deg,rgba(192,152,120,.15),rgba(192,152,120,.04));
+  --ua-border: rgba(192,152,120,0.25);
+  --ua-inner-bg: linear-gradient(145deg,#D8B898,#A07858);
+  --emblem-bg: linear-gradient(145deg,rgba(192,152,120,.4),rgba(160,120,88,.6));
+  --emblem-border: rgba(192,152,120,0.3);
+  --emblem-shadow: 0 0 8px rgba(192,152,120,.2);
+  --tbar-border: rgba(192,152,120,0.07);
+  --tb-dot-bg: #C09878;
+  --tb-dot-shadow: 0 0 6px rgba(192,152,120,.4);
+  --rank-gold: #D8B898;
+">
+  <span class="s-label">暖棕拿铁 · Espresso</span>
+  <div class="screen">
+    <div class="sbar"><span class="time" style="color:var(--text2)">9:41</span><span style="color:var(--text3)">信号 · 电量 92%</span></div>
+    <div class="hdr">
+      <span class="emblem"><span class="emblem-mark" style="background:var(--emblem-bg);border:1px solid var(--emblem-border);box-shadow:inset 0 3px 6px rgba(255,255,255,.06),var(--emblem-shadow)"></span><span class="hdr-tit" style="color:var(--text)">瓜瓜猜词</span></span>
+      <span style="font-size:10px;color:var(--text3);letter-spacing:.8px">v 1.0</span>
+    </div>
+    <div class="scroll">
+      <div class="panel panel-accent" style="background:var(--card-bg);border:1px solid var(--card-border);border-left:2px solid var(--panel-accent-border)">
+        <div class="uc">
+          <div class="ua" style="background:var(--ua-bg);border:1.5px solid var(--ua-border)"><div class="ua-inner" style="background:var(--ua-inner-bg);box-shadow:inset 0 3px 8px rgba(255,255,255,.08),inset 0 -4px 8px rgba(0,0,0,.15)"></div></div>
+          <div><div class="un" style="color:var(--text)">吃瓜群众小王</div><div class="uid" style="color:var(--text3)">ID GuaGua_2024 · 等级 6</div></div>
+        </div>
+      </div>
+      <div class="srow">
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">12</div><div class="sit-l" style="color:var(--text3)">连胜次数</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">89<span style="font-size:13px">%</span></div><div class="sit-l" style="color:var(--text3)">命中率</div></div>
+        <div class="sit" style="background:var(--sit-bg);border:1px solid var(--sit-border)"><div class="sit-n" style="color:var(--text)">247</div><div class="sit-l" style="color:var(--text3)">累计总分</div></div>
+      </div>
+      <div class="div-ornament"><span class="div-diamond" style="color:var(--div-dia)">&#9670;</span></div>
+      <button class="btn btn-primary btn-block" style="background:var(--btn-primary-bg);color:var(--btn-primary-text);box-shadow:var(--btn-primary-shadow)">快速匹配</button>
+      <button class="btn btn-outline btn-block" style="color:var(--btn-outline-text);border:1.5px solid var(--btn-outline-border)">加入房间</button>
+      <div class="panel" style="background:var(--card-bg);border:1px solid var(--card-border)">
+        <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:8px">地区荣誉战 · 广东</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--text3)">今日排名</span>
+          <span style="font-size:20px;font-weight:700;color:var(--rank-gold);font-family:'Noto Serif SC',serif">第 3 名</span>
+        </div>
+        <div class="pbar" style="background:var(--pbar-bg)"><div class="pfill" style="width:72%;background:var(--pfill-bg)"></div></div>
+        <div style="font-size:9px;color:var(--text3);margin-top:4px">距离第2名还差 380 分</div>
+      </div>
+      <div class="loc-card" style="background:var(--loc-bg);border:1px solid var(--loc-border)">
+        <div style="font-weight:600;font-size:11px;color:var(--text2);margin-bottom:6px">玩法说明</div>
+        <div style="font-size:10px;color:var(--text3);line-height:1.8">AI 出题 · 打字猜词 · 0-100 评分<br>3 条渐进提示 · 5 秒冷却 · 地区争霸</div>
+      </div>
+    </div>
+    <div class="tbar" style="border-top-color:var(--tbar-border)">
+      <div class="tb on" style="color:var(--accent2)"><span class="tb-dot" style="background:var(--tb-dot-bg);box-shadow:var(--tb-dot-shadow)"></span>首页</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>游戏</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>排行</div>
+      <div class="tb" style="color:var(--text3)"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- gallery -->
+</body>
+</html>

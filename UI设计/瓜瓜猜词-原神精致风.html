@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 · 原神精致风 · 8屏</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+:root {
+  --bg: #12121C;
+  --bg2: #1A1A28;
+  --card: rgba(22,22,38,0.72);
+  --gold: #C4A86C;
+  --gold2: #D4BC8A;
+  --gold-dim: rgba(196,168,108,0.12);
+  --gold-border: rgba(196,168,108,0.2);
+  --gold-glow: rgba(196,168,108,0.28);
+  --text: #E0D8CC;
+  --text2: #ACA598;
+  --text3: #787368;
+  --green: #7B9B7B;
+  --amber: #C4A87A;
+  --rose: #B89080;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background: #0E0E18;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(196,168,108,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 70%, rgba(150,130,100,0.04) 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(180,150,110,0.05) 0%, transparent 50%);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh; padding: 28px 20px;
+  display: flex; justify-content: center;
+  color: var(--text);
+}
+
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(196,168,108,0.5), transparent),
+    radial-gradient(1px 1px at 25% 8%, rgba(196,168,108,0.4), transparent),
+    radial-gradient(1.5px 1.5px at 40% 20%, rgba(212,188,138,0.5), transparent),
+    radial-gradient(1px 1px at 55% 12%, rgba(196,168,108,0.3), transparent),
+    radial-gradient(1px 1px at 70% 18%, rgba(196,168,108,0.45), transparent),
+    radial-gradient(1.5px 1.5px at 85% 10%, rgba(212,188,138,0.4), transparent),
+    radial-gradient(1px 1px at 15% 28%, rgba(196,168,108,0.35), transparent),
+    radial-gradient(1px 1px at 60% 25%, rgba(196,168,108,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 78% 32%, rgba(212,188,138,0.45), transparent),
+    radial-gradient(1px 1px at 92% 22%, rgba(196,168,108,0.35), transparent),
+    radial-gradient(1px 1px at 33% 35%, rgba(196,168,108,0.3), transparent),
+    radial-gradient(1.5px 1.5px at 48% 40%, rgba(212,188,138,0.35), transparent),
+    radial-gradient(1px 1px at 5% 45%, rgba(196,168,108,0.25), transparent),
+    radial-gradient(1px 1px at 20% 50%, rgba(196,168,108,0.3), transparent),
+    radial-gradient(1px 1px at 88% 48%, rgba(196,168,108,0.25), transparent),
+    radial-gradient(1.5px 1.5px at 65% 55%, rgba(212,188,138,0.3), transparent),
+    radial-gradient(1px 1px at 42% 60%, rgba(196,168,108,0.2), transparent),
+    radial-gradient(1px 1px at 75% 65%, rgba(196,168,108,0.25), transparent),
+    radial-gradient(1.5px 1.5px at 12% 70%, rgba(212,188,138,0.2), transparent),
+    radial-gradient(1px 1px at 55% 75%, rgba(196,168,108,0.2), transparent);
+}
+
+/* ===== GALLERY ===== */
+.gallery{
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 34px 22px; max-width: 1700px; width: 100%; position: relative; z-index: 1;
+}
+@media(max-width:1500px){.gallery{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.gallery{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){.gallery{grid-template-columns:1fr;max-width:390px;margin:0 auto}}
+
+/* ===== PHONE ===== */
+.phone{
+  width: 100%; max-width: 390px; height: 720px;
+  background: var(--bg);
+  border-radius: 26px; position: relative; overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(196,168,108,0.18),
+    0 8px 44px rgba(0,0,0,0.5),
+    0 2px 8px rgba(0,0,0,0.3),
+    inset 0 0 0 1px rgba(196,168,108,0.1);
+  transition: transform .4s ease, box-shadow .4s ease;
+  justify-self: center;
+}
+.phone:hover{
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 1px rgba(196,168,108,0.3),
+    0 0 40px rgba(196,168,108,0.08),
+    0 12px 52px rgba(0,0,0,0.55),
+    0 2px 8px rgba(0,0,0,0.3),
+    inset 0 0 0 1px rgba(196,168,108,0.15);
+}
+
+.phone::before{
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(90deg, transparent 0%, rgba(196,168,108,0.03) 20%, transparent 40%, rgba(196,168,108,0.03) 70%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, rgba(196,168,108,0.03) 30%, transparent 60%, rgba(196,168,108,0.03) 85%, transparent 100%);
+  border-radius: 26px;
+}
+
+.phone::after{
+  content: ''; position: absolute; top: 14px; right: 14px; width: 28px; height: 28px;
+  pointer-events: none; z-index: 0;
+  border-top: 1px solid rgba(196,168,108,0.12);
+  border-right: 1px solid rgba(196,168,108,0.12);
+  border-radius: 0 4px 0 0;
+}
+
+/* ===== SCREEN ===== */
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:8px 20px 12px}
+
+/* ===== STATUS BAR ===== */
+.sbar{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:6px 4px;font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.5px;
+}
+.sbar .time{font-size:12px;font-weight:600;color:var(--text2)}
+.sbar .stext{color:var(--text3);font-size:10px}
+.sbar .stext.win{color:var(--green)}
+.sbar .stext.cool{color:var(--rose)}
+.sbar .stext.play{color:var(--amber)}
+
+/* ===== HEADER ===== */
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 0 10px;
+}
+.hdr-tit{
+  font-family:'Noto Serif SC',serif;font-size:18px;font-weight:600;
+  color:var(--text);letter-spacing:1.2px;
+}
+
+/* ===== SCROLL ===== */
+.scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px 0;scrollbar-width:thin;scrollbar-color:rgba(196,168,108,.1) transparent}
+.scroll::-webkit-scrollbar{width:3px}
+.scroll::-webkit-scrollbar-thumb{background:rgba(196,168,108,.12);border-radius:6px}
+
+/* ===== GLASS PANEL ===== */
+.panel{
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+.panel-sm{
+  background: var(--card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.panel-accent{ border-left: 2px solid rgba(196,168,108,0.5); }
+
+/* ===== SECTION LABEL ===== */
+.s-label{
+  position:absolute;top:-36px;left:50%;transform:translateX(-50%);
+  background:var(--bg2);color:var(--text2);padding:5px 20px;
+  border-radius:20px;font-size:10px;font-weight:500;letter-spacing:1px;
+  white-space:nowrap;
+  border:1px solid var(--gold-border);
+  box-shadow:0 2px 12px rgba(0,0,0,.3);
+}
+
+/* ===== BUTTONS ===== */
+.btn{
+  display:inline-block;padding:12px 28px;font-size:14px;font-weight:600;
+  cursor:pointer;transition:all .35s ease;color:var(--text);text-align:center;
+  font-family:inherit;border:none;outline:none;letter-spacing:.6px;
+  border-radius: 22px; position: relative; overflow: hidden;
+}
+.btn:active{transform:scale(.97)}
+
+.btn-primary{
+  background:linear-gradient(135deg,#C4A86C 0%,#A08A50 100%);
+  color:#1A1814;font-weight:600;
+  box-shadow:0 2px 16px rgba(160,138,80,0.3);
+}
+.btn-primary:hover{box-shadow:0 4px 24px rgba(160,138,80,0.45);transform:translateY(-1px)}
+
+.btn-outline{
+  background:transparent;color:var(--gold2);
+  border:1.5px solid rgba(196,168,108,0.35);
+}
+.btn-outline:hover{background:rgba(196,168,108,0.08);border-color:rgba(196,168,108,0.55)}
+
+.btn-block{width:100%}
+
+/* ===== INPUT ===== */
+.inp{
+  width:100%;padding:12px 18px;font-size:15px;font-family:inherit;font-weight:500;
+  background:rgba(18,18,28,.6);backdrop-filter:blur(8px);
+  border:1.5px solid rgba(196,168,108,0.22);border-radius:22px;
+  outline:none;color:var(--text);transition:all .35s ease;
+}
+.inp::placeholder{color:var(--text3);font-weight:400}
+.inp:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(196,168,108,.1), 0 2px 16px rgba(196,168,108,.08);
+  background:rgba(22,22,38,.8);
+}
+.inp:disabled{opacity:.35}
+
+/* ===== SCORE — pure typography, no ring ===== */
+.score-block{text-align:center;padding:4px 0}
+.score-num{
+  font-family:'Noto Serif SC',serif;font-size:48px;font-weight:700;
+  color:var(--text);line-height:1;letter-spacing:1px;
+  transition:color .6s ease;
+}
+.score-line{
+  width:36px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(196,168,108,.4),transparent);
+  margin:8px auto;
+}
+.score-label{font-size:10px;color:var(--text3);letter-spacing:1.5px;font-weight:500}
+.score-block.waiting .score-num{color:var(--text3);font-size:36px}
+.score-block.low .score-num{color:#B89080}
+.score-block.close .score-num{color:#C4A060}
+.score-block.win .score-num{color:var(--gold);text-shadow:0 0 30px rgba(196,168,108,.35)}
+.score-block.win .score-line{background:linear-gradient(90deg,transparent,rgba(196,168,108,.6),transparent)}
+
+/* ===== BRAND EMBLEM (small, header-level, not a mascot) ===== */
+.emblem{
+  display:inline-flex;align-items:center;gap:6px;
+}
+.emblem-mark{
+  width:22px;height:22px;
+  background:linear-gradient(145deg,rgba(120,160,120,.4),rgba(80,120,80,.6));
+  border-radius:45% 45% 40% 40%;
+  border:1px solid rgba(196,168,108,.3);
+  box-shadow:inset 0 3px 6px rgba(255,255,255,.08),0 0 8px rgba(120,160,120,.2);
+  position:relative;
+}
+.emblem-mark::after{
+  content:'\25C6';position:absolute;top:-5px;left:50%;transform:translateX(-50%);
+  font-size:6px;color:var(--gold);
+}
+
+/* ===== USER AVATAR ===== */
+.ua{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(196,168,108,.15),rgba(196,168,108,.04));
+  border:1.5px solid rgba(196,168,108,.25);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;position:relative;
+}
+.ua-inner{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(145deg,#8AB88A,#5C8A5C);
+  box-shadow:inset 0 3px 8px rgba(255,255,255,.1),inset 0 -4px 8px rgba(0,0,0,.15);
+}
+
+/* ===== STAT ITEM ===== */
+.srow{display:flex;gap:8px}
+.sit{
+  flex:1;text-align:center;padding:14px 8px;border-radius:var(--radius);
+  background:rgba(22,22,38,.5);backdrop-filter:blur(8px);
+  border:1px solid rgba(196,168,108,0.1);
+}
+.sit-n{font-size:22px;font-weight:700;color:var(--text);font-family:'Noto Serif SC',serif}
+.sit-l{font-size:9px;color:var(--text3);margin-top:2px;letter-spacing:.5px}
+
+/* ===== ROOM BAR ===== */
+.rm{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-radius:20px;
+  background:rgba(22,22,38,.5);backdrop-filter:blur(8px);
+  border:1px solid rgba(196,168,108,0.1);font-size:11px;font-weight:500;color:var(--text2);
+}
+.rm-info{color:var(--text);font-weight:600}
+.rm-players{display:flex;gap:3px}
+.rm-d{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(196,168,108,0.08);border:1px solid rgba(196,168,108,0.2);
+}
+.rm-d.self{background:rgba(120,160,120,0.15);border-color:rgba(120,160,120,0.3)}
+
+/* ===== HINT ===== */
+.hint-label{font-size:10px;color:var(--text3);letter-spacing:1.2px;margin-bottom:6px}
+.hint-text{font-size:15px;font-weight:500;color:var(--text);line-height:1.7}
+.hint-text strong{color:var(--gold2);font-weight:600}
+.hint-dots{display:flex;gap:6px;margin-top:10px}
+.hd{width:7px;height:7px;border-radius:50%;background:rgba(196,168,108,0.15);transition:all .6s ease}
+.hd.on{background:var(--gold);box-shadow:0 0 6px rgba(196,168,108,.3)}
+
+/* ===== GUESS TAGS ===== */
+.glog{display:flex;flex-wrap:wrap;gap:6px}
+.gtag{
+  padding:5px 14px;font-size:10px;font-weight:500;
+  border-radius:16px;letter-spacing:.2px;
+  opacity:0;animation:tagFade .5s ease-out forwards;
+}
+.gtag.lo{background:rgba(184,144,128,.1);color:#B89080;border:1px solid rgba(184,144,128,.15)}
+.gtag.mi{background:rgba(196,168,108,.08);color:#C4A87A;border:1px solid rgba(196,168,108,.15)}
+.gtag.hi{background:rgba(120,160,120,.1);color:#7B9B7B;border:1px solid rgba(120,160,120,.15)}
+.gtag.wt{background:rgba(196,168,108,.15);color:var(--gold2);font-weight:700;border:1px solid rgba(196,168,108,.3)}
+@keyframes tagFade{0%{opacity:0}100%{opacity:1}}
+
+/* ===== COOLDOWN ===== */
+.cd{display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 0}
+.cd-num{font-size:28px;font-weight:700;color:var(--gold);font-family:'Noto Serif SC',serif}
+
+/* ===== PROGRESS BAR ===== */
+.pbar{width:100%;height:5px;background:rgba(196,168,108,0.08);border-radius:8px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,rgba(196,168,108,.5),var(--gold));border-radius:8px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+
+/* ===== RANK ITEM ===== */
+.rit{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;border-radius:var(--radius);
+  background:rgba(22,22,38,.4);backdrop-filter:blur(8px);
+  border:1px solid rgba(196,168,108,0.08);
+}
+.rit.self{background:rgba(196,168,108,.08);border-color:rgba(196,168,108,.2)}
+.rn{font-size:18px;font-weight:700;color:var(--text3);width:28px;text-align:center;font-family:'Noto Serif SC',serif}
+.rn.g{color:#C4A040}.rn.s{color:#A0A0A0}.rn.b{color:#B87848}
+.rav{width:36px;height:36px;border-radius:50%;background:rgba(196,168,108,0.08);border:1px solid rgba(196,168,108,0.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.rin{flex:1}.rin-n{font-weight:600;font-size:12px;color:var(--text)}.rin-a{font-size:9px;color:var(--text3)}
+.rsc{font-weight:700;font-size:14px;color:var(--gold2);font-family:'Noto Serif SC',serif}
+
+/* ===== PODIUM ===== */
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:6px 0}
+.psp{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pb{width:58px;border-radius:6px 6px 0 0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;font-family:'Noto Serif SC',serif;color:rgba(0,0,0,.6)}
+.pb.g{height:70px;background:linear-gradient(180deg,#D4BA7A,#B8984A);box-shadow:0 4px 18px rgba(184,152,74,.3)}
+.pb.s{height:50px;background:linear-gradient(180deg,#C0C0C0,#9A9A9A);box-shadow:0 4px 12px rgba(154,154,154,.25)}
+.pb.b{height:36px;background:linear-gradient(180deg,#C89870,#A86840);box-shadow:0 4px 12px rgba(168,104,64,.25)}
+.pn{font-weight:600;font-size:10px;color:var(--text2);margin-top:2px}
+.ps{font-size:10px;color:var(--text3);font-weight:500}
+
+/* ===== TOGGLE ===== */
+.tog{display:flex;background:rgba(196,168,108,0.06);border-radius:16px;padding:2px}
+.to{padding:4px 10px;font-size:10px;font-weight:500;color:var(--text3);border-radius:14px;cursor:pointer;transition:all .3s ease}
+.to.on{background:rgba(196,168,108,0.18);color:var(--gold2);font-weight:600}
+
+/* ===== ACHIEVEMENT GRID ===== */
+.bdg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.bi{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:12px 6px;border-radius:var(--radius);
+  background:rgba(22,22,38,.4);backdrop-filter:blur(8px);
+  border:1px solid rgba(196,168,108,0.08);
+}
+.bic{font-size:16px;color:var(--gold)}.bin{font-size:8px;color:var(--text3);font-weight:500}
+.bi.locked .bic{color:var(--text3);opacity:.3}.bi.locked{opacity:.4}
+
+/* ===== WIN PANEL ===== */
+.win-panel{
+  text-align:center;padding:18px;
+  background:linear-gradient(145deg,rgba(22,22,38,.7),rgba(196,168,108,.06));
+  backdrop-filter:blur(16px);
+  border:1.5px solid rgba(196,168,108,.25);border-radius:var(--radius-lg);
+  animation:wIn .6s ease-out;
+}
+@keyframes wIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+
+/* ===== LOCATION CARD ===== */
+.loc-card{
+  background:linear-gradient(135deg,rgba(196,168,108,.08),rgba(196,168,108,.02));
+  border:1px solid rgba(196,168,108,.18);border-radius:var(--radius);
+  padding:12px 16px;position:relative;
+}
+.loc-card::after{
+  content:'\25C6';position:absolute;top:10px;right:14px;font-size:10px;
+  color:rgba(196,168,108,.3);
+}
+
+/* ===== TAB BAR ===== */
+.tbar{
+  display:flex;justify-content:space-around;align-items:center;
+  padding:8px 4px 2px;margin-top:auto;
+  border-top:1px solid rgba(196,168,108,0.08);
+}
+.tb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:500;color:var(--text3);transition:all .3s ease}
+.tb.on{color:var(--gold2);font-weight:600}
+.tb-dot{width:4px;height:4px;border-radius:50%;background:transparent;transition:all .3s ease}
+.tb.on .tb-dot{background:var(--gold);box-shadow:0 0 6px rgba(196,168,108,.4)}
+
+/* ===== AMBIENT PARTICLES (very slow) ===== */
+.aparticles{position:absolute;inset:0;pointer-events:none;z-index:0}
+.ap{
+  position:absolute;
+  width:var(--pw,2px);height:var(--pw,2px);
+  background:var(--pc,var(--gold));
+  border-radius:50%;
+  top:var(--pt,10%);left:var(--pl,10%);
+  animation:aFloat var(--pf,10s) ease-in-out infinite;
+  animation-delay:var(--pa,0s);
+  opacity:0;
+}
+@keyframes aFloat{
+  0%{opacity:0;transform:translate(0,0)}
+  15%{opacity:.4}
+  50%{opacity:.15}
+  85%{opacity:.4}
+  100%{opacity:0;transform:translate(var(--px,6px),var(--py,-20px))}
+}
+
+/* ===== OTHER PLAYER GUESS ===== */
+.other-g{
+  text-align:center;font-size:10px;color:var(--text3);padding:8px;
+  background:rgba(196,168,108,.04);border-radius:16px;
+}
+
+/* ===== USER INFO ===== */
+.uc{display:flex;align-items:center;gap:14px}
+.un{font-size:15px;font-weight:600;color:var(--text);letter-spacing:.3px}
+.uid{font-size:10px;color:var(--text3);margin-top:1px}
+
+/* ===== QUOTE ===== */
+.quote{
+  text-align:center;font-size:12px;color:var(--text2);font-weight:400;
+  font-family:'Noto Serif SC',serif;font-style:italic;padding:6px 0;
+}
+
+/* ===== GOLD DIVIDER ORNAMENT ===== */
+.div-ornament{
+  display:flex;align-items:center;gap:12px;padding:4px 0;
+}
+.div-ornament::before,.div-ornament::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(196,168,108,0.18),transparent);
+}
+.div-diamond{font-size:8px;color:rgba(196,168,108,.4)}
+</style>
+</head>
+<body>
+
+<button id="bgmBtn" onclick="toggleBGM()" style="position:fixed;bottom:24px;right:24px;z-index:100;width:44px;height:44px;border-radius:50%;background:rgba(22,22,38,.8);border:1.5px solid rgba(196,168,108,.25);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(12px);transition:all .3s;color:var(--gold)">&#9839;</button>
+
+<div class="gallery">
+
+<!-- ====== 1 HOME ====== -->
+<div class="phone">
+  <span class="s-label">1 首页</span>
+  <div class="aparticles">
+    <span class="ap" style="--pt:8%;--pl:15%;--pf:10s;--pa:0s;--px:6px;--py:-18px;--pw:2px"></span>
+    <span class="ap" style="--pt:14%;--pl:82%;--pf:11s;--pa:3s;--px:-5px;--py:-16px;--pw:2.5px"></span>
+    <span class="ap" style="--pt:55%;--pl:8%;--pf:9s;--pa:1.5s;--px:5px;--py:-14px;--pw:2px"></span>
+    <span class="ap" style="--pt:68%;--pl:88%;--pf:10.5s;--pa:4s;--px:-6px;--py:-18px;--pw:2px"></span>
+  </div>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:41</span><span>信号 · 电量 92%</span></div>
+    <div class="hdr">
+      <span class="emblem"><span class="emblem-mark"></span><span class="hdr-tit">瓜瓜猜词</span></span>
+      <span style="font-size:10px;color:var(--text3);letter-spacing:.8px">v 1.0</span>
+    </div>
+    <div class="scroll">
+      <div class="panel panel-accent">
+        <div class="uc">
+          <div class="ua"><div class="ua-inner"></div></div>
+          <div><div class="un">吃瓜群众小王</div><div class="uid">ID GuaGua_2024 · 等级 6</div></div>
+        </div>
+      </div>
+
+      <div class="srow">
+        <div class="sit"><div class="sit-n">12</div><div class="sit-l">连胜次数</div></div>
+        <div class="sit"><div class="sit-n">89<span style="font-size:13px">%</span></div><div class="sit-l">命中率</div></div>
+        <div class="sit"><div class="sit-n">247</div><div class="sit-l">累计总分</div></div>
+      </div>
+
+      <div class="div-ornament"><span class="div-diamond">&#9670;</span></div>
+
+      <button class="btn btn-primary btn-block">快速匹配</button>
+      <button class="btn btn-outline btn-block">加入房间</button>
+
+      <div class="panel">
+        <div style="font-weight:600;font-size:13px;color:var(--text);margin-bottom:8px">地区荣誉战 · 广东</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+          <span style="font-size:11px;color:var(--text3)">今日排名</span>
+          <span style="font-size:20px;font-weight:700;color:var(--gold);font-family:'Noto Serif SC',serif">第 3 名</span>
+        </div>
+        <div class="pbar"><div class="pfill" style="width:72%"></div></div>
+        <div style="font-size:9px;color:var(--text3);margin-top:4px">距离第2名还差 380 分</div>
+      </div>
+
+      <div class="loc-card">
+        <div style="font-weight:600;font-size:11px;color:var(--text2);margin-bottom:6px">玩法说明</div>
+        <div style="font-size:10px;color:var(--text3);line-height:1.8">
+          AI 出题 &nbsp;·&nbsp; 打字猜词 &nbsp;·&nbsp; 0 - 100 评分<br>
+          3 条渐进提示 &nbsp;·&nbsp; 5 秒冷却 &nbsp;·&nbsp; 地区争霸
+        </div>
+      </div>
+    </div>
+    <div class="tbar">
+      <div class="tb on"><span class="tb-dot"></span>首页</div>
+      <div class="tb"><span class="tb-dot"></span>游戏</div>
+      <div class="tb"><span class="tb-dot"></span>排行</div>
+      <div class="tb"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 2 GAME · THINKING ====== -->
+<div class="phone">
+  <span class="s-label">2 游戏 · 思考中</span>
+  <div class="aparticles">
+    <span class="ap" style="--pt:12%;--pl:22%;--pf:9s;--pa:0s;--px:4px;--py:-16px;--pw:2px"></span>
+    <span class="ap" style="--pt:48%;--pl:82%;--pf:10s;--pa:2.5s;--px:-4px;--py:-14px;--pw:2px"></span>
+  </div>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:43</span><span class="stext play">游戏中</span></div>
+    <div class="hdr"><span class="hdr-tit">猜词中</span><span style="font-size:10px;color:var(--text3)">第 3 轮</span></div>
+    <div class="scroll">
+      <div class="rm">
+        <span>房间 <span class="rm-info">#8842</span></span>
+        <div class="rm-players">
+          <span class="rm-d self"></span><span class="rm-d"></span><span class="rm-d"></span><span class="rm-d"></span>
+        </div>
+        <span style="color:var(--text3)">4 人</span>
+      </div>
+
+      <div class="panel panel-accent">
+        <div class="hint-label">提示 1 / 3</div>
+        <div class="hint-text">一种<strong>水果</strong>，夏天常吃，皮薄汁多</div>
+        <div class="hint-dots"><span class="hd on"></span><span class="hd"></span><span class="hd"></span></div>
+      </div>
+
+      <!-- Score: waiting -->
+      <div class="score-block waiting">
+        <div class="score-num">—</div>
+        <div class="score-line"></div>
+        <div class="score-label">等待猜测</div>
+      </div>
+
+      <div style="display:flex;gap:8px">
+        <input class="inp" placeholder="输入你的猜测..." value="西瓜" style="flex:1">
+        <button class="btn btn-primary">猜测</button>
+      </div>
+
+      <div class="panel-sm">
+        <div style="font-weight:600;font-size:9px;color:var(--text3);margin-bottom:8px;letter-spacing:.8px">猜测记录</div>
+        <div class="glog">
+          <span class="gtag lo">哈密瓜 32</span>
+          <span class="gtag mi">香瓜 58</span>
+        </div>
+      </div>
+    </div>
+    <div class="tbar">
+      <div class="tb"><span class="tb-dot"></span>首页</div>
+      <div class="tb on"><span class="tb-dot"></span>游戏</div>
+      <div class="tb"><span class="tb-dot"></span>排行</div>
+      <div class="tb"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 3 WRONG · 23 pts ====== -->
+<div class="phone">
+  <span class="s-label">3 猜错 · 23 分</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:43</span><span class="stext cool">冷却中</span></div>
+    <div class="hdr"><span class="hdr-tit">猜词中</span><span style="font-size:10px;color:var(--rose)">冷却中</span></div>
+    <div class="scroll">
+      <div class="rm"><span>房间 <span class="rm-info">#8842</span></span><span style="color:var(--text3)">4 人</span></div>
+
+      <!-- Score: low -->
+      <div class="score-block low">
+        <div class="score-num">23</div>
+        <div class="score-line"></div>
+        <div class="score-label">分</div>
+      </div>
+
+      <div class="quote" style="color:var(--rose)">方向不太对，换个思路</div>
+
+      <div class="panel panel-accent">
+        <div class="hint-label">提示 2 / 3 · 已解锁</div>
+        <div class="hint-text">一种<strong>绿色外皮</strong>的水果，红色果肉，有黑色籽</div>
+        <div class="hint-dots"><span class="hd on"></span><span class="hd on"></span><span class="hd"></span></div>
+      </div>
+
+      <div class="other-g">黄瓜君 猜了「甜瓜」· 62 分</div>
+
+      <div style="display:flex;gap:8px">
+        <input class="inp" placeholder="换个思路..." disabled style="flex:1">
+        <button class="btn btn-outline" disabled>再猜</button>
+      </div>
+
+      <div class="cd"><span style="color:var(--text3);font-size:11px">冷却中</span><span class="cd-num">3</span><span style="color:var(--text3);font-size:11px">秒</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 4 CLOSE · 87 pts ====== -->
+<div class="phone">
+  <span class="s-label">4 接近 · 87 分</span>
+  <div class="aparticles">
+    <span class="ap" style="--pt:18%;--pl:78%;--pf:8s;--pa:0s;--px:-4px;--py:-16px;--pw:2.5px;--pc:rgba(196,160,100,.6)"></span>
+    <span class="ap" style="--pt:52%;--pl:12%;--pf:9s;--pa:1.5s;--px:5px;--py:-12px;--pw:2px;--pc:var(--gold)"></span>
+  </div>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:44</span><span class="stext play">游戏中</span></div>
+    <div class="hdr"><span class="hdr-tit">猜词中</span><span style="font-weight:600;font-size:11px;color:var(--amber)">接近了</span></div>
+    <div class="scroll">
+      <div class="rm"><span>房间 <span class="rm-info">#8842</span></span><span style="color:var(--text3)">4 人</span></div>
+
+      <!-- Score: close -->
+      <div class="score-block close">
+        <div class="score-num">87</div>
+        <div class="score-line"></div>
+        <div class="score-label">接近了</div>
+      </div>
+
+      <div class="quote" style="color:var(--amber)">非常接近，只差一点</div>
+
+      <div class="panel panel-accent">
+        <div class="hint-label">提示 3 / 3 · 最终提示</div>
+        <div class="hint-text">夏天最爱的<strong>水果之王</strong>，"吃瓜群众"的"瓜"</div>
+        <div class="hint-dots"><span class="hd on"></span><span class="hd on"></span><span class="hd on"></span></div>
+      </div>
+
+      <div class="pbar"><div class="pfill" style="width:87%"></div></div>
+      <div style="text-align:center;font-size:10px;color:var(--text3)">距离猜对还差 <b style="color:var(--gold);font-size:14px">12</b> 分</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 5 WIN · 99 pts ====== -->
+<div class="phone">
+  <span class="s-label">5 猜对 · 99 分</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:44</span><span class="stext win">猜对了</span></div>
+    <div class="hdr"><span class="hdr-tit">猜对啦</span><span style="font-size:10px;color:var(--gold)">+50 分</span></div>
+    <div class="scroll">
+      <!-- Score: win -->
+      <div class="score-block win">
+        <div class="score-num">99</div>
+        <div class="score-line"></div>
+        <div class="score-label" style="color:var(--gold)">完美</div>
+      </div>
+
+      <div class="win-panel">
+        <div style="font-size:15px;font-weight:700;color:var(--gold);font-family:'Noto Serif SC',serif;margin-bottom:8px">恭喜猜对</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:12px">
+          你为 <strong style="color:var(--text)">广东 · 深圳</strong> 贡献了 <strong style="color:var(--gold);font-size:16px">50</strong> 分
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-bottom:8px">继续挑战</button>
+        <button class="btn btn-outline btn-block">分享战绩</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 6 GLOBAL RANK ====== -->
+<div class="phone">
+  <span class="s-label">6 全球排行</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:45</span><span>信号 · 电量 88%</span></div>
+    <div class="hdr">
+      <span class="hdr-tit">排行榜</span>
+      <div class="tog"><span class="to on">全球</span><span class="to">地区</span><span class="to">房间</span></div>
+    </div>
+    <div class="scroll">
+      <div class="pod">
+        <div class="psp"><div class="rav" style="font-size:18px;font-weight:700;color:var(--text2)">2</div><div class="pn">北方大鹅</div><div class="pb s">2</div><div class="ps">9,840</div></div>
+        <div class="psp"><div class="rav" style="width:42px;height:42px;font-size:22px;font-weight:700;color:var(--gold)">1</div><div class="pn">瓜瓜大王</div><div class="pb g">1</div><div class="ps" style="color:var(--gold)">12,850</div></div>
+        <div class="psp"><div class="rav" style="font-size:18px;font-weight:700;color:var(--text2)">3</div><div class="pn">南方小瓜</div><div class="pb b">3</div><div class="ps">8,720</div></div>
+      </div>
+
+      <div class="rit"><span class="rn">4</span><div class="rav" style="font-size:12px;color:var(--text3)">4</div><div class="rin"><div class="rin-n">撸猫达人</div><div class="rin-a">浙江</div></div><span class="rsc">7,650</span></div>
+      <div class="rit"><span class="rn">5</span><div class="rav" style="font-size:12px;color:var(--text3)">5</div><div class="rin"><div class="rin-n">狗头军师</div><div class="rin-a">四川</div></div><span class="rsc">6,890</span></div>
+      <div class="rit self">
+        <span class="rn" style="color:var(--gold)">12</span>
+        <div class="rav" style="background:rgba(120,160,120,.12)"><div style="width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#8AB88A,#5C8A5C)"></div></div>
+        <div class="rin"><div class="rin-n">吃瓜群众小王</div><div class="rin-a">广东</div></div><span class="rsc">3,240</span>
+      </div>
+      <div class="rit"><span class="rn">13</span><div class="rav" style="font-size:12px;color:var(--text3)">13</div><div class="rin"><div class="rin-n">青蛙王子</div><div class="rin-a">湖南</div></div><span class="rsc">3,100</span></div>
+    </div>
+    <div class="tbar">
+      <div class="tb"><span class="tb-dot"></span>首页</div>
+      <div class="tb"><span class="tb-dot"></span>游戏</div>
+      <div class="tb on"><span class="tb-dot"></span>排行</div>
+      <div class="tb"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 7 AREA RANK ====== -->
+<div class="phone">
+  <span class="s-label">7 地区排行</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:45</span><span>信号 · 电量 88%</span></div>
+    <div class="hdr">
+      <span class="hdr-tit">地区排行</span>
+      <div class="tog"><span class="to">省份</span><span class="to on">城市</span></div>
+    </div>
+    <div class="scroll">
+      <div class="loc-card">
+        <div style="font-weight:600;font-size:12px;color:var(--text);margin-bottom:4px">广东 · 深圳</div>
+        <div style="font-size:10px;color:var(--text3)">今日贡献 <b style="color:var(--gold);font-size:16px">12,480</b> 分 · 排名第 5</div>
+      </div>
+
+      <div class="rit"><span class="rn g">1</span><div class="rav" style="font-size:12px;color:var(--text3)">1</div><div class="rin"><div class="rin-n">广州</div></div><span class="rsc">28,500</span></div>
+      <div class="rit"><span class="rn s">2</span><div class="rav" style="font-size:12px;color:var(--text3)">2</div><div class="rin"><div class="rin-n">上海</div></div><span class="rsc">24,100</span></div>
+      <div class="rit"><span class="rn b">3</span><div class="rav" style="font-size:12px;color:var(--text3)">3</div><div class="rin"><div class="rin-n">北京</div></div><span class="rsc">21,800</span></div>
+      <div class="rit"><span class="rn">4</span><div class="rav" style="font-size:12px;color:var(--text3)">4</div><div class="rin"><div class="rin-n">杭州</div></div><span class="rsc">15,300</span></div>
+      <div class="rit self">
+        <span class="rn" style="color:var(--gold)">5</span>
+        <div class="rav" style="background:rgba(120,160,120,.12)"><div style="width:20px;height:20px;border-radius:50%;background:linear-gradient(145deg,#8AB88A,#5C8A5C)"></div></div>
+        <div class="rin"><div class="rin-n">深圳</div></div><span class="rsc">12,480</span>
+      </div>
+
+      <div class="panel-sm" style="text-align:center">
+        <div style="font-size:11px;color:var(--text2)">距离第 4 名还差 <b style="color:var(--gold);font-size:15px">2,820</b> 分</div>
+        <div style="font-size:9px;color:var(--text3);margin-top:3px">邀请深圳的朋友一起来玩吧</div>
+      </div>
+    </div>
+    <div class="tbar">
+      <div class="tb"><span class="tb-dot"></span>首页</div>
+      <div class="tb"><span class="tb-dot"></span>游戏</div>
+      <div class="tb on"><span class="tb-dot"></span>排行</div>
+      <div class="tb"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== 8 PROFILE ====== -->
+<div class="phone">
+  <span class="s-label">8 个人中心</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:46</span><span>信号 · 电量 85%</span></div>
+    <div class="hdr"><span class="hdr-tit">我的</span><span style="font-size:10px;color:var(--text3)">设置</span></div>
+    <div class="scroll">
+      <div class="panel panel-accent" style="text-align:center">
+        <div class="ua" style="width:64px;height:64px;margin:0 auto"><div class="ua-inner" style="width:48px;height:48px"></div></div>
+        <div class="un" style="margin-top:10px">吃瓜群众小王</div>
+        <div class="uid">ID GuaGua_2024</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+          <span style="font-size:9px;color:var(--gold2);padding:3px 10px;background:rgba(196,168,108,.08);border-radius:12px">等级 6</span>
+          <span style="font-size:9px;color:var(--text3);padding:3px 10px;background:rgba(196,168,108,.04);border-radius:12px">广东 · 深圳</span>
+        </div>
+      </div>
+
+      <div class="srow">
+        <div class="sit"><div class="sit-n">12</div><div class="sit-l">连胜</div></div>
+        <div class="sit"><div class="sit-n">89%</div><div class="sit-l">命中率</div></div>
+        <div class="sit"><div class="sit-n">247</div><div class="sit-l">总分</div></div>
+        <div class="sit"><div class="sit-n">56</div><div class="sit-l">猜对数</div></div>
+      </div>
+
+      <div class="loc-card">
+        <div style="font-weight:600;font-size:10px;color:var(--text2);margin-bottom:4px">今日状态</div>
+        <div style="font-size:10px;color:var(--text3);line-height:1.8">
+          猜词 8 次 · 猜对 3 次 · 贡献 150 分<br>连续登录 <b style="color:var(--gold)">7</b> 天
+        </div>
+      </div>
+
+      <div style="font-weight:600;font-size:11px;color:var(--text2);letter-spacing:.8px">成就徽章</div>
+      <div class="bdg">
+        <div class="bi"><span class="bic">&#9670;</span><span class="bin">首猜即中</span></div>
+        <div class="bi"><span class="bic">&#9670;</span><span class="bin">连胜 10 场</span></div>
+        <div class="bi"><span class="bic">&#9670;</span><span class="bin">满分达人</span></div>
+        <div class="bi"><span class="bic">&#9670;</span><span class="bin">城市之光</span></div>
+        <div class="bi"><span class="bic">&#9670;</span><span class="bin">周冠军</span></div>
+        <div class="bi locked"><span class="bic">&#9671;</span><span class="bin">未解锁</span></div>
+        <div class="bi locked"><span class="bic">&#9671;</span><span class="bin">未解锁</span></div>
+        <div class="bi locked"><span class="bic">&#9671;</span><span class="bin">未解锁</span></div>
+      </div>
+    </div>
+    <div class="tbar">
+      <div class="tb"><span class="tb-dot"></span>首页</div>
+      <div class="tb"><span class="tb-dot"></span>游戏</div>
+      <div class="tb"><span class="tb-dot"></span>排行</div>
+      <div class="tb on"><span class="tb-dot"></span>我的</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- gallery -->
+
+<script>
+let ctx=null,playing=false,nodes=[];
+function ensure(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)()}
+function toggleBGM(){
+  const b=document.getElementById('bgmBtn');
+  if(playing){stopBGM();b.style.background='rgba(22,22,38,.8)'}
+  else{startBGM();b.style.background='rgba(196,168,108,.15)'}
+}
+function startBGM(){
+  if(playing)return;ensure();
+  const m=ctx.createGain();m.gain.value=.022;m.connect(ctx.destination);nodes.push(m);
+  const now=ctx.currentTime;
+  const pent=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99,880];
+  for(let i=0;i<80;i++){
+    const t=now+i*2.4,f=pent[Math.floor(Math.random()*pent.length)];
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.12);
+    g.gain.exponentialRampToValueAtTime(.001,t+2.2);
+    o.connect(g);g.connect(m);o.start(t);o.stop(t+2.4);nodes.push(o,g);
+  }
+  const chords=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,329.63]];
+  for(let bar=0;bar<40;bar++){
+    const t=now+bar*4.8;
+    chords[bar%4].forEach(f=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.012,t+.5);
+      g.gain.linearRampToValueAtTime(.006,t+4);g.gain.linearRampToValueAtTime(0,t+4.8);
+      o.connect(g);g.connect(m);o.start(t);o.stop(t+4.8);nodes.push(o,g);
+    });
+  }
+  for(let i=0;i<40;i++){
+    const t=now+i*4.8+2.4;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=1047;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.02,t+.04);
+    g.gain.exponentialRampToValueAtTime(.001,t+2);
+    o.connect(g);g.connect(m);o.start(t);o.stop(t+2);nodes.push(o,g);
+  }
+  playing=true;
+}
+function stopBGM(){nodes.forEach(n=>{try{n.stop?.()}catch(e){}try{n.disconnect?.()}catch(e){}});nodes=[];playing=false}
+document.addEventListener('click',()=>{if(!playing)startBGM()},{once:true});
+</script>
+</body>
+</html>

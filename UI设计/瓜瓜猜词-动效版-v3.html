@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍉 瓜瓜猜词 · 超炫动效版</title>
+<style>
+/* ============ ROOT VARS ============ */
+:root {
+  --hotpink:#ff3b8b; --lime:#b4ff00; --sun:#ffe600; --cyan:#00f0ff;
+  --purple:#c840ff; --melonr:#ff4757; --melong:#2ed573; --bg:#fffef5;
+  --phone-w:400px; --phone-h:800px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+
+@font-face {
+  font-family:'GameBold';src:local('PingFang SC');font-weight:900;
+}
+
+body{
+  background:#1a1a1a;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;font-family:'PingFang SC','Microsoft YaHei',sans-serif;
+  overflow-x:hidden;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.005) 2px,rgba(255,255,255,.005) 4px),
+    repeating-linear-gradient(90deg,transparent,transparent 2px,rgba(255,255,255,.005) 2px,rgba(255,255,255,.005) 4px);
+}
+
+/* ============ SCENE CONTAINER ============ */
+.stage{
+  width:var(--phone-w);height:var(--phone-h);
+  border-radius:32px;overflow:hidden;
+  background:#fff;
+  box-shadow:0 0 0 4px #333,0 0 0 8px #222,0 20px 60px rgba(0,0,0,.5);
+  position:relative;
+}
+
+/* ============ SCENES ============ */
+.scene{
+  position:absolute;inset:0;display:none;overflow:hidden;
+}
+.scene.active{display:block;}
+
+/* ============ SCENE 1: HOME ============ */
+#scene-home{
+  background:linear-gradient(180deg,#ffecd2 0%,#fcb69f 30%,#ff9a9e 70%,#fad0c4 100%);
+}
+
+/* Floating emojis bg */
+.emoji-rain{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.emoji-rain span{
+  position:absolute;font-size:28px;animation:emojiFall linear infinite;opacity:.7;
+}
+@keyframes emojiFall{
+  0%{transform:translateY(-60px) rotate(0deg);opacity:.7;}
+  80%{opacity:.5;}
+  100%{transform:translateY(820px) rotate(720deg);opacity:0;}
+}
+
+/* Mascot */
+.mascot-wrap{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;
+  padding-top:30px;
+}
+.mascot{
+  width:120px;height:120px;position:relative;
+  animation:mascotBounce 1.5s ease infinite;
+  filter:drop-shadow(0 8px 20px rgba(0,0,0,.15));
+}
+@keyframes mascotBounce{
+  0%,100%{transform:translateY(0) rotate(-3deg);}
+  30%{transform:translateY(-18px) rotate(2deg);}
+  50%{transform:translateY(0) rotate(-2deg);}
+  70%{transform:translateY(-8px) rotate(3deg);}
+}
+.mascot-body{
+  width:120px;height:70px;
+  background:linear-gradient(180deg,#ff4757 50%,#2ed573 50%);
+  border-radius:50%;position:relative;
+  border:5px solid #1a3a1a;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.1);
+}
+.mascot-body::after{
+  content:'';
+  position:absolute;top:8px;left:20px;right:20px;height:25px;
+  background:rgba(0,0,0,.1);border-radius:50%;
+}
+/* Eyes */
+.mascot-eyes{position:absolute;top:20px;left:0;right:0;display:flex;justify-content:center;gap:22px;}
+.mascot-eye{
+  width:16px;height:20px;background:#1a1a1a;
+  border-radius:50%;position:relative;
+  animation:eyeBlink 3s ease infinite;
+}
+@keyframes eyeBlink{
+  0%,95%,100%{transform:scaleY(1);}
+  97%{transform:scaleY(.1);}
+}
+.mascot-eye::after{
+  content:'';position:absolute;
+  width:5px;height:5px;background:#fff;border-radius:50%;
+  top:5px;left:3px;
+}
+/* Mouth */
+.mascot-mouth{
+  position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+  width:24px;height:12px;background:#1a1a1a;
+  border-radius:0 0 12px 12px;
+}
+/* Arms */
+.mascot-arm{
+  position:absolute;top:30px;
+  width:18px;height:55px;background:linear-gradient(180deg,#2ed573,#1dd1a1);
+  border-radius:9px;border:3px solid #1a3a1a;
+  animation:armWave 1.5s ease infinite;
+}
+.mascot-arm.left{left:-10px;transform-origin:top center;animation-delay:0s;}
+.mascot-arm.right{right:-10px;transform-origin:top center;animation-delay:.75s;}
+@keyframes armWave{
+  0%,100%{transform:rotate(-10deg);}
+  50%{transform:rotate(10deg);}
+}
+
+/* Speech bubble */
+.speech{
+  background:#fff;border:4px solid #1a3a1a;
+  border-radius:20px 20px 4px 20px;
+  padding:12px 18px;font-weight:900;font-size:18px;
+  box-shadow:4px 4px 0 rgba(0,0,0,.1);
+  animation:speechPop .5s ease,bubbleFloat 3s ease infinite;
+  margin-top:10px;position:relative;
+}
+@keyframes speechPop{
+  0%{transform:scale(0) rotate(-10deg);}
+  60%{transform:scale(1.1) rotate(3deg);}
+  100%{transform:scale(1) rotate(0deg);}
+}
+@keyframes bubbleFloat{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-8px);}
+}
+
+/* Title */
+.game-title{
+  text-align:center;margin-top:16px;position:relative;z-index:2;
+}
+.game-title h1{
+  font-size:38px;font-weight:900;letter-spacing:4px;
+  background:linear-gradient(180deg,#ff4757 0%,#ff6b81 40%,#ff4757 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  text-shadow:none;
+  filter:drop-shadow(3px 3px 0 rgba(0,0,0,.1));
+  animation:titleShake 2s ease infinite;
+}
+@keyframes titleShake{
+  0%,100%{transform:rotate(0);}
+  5%{transform:rotate(-3deg) scale(1.02);}
+  10%{transform:rotate(3deg) scale(.98);}
+  15%{transform:rotate(0);}
+}
+
+/* Stats row */
+.home-stats{
+  display:flex;justify-content:center;gap:24px;
+  margin-top:8px;position:relative;z-index:2;
+}
+.hs-box{
+  background:#fff;border:3px solid #1a3a1a;
+  border-radius:16px;padding:10px 16px;text-align:center;
+  box-shadow:3px 3px 0 rgba(0,0,0,.1);
+  animation:statPop .6s ease backwards;
+}
+.hs-box:nth-child(1){animation-delay:.1s;}
+.hs-box:nth-child(2){animation-delay:.3s;}
+.hs-box:nth-child(3){animation-delay:.5s;}
+@keyframes statPop{
+  0%{transform:scale(0) rotate(10deg);opacity:0;}
+  100%{transform:scale(1) rotate(0);opacity:1;}
+}
+.hs-num{
+  font-size:22px;font-weight:900;color:#ff4757;
+  animation:numGlow 2s ease infinite;
+}
+@keyframes numGlow{
+  0%,100%{color:#ff4757;}
+  50%{color:#c840ff;}
+}
+.hs-label{font-size:10px;color:#666;display:block;}
+
+/* Big buttons */
+.big-btns{
+  display:flex;flex-direction:column;gap:10px;
+  padding:16px 20px;position:relative;z-index:2;
+}
+.big-btn{
+  width:100%;height:56px;border-radius:28px;
+  border:4px solid #1a3a1a;font-size:18px;font-weight:900;
+  cursor:pointer;font-family:inherit;
+  position:relative;overflow:hidden;
+  transition:all .15s;
+  animation:btnSlideIn .5s ease backwards;
+}
+.big-btn:nth-child(1){animation-delay:.2s;}
+.big-btn:nth-child(2){animation-delay:.4s;}
+@keyframes btnSlideIn{
+  0%{transform:translateX(-100%);opacity:0;}
+  100%{transform:translateX(0);opacity:1;}
+}
+.big-btn:active{transform:scale(.94);}
+.big-btn::after{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(255,255,255,.4) 0%,transparent 60%);
+  animation:btnShine 2s ease infinite;
+}
+@keyframes btnShine{
+  0%{transform:translate(-50%,-50%) rotate(0deg);}
+  100%{transform:translate(50%,50%) rotate(360deg);}
+}
+.big-btn .sparkles{
+  position:absolute;inset:0;pointer-events:none;
+}
+.sparkle{
+  position:absolute;width:6px;height:6px;background:#fff;
+  border-radius:50%;animation:sparklePop 1.5s ease infinite;
+}
+@keyframes sparklePop{
+  0%,100%{transform:scale(0);opacity:0;}
+  50%{transform:scale(1);opacity:1;}
+}
+
+.btn-play{
+  background:linear-gradient(180deg,#ffe600,#ffb800);
+  color:#1a3a1a;box-shadow:0 6px 0 #cc9400,0 8px 20px rgba(255,184,0,.3);
+  animation:btnPulse 1s ease infinite;
+}
+@keyframes btnPulse{
+  0%,100%{box-shadow:0 6px 0 #cc9400,0 8px 20px rgba(255,184,0,.3);}
+  50%{box-shadow:0 6px 0 #cc9400,0 8px 40px rgba(255,184,0,.6),0 0 60px rgba(255,184,0,.2);}
+}
+.btn-join{
+  background:linear-gradient(180deg,#ff3b8b,#ff6b9d);
+  color:#fff;box-shadow:0 6px 0 #c72e6c,0 8px 20px rgba(255,59,139,.3);
+}
+
+/* Tab bar home */
+.home-tabs{
+  position:absolute;bottom:0;left:0;right:0;
+  display:flex;background:#fff;
+  border-top:3px solid #eee;z-index:5;
+  padding-bottom:10px;
+}
+.home-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 0;font-size:10px;color:#aaa;cursor:pointer;
+  font-weight:700;transition:all .2s;
+}
+.home-tab.active{color:#ff4757;}
+.home-tab .ht-icon{font-size:22px;transition:transform .2s;}
+.home-tab.active .ht-icon{transform:scale(1.3);}
+
+/* ============ SCENE 2: GAME ============ */
+#scene-game{
+  background:linear-gradient(180deg,#a8e6cf 0%,#dcf5e8 30%,#ffd3b6 70%,#ffaaa5 100%);
+}
+.game-hud{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 16px;background:rgba(255,255,255,.7);
+  border-bottom:2px dashed #ccc;z-index:2;position:relative;
+  font-size:12px;font-weight:700;
+}
+
+/* Hint zone */
+.hint-zone{
+  text-align:center;padding:12px;position:relative;z-index:2;
+}
+.hint-progress-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:8px;
+}
+.hint-blob{
+  width:20px;height:20px;border-radius:50%;background:#ddd;
+  border:3px solid #bbb;transition:all .4s;
+}
+.hint-blob.done{background:#ff4757;border-color:#c72e6c;animation:blobPop .4s ease;}
+@keyframes blobPop{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.5);}
+  100%{transform:scale(1);}
+}
+.hint-connector{width:36px;height:4px;border-radius:2px;background:#ddd;transition:all .4s;}
+.hint-connector.done{background:#ff4757;}
+.hint-card{
+  display:inline-block;background:#fff;border:3px solid #1a3a1a;
+  border-radius:16px;padding:10px 20px;font-size:20px;font-weight:900;
+  box-shadow:4px 4px 0 rgba(0,0,0,.1);
+  animation:cardJump .6s ease infinite;
+}
+@keyframes cardJump{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+
+/* Score circle */
+.score-zone{text-align:center;padding:6px;position:relative;z-index:2;}
+.score-big-ring{
+  width:100px;height:100px;border-radius:50%;margin:0 auto 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:6px solid #eee;position:relative;
+  transition:all .4s;background:#fff;
+}
+.score-big-ring.hot{border-color:#ff4757;box-shadow:0 0 30px rgba(255,71,87,.4);}
+.score-big-ring.win{border-color:#ffd700;box-shadow:0 0 40px rgba(255,215,0,.5);animation:winGlow .4s ease infinite alternate;}
+@keyframes winGlow{
+  from{box-shadow:0 0 20px rgba(255,215,0,.3);transform:scale(1);}
+  to{box-shadow:0 0 60px rgba(255,215,0,.6);transform:scale(1.05);}
+}
+.score-big-num{font-size:36px;font-weight:900;}
+
+/* Guess feed */
+.guess-feed{
+  margin:0 12px;max-height:200px;overflow-y:auto;position:relative;z-index:2;
+  display:flex;flex-direction:column;gap:5px;
+}
+.guess-bubble{
+  display:flex;align-items:center;gap:8px;padding:6px 10px;
+  background:rgba(255,255,255,.8);border-radius:12px;
+  font-size:11px;animation:bubbleFly .4s ease;
+}
+@keyframes bubbleFly{
+  0%{transform:translateX(30px);opacity:0;}
+  100%{transform:translateX(0);opacity:1;}
+}
+.guess-bubble .gb-user{color:#666;width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.guess-bubble .gb-word{flex:1;font-weight:700;}
+.guess-bubble .gb-score{font-weight:900;min-width:36px;text-align:right;}
+.guess-bubble .gb-score.fire{color:#ff4757;}
+.guess-bubble .gb-score.gold{color:#f09b00;}
+
+/* Input */
+.game-input-bar{
+  position:absolute;bottom:0;left:0;right:0;padding:10px 14px 16px;
+  background:rgba(255,255,255,.85);border-top:2px dashed #ddd;
+  z-index:5;
+}
+.game-input-row{display:flex;gap:8px;}
+.game-input{
+  flex:1;height:42px;border-radius:21px;border:3px solid #ddd;
+  padding:0 16px;font-size:14px;font-family:inherit;outline:none;
+  background:#fff;transition:border-color .2s;
+}
+.game-input:focus{border-color:#ff4757;}
+.game-submit{
+  width:56px;height:42px;border-radius:21px;border:none;
+  background:linear-gradient(180deg,#ff4757,#ff3344);
+  color:#fff;font-weight:900;font-size:16px;cursor:pointer;
+  box-shadow:0 4px 0 #c72e6c;
+}
+.game-submit:active{transform:translateY(2px);box-shadow:0 2px 0 #c72e6c;}
+
+/* Cooldown bar */
+.cd-bar{
+  position:absolute;top:0;left:0;right:0;height:4px;background:#ff4757;
+  z-index:6;transition:width .1s linear;
+}
+
+/* Confetti */
+.confetti-piece{
+  position:absolute;width:10px;height:10px;z-index:20;pointer-events:none;
+  animation:confettiFall 2s ease forwards;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1;}
+  100%{transform:translateY(600px) rotate(720deg) scale(0);opacity:0;}
+}
+
+/* ============ SCENE 3: WIN ============ */
+#scene-win{
+  background:linear-gradient(180deg,#fff9c4 0%,#ffe082 30%,#ffcc02 60%,#ffb300 100%);
+}
+.win-content{
+  display:flex;flex-direction:column;align-items:center;
+  padding:30px 20px;position:relative;z-index:2;
+}
+.win-face{
+  font-size:100px;animation:winBounce .4s ease infinite alternate;
+}
+@keyframes winBounce{
+  from{transform:scale(1) rotate(-5deg);}
+  to{transform:scale(1.15) rotate(5deg);}
+}
+.win-label{
+  font-size:32px;font-weight:900;color:#1a3a1a;
+  animation:winLabel .5s ease backwards;
+}
+@keyframes winLabel{
+  0%{transform:scale(0) rotate(-20deg);}
+  80%{transform:scale(1.2) rotate(5deg);}
+  100%{transform:scale(1) rotate(0);}
+}
+.win-answer{
+  font-size:48px;font-weight:900;margin:8px 0;
+  background:linear-gradient(180deg,#ff4757,#ffb800);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:answerReveal 1s ease backwards .3s;
+}
+@keyframes answerReveal{
+  0%{transform:scale(3) rotate(10deg);opacity:0;}
+  100%{transform:scale(1) rotate(0);opacity:1;}
+}
+.win-cards{
+  display:flex;gap:12px;margin:12px 0;
+}
+.win-card-item{
+  background:#fff;border:3px solid #1a3a1a;border-radius:16px;
+  padding:12px 16px;text-align:center;
+  box-shadow:4px 4px 0 rgba(0,0,0,.1);
+  animation:cardFlip .6s ease backwards;
+}
+.win-card-item:nth-child(1){animation-delay:.5s;}
+.win-card-item:nth-child(2){animation-delay:.7s;}
+.win-card-item:nth-child(3){animation-delay:.9s;}
+@keyframes cardFlip{
+  0%{transform:rotateY(180deg);opacity:0;}
+  100%{transform:rotateY(0);opacity:1;}
+}
+.wci-num{font-size:24px;font-weight:900;color:#ff4757;}
+.wci-label{font-size:10px;color:#666;display:block;}
+.win-msg{
+  font-size:14px;font-weight:700;margin-bottom:8px;
+  animation:msgShine 1s ease infinite alternate;
+}
+@keyframes msgShine{
+  from{color:#ff4757;}
+  to{color:#c840ff;}
+}
+
+/* Stars */
+.star-burst{position:absolute;z-index:1;}
+.star-burst span{
+  position:absolute;font-size:30px;
+  animation:starExplode 1s ease forwards;
+}
+@keyframes starExplode{
+  0%{transform:translate(0,0) scale(0);opacity:1;}
+  100%{transform:translate(var(--tx),var(--ty)) scale(1.5);opacity:0;}
+}
+
+/* ============ SCENE 4: LEADERBOARD ============ */
+#scene-rank{
+  background:linear-gradient(180deg,#e8d5ff 0%,#d5e8ff 40%,#ffe8d5 100%);
+}
+.rank-tabs{
+  display:flex;background:rgba(255,255,255,.5);position:relative;z-index:2;
+}
+.rank-tab{
+  flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:700;
+  color:#999;border-bottom:3px solid transparent;cursor:pointer;transition:all .2s;
+}
+.rank-tab.active{color:#c840ff;border-bottom-color:#c840ff;}
+.rank-podium{
+  display:flex;align-items:flex-end;justify-content:center;
+  gap:10px;padding:20px 10px;position:relative;z-index:2;
+}
+.podium-spot{
+  display:flex;flex-direction:column;align-items:center;
+  animation:podiumRise .6s ease backwards;
+}
+.podium-spot:nth-child(1){animation-delay:.2s;}
+.podium-spot:nth-child(2){animation-delay:0s;}
+.podium-spot:nth-child(3){animation-delay:.4s;}
+@keyframes podiumRise{
+  0%{transform:translateY(50px);opacity:0;}
+  100%{transform:translateY(0);opacity:1;}
+}
+.podium-spot.top1 .p-emoji{font-size:56px;animation:podiumShine 1s ease infinite;}
+.podium-spot.top2 .p-emoji{font-size:40px;}
+.podium-spot.top3 .p-emoji{font-size:36px;}
+@keyframes podiumShine{
+  0%,100%{filter:brightness(1);}
+  50%{filter:brightness(1.3) drop-shadow(0 0 10px gold);}
+}
+.p-name{font-size:11px;font-weight:700;margin-top:4px;}
+.p-score{font-size:12px;color:#ff4757;font-weight:900;}
+
+.rank-rows{
+  padding:0 14px 20px;position:relative;z-index:2;
+}
+.rr-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;margin-bottom:4px;
+  background:rgba(255,255,255,.6);border-radius:12px;
+  animation:rowSlide .4s ease backwards;
+}
+@keyframes rowSlide{
+  0%{transform:translateX(30px);opacity:0;}
+  100%{transform:translateX(0);opacity:1;}
+}
+
+/* ============ SCENE 5: PROFILE ============ */
+#scene-me{
+  background:linear-gradient(180deg,#e0f7fa 0%,#f3e5f5 50%,#fce4ec 100%);
+}
+.me-head{
+  display:flex;align-items:center;gap:12px;
+  padding:20px 16px;position:relative;z-index:2;
+  background:linear-gradient(135deg,rgba(200,64,255,.08),rgba(255,59,139,.08));
+}
+.me-avatar-wrap{
+  position:relative;
+  animation:avFloat 2s ease infinite;
+}
+@keyframes avFloat{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+.me-avatar{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,#ff4757,#c840ff);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:24px;font-weight:900;
+  border:3px solid #fff;box-shadow:0 4px 15px rgba(200,64,255,.3);
+}
+.me-avatar-ring{
+  position:absolute;inset:-6px;border-radius:50%;
+  border:3px dashed #c840ff;animation:ringSpin 4s linear infinite;
+}
+@keyframes ringSpin{to{transform:rotate(360deg);}}
+.me-badges{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  padding:0 14px;position:relative;z-index:2;
+}
+.me-badge{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 6px;background:rgba(255,255,255,.6);border-radius:12px;
+  font-size:10px;color:#999;transition:all .3s;
+}
+.me-badge.got{color:#1a3a1a;background:rgba(255,255,255,.9);border:2px solid #ffd700;}
+.me-badge .mb-icon{font-size:28px;transition:transform .3s;}
+.me-badge.got .mb-icon{animation:badgeBob 1s ease infinite;}
+@keyframes badgeBob{
+  0%,100%{transform:rotate(0);}
+  25%{transform:rotate(-10deg);}
+  75%{transform:rotate(10deg);}
+}
+
+/* ============ NAV DOTS ============ */
+.nav-dots{
+  position:absolute;bottom:20px;left:0;right:0;
+  display:flex;justify-content:center;gap:8px;z-index:50;
+}
+.nav-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:rgba(0,0,0,.15);cursor:pointer;transition:all .2s;
+}
+.nav-dot.active{background:#ff4757;width:28px;border-radius:5px;}
+.scene-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  z-index:50;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,255,255,.8);border:2px solid #ddd;
+  font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.scene-nav:hover{background:#fff;border-color:#ff4757;}
+.scene-nav.prev{left:8px;}
+.scene-nav.next{right:8px;}
+
+/* ============ Float particles ============ */
+.float-particle{
+  position:absolute;border-radius:50%;pointer-events:none;
+  animation:floatUp 6s ease infinite;
+}
+@keyframes floatUp{
+  0%{transform:translateY(0) scale(0);opacity:0;}
+  10%{opacity:.8;transform:scale(1);}
+  90%{opacity:.2;}
+  100%{transform:translateY(-800px) scale(0);opacity:0;}
+}
+
+/* ============ SCREEN SHAKE ============ */
+.shake{animation:screenShake .5s ease;}
+@keyframes screenShake{
+  0%,100%{transform:translate(0);}
+  10%{transform:translate(-6px,4px);}
+  20%{transform:translate(6px,-4px);}
+  30%{transform:translate(-4px,-2px);}
+  40%{transform:translate(4px,2px);}
+  50%{transform:translate(-2px,6px);}
+  60%{transform:translate(2px,-6px);}
+  70%{transform:translate(-6px,-4px);}
+  80%{transform:translate(6px,4px);}
+  90%{transform:translate(-3px,2px);}
+}
+
+/* Cursor trail */
+.trail{
+  position:absolute;pointer-events:none;z-index:100;
+  font-size:20px;animation:trailFade .6s ease forwards;
+}
+@keyframes trailFade{
+  0%{transform:scale(1);opacity:1;}
+  100%{transform:scale(2) translateY(-30px);opacity:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- ======== SCENE 1: HOME ======== -->
+  <div class="scene active" id="scene-home" data-scene="0">
+    <div class="emoji-rain" id="emojiRain"></div>
+    <div id="floatParticles"></div>
+
+    <div class="mascot-wrap">
+      <div class="mascot">
+        <div class="mascot-body"></div>
+        <div class="mascot-eyes">
+          <div class="mascot-eye"></div>
+          <div class="mascot-eye"></div>
+        </div>
+        <div class="mascot-mouth"></div>
+        <div class="mascot-arm left"></div>
+        <div class="mascot-arm right"></div>
+      </div>
+      <div class="speech">来猜词呀！🍉</div>
+    </div>
+
+    <div class="game-title"><h1>瓜瓜猜词</h1></div>
+    <div class="home-stats">
+      <div class="hs-box"><span class="hs-num" id="liveOnline">1,284</span><span class="hs-label">在线玩家</span></div>
+      <div class="hs-box"><span class="hs-num">47</span><span class="hs-label">活跃房间</span></div>
+      <div class="hs-box"><span class="hs-num">1227+</span><span class="hs-label">词库</span></div>
+    </div>
+
+    <div class="big-btns">
+      <div class="big-btn btn-play" onclick="goScene(1);burstConfetti(event);">
+        ⚡ 快速匹配
+        <div class="sparkles">
+          <span class="sparkle" style="top:20%;left:10%;animation-delay:0s;"></span>
+          <span class="sparkle" style="top:50%;left:80%;animation-delay:.5s;"></span>
+          <span class="sparkle" style="top:70%;left:30%;animation-delay:1s;"></span>
+          <span class="sparkle" style="top:30%;left:60%;animation-delay:.7s;"></span>
+        </div>
+      </div>
+      <div class="big-btn btn-join" onclick="goScene(1);burstConfetti(event);">
+        🚪 加入房间
+      </div>
+    </div>
+
+    <div class="home-tabs">
+      <div class="home-tab active"><span class="ht-icon">🏠</span>首页</div>
+      <div class="home-tab"><span class="ht-icon">🏆</span>排行</div>
+      <div class="home-tab"><span class="ht-icon">👤</span>我的</div>
+    </div>
+  </div>
+
+  <!-- ======== SCENE 2: GAME ======== -->
+  <div class="scene" id="scene-game" data-scene="1">
+    <div id="cdBar" class="cd-bar" style="width:0%;display:none;"></div>
+    <div id="floatParticles2"></div>
+
+    <div class="game-hud">
+      <span>🏠 房间 <b>A3F8</b></span>
+      <span>👥 128人</span>
+      <span>第 <b id="roundNum">3</b>/20 题</span>
+    </div>
+
+    <div class="hint-zone">
+      <div class="hint-progress-row">
+        <div class="hint-blob done" id="hBlob1"></div>
+        <div class="hint-connector done" id="hConn1"></div>
+        <div class="hint-blob" id="hBlob2"></div>
+        <div class="hint-connector" id="hConn2"></div>
+        <div class="hint-blob" id="hBlob3"></div>
+      </div>
+      <div class="hint-card" id="hintText">一种水果</div>
+      <div style="font-size:10px;color:#999;margin-top:4px;" id="hintTimer">下一级提示 5秒</div>
+    </div>
+
+    <div class="score-zone" id="scoreZone" style="display:none;">
+      <div class="score-big-ring" id="scoreRing">
+        <span class="score-big-num" id="scoreNum">0</span>
+        <span style="font-size:10px;color:#999;">分</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;" id="scoreMsg"></div>
+    </div>
+
+    <div class="guess-feed" id="guessFeed">
+      <div style="text-align:center;color:#999;padding:20px;font-size:12px;">🎯 快来第一个猜吧！</div>
+    </div>
+
+    <div class="game-input-bar">
+      <div class="game-input-row">
+        <input class="game-input" id="guessInput" placeholder="输入你猜的词…" onkeydown="if(event.key==='Enter')doGuess()" maxlength="20">
+        <button class="game-submit" id="submitBtn" onclick="doGuess()">猜</button>
+      </div>
+    </div>
+
+    <!-- Win overlay -->
+    <div id="winOverlay" style="display:none;position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.5);"></div>
+    <div id="winCard" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:31;width:85%;background:#fff;border-radius:24px;padding:24px 16px;text-align:center;border:4px solid #1a3a1a;box-shadow:0 0 60px rgba(255,215,0,.4);">
+      <div style="font-size:60px;animation:winBounce .3s ease infinite alternate;">🎉</div>
+      <div style="font-size:24px;font-weight:900;margin:4px 0;">恭喜猜中！</div>
+      <div style="font-size:32px;font-weight:900;color:#ff4757;" id="winWordDisplay"></div>
+      <div style="display:flex;justify-content:center;gap:16px;margin:12px 0;">
+        <div style="text-align:center;"><span style="font-size:24px;font-weight:900;color:#ff4757;" id="winGuesses">3</span><span style="font-size:10px;color:#666;display:block;">你用了</span></div>
+        <div style="text-align:center;"><span style="font-size:24px;font-weight:900;color:#ffd700;">🥇1</span><span style="font-size:10px;color:#666;display:block;">房间排名</span></div>
+        <div style="text-align:center;"><span style="font-size:24px;font-weight:900;color:#2ed573;">+15</span><span style="font-size:10px;color:#666;display:block;">城市积分</span></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="big-btn" style="flex:1;height:40px;font-size:13px;border-radius:20px;background:#fff;border:3px solid #ff4757;color:#ff4757;">📤 分享</button>
+        <button class="big-btn" style="flex:1;height:40px;font-size:13px;border-radius:20px;background:#ffe600;border:3px solid #1a3a1a;color:#1a3a1a;" onclick="nextRound()">▶ 下一题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== SCENE 3: WIN CELEBRATION ======== -->
+  <div class="scene" id="scene-win" data-scene="2">
+    <div class="star-burst" id="starBurst"></div>
+    <div class="win-content">
+      <div class="win-face">🍉🎉</div>
+      <div class="win-label">恭喜猜中！</div>
+      <div class="win-answer">西瓜</div>
+      <div class="win-cards">
+        <div class="win-card-item"><span class="wci-num">4</span><span class="wci-label">你用了</span></div>
+        <div class="win-card-item"><span class="wci-num" style="color:#ffd700;">🥇1</span><span class="wci-label">房间排名</span></div>
+        <div class="win-card-item"><span class="wci-num" style="color:#2ed573;">+15</span><span class="wci-label">城市积分</span></div>
+      </div>
+      <div class="win-msg">🏙️ 为北京贡献了 15 分！</div>
+      <div class="big-btns" style="width:100%;padding:0;">
+        <div class="big-btn btn-join" onclick="goScene(3);" style="font-size:15px;height:48px;">📤 分享战绩 — 炫耀一下</div>
+        <div class="big-btn btn-play" onclick="goScene(1);" style="font-size:15px;height:48px;">▶ 再来一题</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== SCENE 4: LEADERBOARD ======== -->
+  <div class="scene" id="scene-rank" data-scene="3">
+    <div class="rank-tabs">
+      <div class="rank-tab active">全服排行</div>
+      <div class="rank-tab">房间排行</div>
+      <div class="rank-tab">地区排行</div>
+    </div>
+    <div class="rank-podium">
+      <div class="podium-spot top2"><span class="p-emoji">🥈</span><span class="p-name">北京·小明</span><span class="p-score">4520分</span></div>
+      <div class="podium-spot top1"><span class="p-emoji">🥇</span><span class="p-name">浙江·猜词王</span><span class="p-score">5891分</span></div>
+      <div class="podium-spot top3"><span class="p-emoji">🥉</span><span class="p-name">广东·阿强</span><span class="p-score">3987分</span></div>
+    </div>
+    <div class="rank-rows" id="rankRows"></div>
+  </div>
+
+  <!-- TEST: RENDER RANK ROWS FOR SCENE 4 -->
+  <script>
+    (function(){
+      setTimeout(()=>{
+        const rr=document.getElementById('rankRows');
+        if(!rr)return;
+        const data=[{name:'上海·大白',city:'上海',score:3650},{name:'江苏·小美',city:'南京',score:3210},{name:'四川·老王',city:'成都',score:2987},{name:'湖北·路人甲',city:'武汉',score:2654},{name:'福建·阿福',city:'厦门',score:2103}];
+        data.forEach((d,i)=>{
+          const div=document.createElement('div');
+          div.className='rr-item';
+          div.style.animationDelay=(i*.1)+'s';
+          div.innerHTML=`<span style="font-weight:900;width:24px;text-align:center;color:#999;">${i+4}</span><div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#c840ff,#ff4757);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;">${d.name[0]}</div><div style="flex:1;"><div style="font-size:11px;font-weight:700;">${d.name}</div><div style="font-size:9px;color:#999;">${d.city}</div></div><span style="font-weight:900;color:#ff4757;">${d.score}分</span>`;
+          rr.appendChild(div);
+        });
+      },200);
+    })();
+  </script>
+
+  <!-- ======== SCENE 5: PROFILE ======== -->
+  <div class="scene" id="scene-me" data-scene="4">
+    <div class="me-head">
+      <div class="me-avatar-wrap">
+        <div class="me-avatar-ring"></div>
+        <div class="me-avatar">我</div>
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:16px;font-weight:900;">微信用户</div>
+        <div style="font-size:11px;color:#999;">📍 北京</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#c840ff,#ff4757);color:#fff;padding:6px 16px;border-radius:14px;font-weight:900;font-size:13px;">Lv.3</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px;">
+      <div style="background:rgba(255,255,255,.7);border-radius:12px;padding:12px;text-align:center;"><span style="font-size:22px;font-weight:900;color:#ff4757;">42</span><span style="font-size:10px;color:#999;display:block;">总局数</span></div>
+      <div style="background:rgba(255,255,255,.7);border-radius:12px;padding:12px;text-align:center;"><span style="font-size:22px;font-weight:900;color:#ffd700;">28</span><span style="font-size:10px;color:#999;display:block;">猜中次数</span></div>
+      <div style="background:rgba(255,255,255,.7);border-radius:12px;padding:12px;text-align:center;"><span style="font-size:22px;font-weight:900;color:#2ed573;">67%</span><span style="font-size:10px;color:#999;display:block;">猜中率</span></div>
+      <div style="background:rgba(255,255,255,.7);border-radius:12px;padding:12px;text-align:center;"><span style="font-size:22px;font-weight:900;color:#00f0ff;">54</span><span style="font-size:10px;color:#999;display:block;">平均得分</span></div>
+    </div>
+    <div class="me-badges">
+      <div class="me-badge got"><span class="mb-icon">🎯</span><span>初次猜中</span></div>
+      <div class="me-badge got"><span class="mb-icon">🔥</span><span>十连猜中</span></div>
+      <div class="me-badge got"><span class="mb-icon">🎯</span><span>精准直觉</span></div>
+      <div class="me-badge"><span class="mb-icon">⚡</span><span>闪电思维</span></div>
+      <div class="me-badge"><span class="mb-icon">👑</span><span>猜词王者</span></div>
+      <div class="me-badge"><span class="mb-icon">🏙️</span><span>城市英雄</span></div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="nav-dots" id="navDots"></div>
+  <div class="scene-nav prev" onclick="prevScene()">◀</div>
+  <div class="scene-nav next" onclick="nextScene()">▶</div>
+</div>
+
+<script>
+// ===== GAME STATE =====
+let currentScene = 0;
+const totalScenes = 5;
+let gameState = {
+  hintLevel:0, hints:[], targetWord:'', myGuesses:0, round:3, cooldown:false,
+};
+const words=['西瓜','长城','钢琴','火锅','北京','火箭','熊猫','饺子','长城','奶茶'];
+const hintsMap={
+  '西瓜':['一种水果','夏天常见的水果','绿色外皮红色果肉'],
+  '长城':['一个建筑','中国的著名建筑','很长很长的城墙在北方'],
+  '钢琴':['一种乐器','键盘乐器','黑白键88个键'],
+  '火锅':['一种食物','很多人一起吃','用锅煮麻辣的那种'],
+  '北京':['一个城市','中国的城市','中国的首都'],
+  '火箭':['一种飞行器','飞得很高很快','发射到太空的'],
+  '熊猫':['一种动物','中国的国宝','黑白相间爱吃竹子'],
+  '饺子':['一种食物','中国的传统美食','过年吃的里面有馅'],
+  '奶茶':['一种饮品','年轻人爱喝','甜甜的有珍珠'],
+};
+
+// ===== SCENE SWITCHING =====
+function goScene(idx){
+  currentScene = idx;
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  document.querySelector(`[data-scene="${idx}"]`).classList.add('active');
+  updateDots();
+
+  if(idx===1) initGame();
+  if(idx===3) spawnRankRows();
+
+  // Add shake effect
+  const stage = document.getElementById('stage');
+  stage.classList.add('shake');
+  setTimeout(()=>stage.classList.remove('shake'),500);
+}
+
+function nextScene(){ goScene((currentScene+1)%totalScenes); }
+function prevScene(){ goScene((currentScene-1+totalScenes)%totalScenes); }
+
+// ===== NAV DOTS =====
+function updateDots(){
+  const container = document.getElementById('navDots');
+  container.innerHTML='';
+  for(let i=0;i<totalScenes;i++){
+    const dot=document.createElement('span');
+    dot.className='nav-dot'+(i===currentScene?' active':'');
+    dot.onclick=()=>goScene(i);
+    container.appendChild(dot);
+  }
+}
+updateDots();
+
+// ===== EMOJI RAIN =====
+(function initRain(){
+  const rain=document.getElementById('emojiRain');
+  const emojis=['🍉','⭐','💫','✨','🔥','💖','🎯','🌟','🍀','🎪','💥','🎈','🎊','🍭','🫧'];
+  for(let i=0;i<30;i++){
+    const span=document.createElement('span');
+    span.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    span.style.left=Math.random()*100+'%';
+    span.style.fontSize=(16+Math.random()*30)+'px';
+    span.style.animationDuration=(4+Math.random()*8)+'s';
+    span.style.animationDelay=Math.random()*6+'s';
+    rain.appendChild(span);
+  }
+})();
+
+// ===== FLOAT PARTICLES =====
+function spawnFloatParticles(containerId){
+  const container=document.getElementById(containerId);
+  if(!container)return;
+  const colors=['#ff4757','#ffd700','#2ed573','#00f0ff','#c840ff','#ff9a9e','#ffe600'];
+  for(let i=0;i<15;i++){
+    const p=document.createElement('div');
+    p.className='float-particle';
+    p.style.width=(6+Math.random()*14)+'px';
+    p.style.height=p.style.width;
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.left=Math.random()*100+'%';
+    p.style.bottom='-20px';
+    p.style.animationDuration=(4+Math.random()*8)+'s';
+    p.style.animationDelay=Math.random()*6+'s';
+    container.appendChild(p);
+  }
+}
+spawnFloatParticles('floatParticles');
+spawnFloatParticles('floatParticles2');
+
+// ===== CONFETTI BURST =====
+function burstConfetti(e){
+  const stage=document.getElementById('stage');
+  const rect=stage.getBoundingClientRect();
+  const x=e.clientX-rect.left;
+  const y=e.clientY-rect.top;
+  const colors=['#ff4757','#ffd700','#2ed573','#00f0ff','#c840ff','#ffe600','#ff9a9e','#b4ff00'];
+  for(let i=0;i<80;i++){
+    const piece=document.createElement('div');
+    piece.className='confetti-piece';
+    piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+    piece.style.left=x+'px';piece.style.top=y+'px';
+    piece.style.width=(6+Math.random()*10)+'px';
+    piece.style.height=(6+Math.random()*10)+'px';
+    piece.style.borderRadius=Math.random()>.5?'50%':'2px';
+    const angle=Math.random()*Math.PI*2;
+    const dist=100+Math.random()*300;
+    piece.style.setProperty('--tx',Math.cos(angle)*dist+'px');
+    piece.style.setProperty('--ty',Math.sin(angle)*dist-200+'px');
+    piece.style.animationDuration=(1+Math.random()*2)+'s';
+    piece.style.animation=`confettiFall ${1+Math.random()*2}s ease forwards`;
+    // override animation to use random direction
+    piece.style.transform=`translate(${Math.cos(angle)*50}px,${Math.sin(angle)*50 - 100}px) rotate(${Math.random()*360}deg)`;
+    stage.appendChild(piece);
+    setTimeout(()=>piece.remove(),2500);
+  }
+}
+
+// ===== GAME LOGIC =====
+function initGame(){
+  const word=words[Math.floor(Math.random()*words.length)];
+  const hints=hintsMap[word]||['一个词语','常见的事物','试试看'];
+  gameState={hintLevel:0,hints,targetWord:word,myGuesses:0,round:3,cooldown:false};
+  document.getElementById('roundNum').textContent=gameState.round;
+  document.getElementById('hintText').textContent=hints[0];
+  document.getElementById('hintTimer').textContent='下一级提示 5秒';
+  document.getElementById('guessFeed').innerHTML='<div style="text-align:center;color:#999;padding:20px;font-size:12px;">🎯 快来第一个猜吧！</div>';
+  document.getElementById('scoreZone').style.display='none';
+  document.getElementById('guessInput').value='';
+  document.getElementById('guessInput').disabled=false;
+  document.getElementById('submitBtn').disabled=false;
+  document.getElementById('cdBar').style.display='none';
+  document.getElementById('winOverlay').style.display='none';
+  document.getElementById('winCard').style.display='none';
+  resetHints();
+  scheduleHints();
+  simPlayers();
+}
+
+function resetHints(){
+  ['hBlob1','hBlob2','hBlob3'].forEach((id,i)=>{
+    document.getElementById(id).classList.toggle('done',i<1);
+  });
+  ['hConn1','hConn2'].forEach((id,i)=>{
+    document.getElementById(id).classList.toggle('done',i<0);
+  });
+}
+
+function scheduleHints(){
+  if(gameState._htimer)clearInterval(gameState._htimer);
+  let t=5;
+  gameState._htimer=setInterval(()=>{
+    t--;
+    document.getElementById('hintTimer').textContent='下一级提示 '+t+'秒';
+    if(t<=0){
+      gameState.hintLevel++;
+      if(gameState.hintLevel<3 && gameState.hints[gameState.hintLevel]){
+        document.getElementById('hintText').textContent=gameState.hints[gameState.hintLevel];
+        if(gameState.hintLevel>=1){document.getElementById('hBlob2').classList.add('done');document.getElementById('hConn1').classList.add('done');}
+        if(gameState.hintLevel>=2){document.getElementById('hBlob3').classList.add('done');document.getElementById('hConn2').classList.add('done');}
+        t=5;
+      }else{clearInterval(gameState._hintTimer);document.getElementById('hintTimer').textContent='所有提示已解锁';}
+    }
+  },1000);
+}
+
+function doGuess(){
+  if(gameState.cooldown)return;
+  const input=document.getElementById('guessInput');
+  const word=input.value.trim();
+  if(!word)return;
+  input.value='';
+  gameState.myGuesses++;
+
+  let score;
+  if(word===gameState.targetWord) score=100;
+  else{
+    const s=similar(word,gameState.targetWord);
+    score=Math.min(98,Math.floor(s*100));
+    if(score<5)score=Math.floor(Math.random()*15)+3;
+  }
+
+  showScore(score);
+  addBubble('我',word,score);
+
+  if(score>=99){
+    // WIN!
+    if(gameState._htimer)clearInterval(gameState._htimer);
+    document.getElementById('winWordDisplay').textContent=gameState.targetWord;
+    document.getElementById('winGuesses').textContent=gameState.myGuesses;
+    document.getElementById('winOverlay').style.display='block';
+    document.getElementById('winCard').style.display='block';
+    document.getElementById('guessInput').disabled=true;
+    document.getElementById('submitBtn').disabled=true;
+    burstConfettiAtCenter();
+    return;
+  }
+
+  // Cooldown
+  gameState.cooldown=true;
+  document.getElementById('guessInput').disabled=true;
+  document.getElementById('submitBtn').disabled=true;
+  document.getElementById('cdBar').style.display='block';
+  let cd=5;
+  document.getElementById('cdBar').style.width='100%';
+  const cdTimer=setInterval(()=>{
+    cd--;
+    document.getElementById('cdBar').style.width=(cd/5*100)+'%';
+    if(cd<=0){
+      clearInterval(cdTimer);
+      document.getElementById('cdBar').style.display='none';
+      gameState.cooldown=false;
+      document.getElementById('guessInput').disabled=false;
+      document.getElementById('submitBtn').disabled=false;
+      document.getElementById('guessInput').focus();
+    }
+  },1000);
+}
+
+function showScore(score){
+  document.getElementById('scoreZone').style.display='block';
+  const ring=document.getElementById('scoreRing');
+  ring.classList.remove('hot','win');
+  document.getElementById('scoreNum').textContent=score;
+  if(score>=99){ring.classList.add('win');document.getElementById('scoreMsg').textContent='🎉 猜中了！';}
+  else if(score>=70){ring.classList.add('hot');document.getElementById('scoreMsg').textContent='🔥 非常接近！';}
+  else if(score>=40){document.getElementById('scoreMsg').textContent='👍 方向对了';}
+  else{document.getElementById('scoreMsg').textContent='❄️ 再想想';}
+}
+
+function addBubble(user,word,score){
+  const feed=document.getElementById('guessFeed');
+  if(feed.querySelector('div[style]')&&!feed.querySelector('.guess-bubble')){
+    feed.innerHTML='';
+  }
+  const div=document.createElement('div');
+  div.className='guess-bubble';
+  const sCls=score>=99?'gold':score>=60?'fire':'';
+  div.innerHTML=`<span class="gb-user">${user}</span><span class="gb-word">${word}</span><span class="gb-score ${sCls}">${score}分</span>`;
+  feed.insertBefore(div,feed.firstChild);
+}
+
+function nextRound(){
+  document.getElementById('winOverlay').style.display='none';
+  document.getElementById('winCard').style.display='none';
+  gameState.round++;
+  document.getElementById('roundNum').textContent=gameState.round;
+  document.getElementById('guessInput').disabled=false;
+  document.getElementById('submitBtn').disabled=false;
+  initGame();
+}
+
+function simPlayers(){
+  const names=['小明','阿强','大白','小美','老王','路人甲','猜词达人','吃瓜群众'];
+  const fakeWords=['冬瓜','南瓜','黄瓜','木瓜','甜瓜','香瓜','哈密瓜','白兰瓜','水果','打开冰箱'];
+  let count=0;
+  const t=setInterval(()=>{
+    if(currentScene!==1||gameState.cooldown||document.getElementById('winCard').style.display==='block'){
+      if(document.getElementById('winCard').style.display==='block')clearInterval(t);
+      return;
+    }
+    const name=names[Math.floor(Math.random()*names.length)];
+    const w=fakeWords[Math.floor(Math.random()*fakeWords.length)];
+    const s=Math.floor(Math.random()*70)+5;
+    addBubble(name,w,s);
+    count++;if(count>20)clearInterval(t);
+  },2000+Math.random()*2000);
+}
+
+function similar(a,b){
+  if(!a||!b)return 0;
+  const s1=a.toLowerCase(),s2=b.toLowerCase();
+  if(s1===s2)return 1;
+  if(s2.includes(s1)||s1.includes(s2))return .85;
+  let m=0;
+  for(let i=0;i<Math.min(s1.length,s2.length);i++){if(s1[i]===s2[i])m++;}
+  return m/Math.max(s1.length,s2.length)*.4+.15;
+}
+
+function burstConfettiAtCenter(){
+  const stage=document.getElementById('stage');
+  const rect=stage.getBoundingClientRect();
+  const x=rect.width/2,y=rect.height/2;
+  const colors=['#ff4757','#ffd700','#2ed573','#00f0ff','#c840ff','#ffe600','#ff9a9e'];
+  for(let i=0;i<120;i++){
+    const piece=document.createElement('div');
+    piece.className='confetti-piece';
+    piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+    piece.style.left=x+'px';piece.style.top=y+'px';
+    piece.style.width=(8+Math.random()*14)+'px';
+    piece.style.height=(8+Math.random()*14)+'px';
+    piece.style.borderRadius=Math.random()>.5?'50%':'3px';
+    piece.style.animationDuration=(1.5+Math.random()*2.5)+'s';
+    stage.appendChild(piece);
+    setTimeout(()=>piece.remove(),4000);
+  }
+}
+
+// ===== RANK ROWS for scene 4 =====
+function spawnRankRows(){
+  const rr=document.getElementById('rankRows');
+  if(!rr||rr.children.length>5)return;
+  // already rendered
+}
+
+// ===== CURSOR TRAIL =====
+document.getElementById('stage').addEventListener('mousemove',function(e){
+  if(Math.random()>.3)return;
+  const rect=this.getBoundingClientRect();
+  const trail=document.createElement('span');
+  trail.className='trail';
+  trail.textContent=['✨','💫','⭐','🌟'][Math.floor(Math.random()*4)];
+  trail.style.left=(e.clientX-rect.left-10)+'px';
+  trail.style.top=(e.clientY-rect.top-10)+'px';
+  this.appendChild(trail);
+  setTimeout(()=>trail.remove(),600);
+});
+
+// ===== KEYBOARD NAV =====
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight')nextScene();
+  if(e.key==='ArrowLeft')prevScene();
+});
+
+// ===== RANDOM STAT UPDATE =====
+setInterval(()=>{
+  const el=document.getElementById('liveOnline');
+  if(el)el.textContent=Math.floor(1000+Math.random()*1000).toLocaleString();
+},3000);
+</script>
+
+</body>
+</html>

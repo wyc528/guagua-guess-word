@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 — 像素街机</title>
+<style>
+/* ========== PIXEL ARCADE THEME ========== */
+:root {
+  --bg: #0a0a0c;
+  --crt-bg: #0f0f12;
+  --scanline: rgba(255,255,255,0.015);
+  --pixel-green: #33ff55;
+  --pixel-green-dim: #22aa38;
+  --pixel-blue: #4466ff;
+  --pixel-blue-dim: #3344cc;
+  --pixel-pink: #ff5588;
+  --pixel-pink-dim: #cc3366;
+  --pixel-yellow: #ffdd33;
+  --pixel-yellow-dim: #ccaa22;
+  --pixel-orange: #ff8833;
+  --pixel-orange-dim: #cc6622;
+  --pixel-purple: #cc55ff;
+  --pixel-purple-dim: #9933cc;
+  --pixel-cyan: #33ddff;
+  --pixel-cyan-dim: #22aacc;
+  --pixel-white: #e8e8f0;
+  --pixel-gray: #888899;
+  --pixel-dark: #1a1a24;
+  --card-bg: #15151e;
+  --border-pixel: #2a2a38;
+  --font-pixel: 'Courier New', 'Source Code Pro', 'Noto Sans SC', monospace;
+  --shadow-neon-green: 0 0 8px rgba(51,255,85,0.4);
+  --shadow-neon-blue: 0 0 8px rgba(68,102,255,0.4);
+  --shadow-neon-pink: 0 0 8px rgba(255,85,136,0.4);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: var(--font-pixel);
+  padding: 20px;
+}
+
+/* ===== GRID ===== */
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  max-width: 1600px;
+  width: 100%;
+}
+@media (max-width: 1400px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1050px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
+
+/* ===== PHONE FRAME ===== */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: var(--crt-bg);
+  border-radius: 32px;
+  overflow: hidden;
+  position: relative;
+  margin: 0 auto;
+  border: 3px solid #222;
+  box-shadow: 0 0 0 2px #111, 0 0 30px rgba(0,0,0,0.8);
+}
+.phone-inner {
+  width: 100%; height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  background: var(--crt-bg);
+}
+.phone-inner::-webkit-scrollbar { width: 3px; }
+.phone-inner::-webkit-scrollbar-thumb { background: #333; border-radius: 0; }
+
+/* ===== CRT SCANLINES ===== */
+.crt-overlay {
+  position: absolute; inset: 0;
+  pointer-events: none; z-index: 999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  border-radius: 32px;
+}
+
+/* ===== PIXEL BORDERS ===== */
+.pixel-border {
+  border: 2px solid var(--border-pixel);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,255,255,0.03),
+    0 0 0 1px #000,
+    0 0 0 3px var(--border-pixel);
+  image-rendering: pixelated;
+}
+
+.pixel-border-green {
+  border: 2px solid var(--pixel-green-dim);
+  box-shadow:
+    inset 0 0 0 1px rgba(51,255,85,0.1),
+    0 0 0 2px #000,
+    0 0 0 4px var(--pixel-green-dim),
+    0 0 12px rgba(51,255,85,0.15);
+}
+
+.pixel-border-pink {
+  border: 2px solid var(--pixel-pink-dim);
+  box-shadow:
+    inset 0 0 0 1px rgba(255,85,136,0.1),
+    0 0 0 2px #000,
+    0 0 0 4px var(--pixel-pink-dim),
+    0 0 12px rgba(255,85,136,0.15);
+}
+
+/* ===== PIXEL BTN ===== */
+.pixel-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 14px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  padding: 12px 28px;
+  border: none; cursor: pointer;
+  color: #000;
+  position: relative;
+  image-rendering: pixelated;
+  transition: all 0.05s steps(1);
+}
+.pixel-btn:active { transform: translate(3px, 3px); }
+
+/* Green pixel btn */
+.pixel-btn-green {
+  background: var(--pixel-green);
+  box-shadow:
+    4px 0 0 0 #000, 0 4px 0 0 #000, 4px 4px 0 0 #000,
+    0 0 0 2px #000,
+    4px 0 0 0 var(--pixel-green),
+    0 4px 0 0 var(--pixel-green),
+    4px 4px 0 0 var(--pixel-green);
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+}
+.pixel-btn-green:active {
+  box-shadow:
+    1px 0 0 0 #000, 0 1px 0 0 #000, 1px 1px 0 0 #000,
+    0 0 0 2px #000;
+}
+
+/* Pink pixel btn */
+.pixel-btn-pink {
+  background: var(--pixel-pink);
+  box-shadow:
+    4px 0 0 0 #000, 0 4px 0 0 #000, 4px 4px 0 0 #000,
+    0 0 0 2px #000,
+    4px 0 0 0 var(--pixel-pink),
+    0 4px 0 0 var(--pixel-pink),
+    4px 4px 0 0 var(--pixel-pink);
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+}
+.pixel-btn-pink:active {
+  box-shadow: 1px 0 0 0 #000, 0 1px 0 0 #000, 1px 1px 0 0 #000, 0 0 0 2px #000;
+}
+
+/* Blue pixel btn */
+.pixel-btn-blue {
+  background: var(--pixel-blue);
+  box-shadow:
+    4px 0 0 0 #000, 0 4px 0 0 #000, 4px 4px 0 0 #000,
+    0 0 0 2px #000,
+    4px 0 0 0 var(--pixel-blue),
+    0 4px 0 0 var(--pixel-blue),
+    4px 4px 0 0 var(--pixel-blue);
+  color: #fff;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+}
+.pixel-btn-blue:active {
+  box-shadow: 1px 0 0 0 #000, 0 1px 0 0 #000, 1px 1px 0 0 #000, 0 0 0 2px #000;
+}
+
+/* Small pixel btn */
+.pixel-btn-sm {
+  font-size: 11px; padding: 8px 16px;
+  box-shadow:
+    3px 0 0 0 #000, 0 3px 0 0 #000, 3px 3px 0 0 #000,
+    0 0 0 2px #000;
+}
+.pixel-btn-sm:active { transform: translate(2px, 2px); }
+
+/* Yellow btn */
+.pixel-btn-yellow {
+  background: var(--pixel-yellow);
+  box-shadow:
+    4px 0 0 0 #000, 0 4px 0 0 #000, 4px 4px 0 0 #000,
+    0 0 0 2px #000,
+    4px 0 0 0 var(--pixel-yellow),
+    0 4px 0 0 var(--pixel-yellow),
+    4px 4px 0 0 var(--pixel-yellow);
+  color: #000;
+}
+.pixel-btn-yellow:active {
+  box-shadow: 1px 0 0 0 #000, 0 1px 0 0 #000, 1px 1px 0 0 #000, 0 0 0 2px #000;
+}
+
+/* ===== PIXEL INPUT ===== */
+.pixel-input {
+  width: 100%;
+  background: #000;
+  border: 2px solid var(--pixel-green-dim);
+  color: var(--pixel-green);
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  padding: 14px 16px;
+  letter-spacing: 2px;
+  caret-color: var(--pixel-green);
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(51,255,85,0.05),
+    0 0 0 2px #000,
+    0 0 0 3px var(--pixel-green-dim);
+  image-rendering: pixelated;
+}
+.pixel-input::placeholder { color: #335533; letter-spacing: 1px; font-size: 14px; }
+.pixel-input:focus {
+  border-color: var(--pixel-green);
+  box-shadow:
+    inset 0 0 0 1px rgba(51,255,85,0.1),
+    0 0 0 2px #000,
+    0 0 0 3px var(--pixel-green),
+    0 0 16px rgba(51,255,85,0.2);
+}
+
+/* ===== SCORE DISPLAY (7-segment feel) ===== */
+.pixel-score {
+  font-family: var(--font-pixel);
+  font-size: 56px; font-weight: 900;
+  color: var(--pixel-green);
+  text-shadow: 0 0 20px rgba(51,255,85,0.5), 0 0 40px rgba(51,255,85,0.2), 0 2px 0 #115522;
+  letter-spacing: -2px;
+  line-height: 1;
+  image-rendering: pixelated;
+}
+.pixel-score.mid { color: var(--pixel-yellow); text-shadow: 0 0 20px rgba(255,221,51,0.5), 0 2px 0 #665500; }
+.pixel-score.low { color: var(--pixel-pink); text-shadow: 0 0 20px rgba(255,85,136,0.5), 0 2px 0 #551122; }
+.pixel-score.win { color: var(--pixel-cyan); text-shadow: 0 0 24px rgba(51,221,255,0.6), 0 0 48px rgba(51,221,255,0.3), 0 2px 0 #115566;
+  animation: scoreFlash 0.3s steps(1) infinite; }
+
+/* ===== PIXEL CARD ===== */
+.pixel-card {
+  background: var(--card-bg);
+  border: 2px solid var(--border-pixel);
+  box-shadow: 0 0 0 2px #000, 0 0 0 3px var(--border-pixel);
+  padding: 20px;
+  image-rendering: pixelated;
+}
+
+/* ===== SECTION HEADER ===== */
+.section-label {
+  font-family: var(--font-pixel);
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--pixel-gray);
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::before, .section-label::after {
+  content: "▸";
+  font-size: 8px;
+  color: var(--pixel-green);
+}
+
+/* ===== PIXEL DECO DIVIDER ===== */
+.pixel-divider {
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--pixel-green-dim) 0px, var(--pixel-green-dim) 4px, transparent 4px, transparent 8px);
+  margin: 12px 0;
+  opacity: 0.4;
+}
+
+/* ===== BLINK CURSOR ===== */
+.blink-cursor {
+  display: inline-block; width: 10px; height: 18px;
+  background: var(--pixel-green);
+  animation: cursorBlink 0.6s steps(1) infinite;
+  vertical-align: middle; margin-left: 2px;
+}
+
+/* ===== TAG ===== */
+.pixel-tag {
+  display: inline-block;
+  font-family: var(--font-pixel);
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  border: 2px solid;
+  image-rendering: pixelated;
+  animation: tagBlink 1s steps(1) infinite;
+}
+.pixel-tag-hot { background: #000; color: var(--pixel-pink); border-color: var(--pixel-pink); }
+.pixel-tag-online { background: #000; color: var(--pixel-green); border-color: var(--pixel-green); }
+
+/* ===== ARCADE COUNTER ===== */
+.arcade-counter {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 13px; color: var(--pixel-green);
+  background: #000;
+  border: 2px solid var(--pixel-green-dim);
+  padding: 6px 14px;
+  image-rendering: pixelated;
+}
+.arcade-counter .dot {
+  width: 8px; height: 8px; background: var(--pixel-green);
+  animation: dotBlink 0.8s steps(1) infinite;
+}
+
+/* ===== HEALTH BAR (score visual) ===== */
+.health-bar-wrap {
+  width: 100%; height: 16px;
+  background: #000;
+  border: 2px solid var(--border-pixel);
+  image-rendering: pixelated;
+  position: relative;
+}
+.health-bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--pixel-green) 0px, var(--pixel-green) 6px, var(--pixel-green-dim) 6px, var(--pixel-green-dim) 8px);
+  transition: width 0.5s steps(10);
+}
+.health-bar-fill.mid {
+  background: repeating-linear-gradient(90deg, var(--pixel-yellow) 0px, var(--pixel-yellow) 6px, var(--pixel-yellow-dim) 6px, var(--pixel-yellow-dim) 8px);
+}
+.health-bar-fill.low {
+  background: repeating-linear-gradient(90deg, var(--pixel-pink) 0px, var(--pixel-pink) 6px, var(--pixel-pink-dim) 6px, var(--pixel-pink-dim) 8px);
+}
+.health-bar-fill.win {
+  background: repeating-linear-gradient(90deg, var(--pixel-cyan) 0px, var(--pixel-cyan) 4px, var(--pixel-purple) 4px, var(--pixel-purple) 8px);
+}
+
+/* ===== PLAYER BADGE ===== */
+.player-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-pixel); font-size: 11px;
+  color: var(--pixel-yellow);
+  background: #000;
+  border: 2px solid var(--pixel-yellow-dim);
+  padding: 4px 12px;
+  image-rendering: pixelated;
+  letter-spacing: 1px;
+}
+
+/* ===== RANK ROW ===== */
+.rank-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: #000;
+  border: 2px solid var(--border-pixel);
+  margin-bottom: 4px;
+  image-rendering: pixelated;
+  transition: background 0.1s steps(1);
+}
+.rank-row:nth-child(1) { border-color: var(--pixel-yellow-dim); box-shadow: 0 0 8px rgba(255,221,51,0.1); }
+.rank-row:nth-child(2) { border-color: var(--pixel-gray); }
+.rank-row:nth-child(3) { border-color: var(--pixel-orange-dim); }
+
+.rank-num {
+  font-family: var(--font-pixel); font-size: 16px; font-weight: 900;
+  color: var(--pixel-green); width: 28px; text-align: center;
+}
+.rank-row:nth-child(1) .rank-num { color: var(--pixel-yellow); font-size: 20px; }
+.rank-row:nth-child(2) .rank-num { color: var(--pixel-gray); }
+.rank-row:nth-child(3) .rank-num { color: var(--pixel-orange); }
+
+/* ===== PIXEL AVATAR ===== */
+.pixel-avatar {
+  width: 36px; height: 36px;
+  border: 2px solid var(--border-pixel);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  background: #000;
+  image-rendering: pixelated;
+}
+
+/* ===== PIXEL MASCOT ===== */
+.pixel-mascot-wrap {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.pixel-mascot {
+  font-size: 64px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 8px rgba(51,255,85,0.3));
+  animation: mascotBob 0.5s steps(2) infinite;
+}
+.pixel-orbiter {
+  position: absolute;
+  font-size: 16px;
+  animation: orbitPixel 3s steps(8) infinite;
+}
+
+/* ===== CONFETTI (pixel squares) ===== */
+.pixel-confetti-piece {
+  position: fixed;
+  width: 8px; height: 8px;
+  image-rendering: pixelated;
+  animation: confettiDrop 1.5s steps(10) forwards;
+  z-index: 1000; pointer-events: none;
+}
+
+/* ===== ARCADE TOP BAR ===== */
+.arcade-topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 12px;
+  background: #000;
+  border-bottom: 2px solid var(--border-pixel);
+  font-family: var(--font-pixel);
+  font-size: 10px; letter-spacing: 1px;
+  color: var(--pixel-green);
+}
+
+/* ===== TAB BAR ===== */
+.tab-bar {
+  display: flex;
+  background: #000;
+  border-top: 2px solid var(--border-pixel);
+}
+.tab-item {
+  flex: 1; text-align: center; padding: 8px 4px;
+  font-family: var(--font-pixel); font-size: 10px;
+  color: var(--pixel-gray); cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: all 0.05s steps(1);
+  border-right: 1px solid #1a1a24;
+}
+.tab-item:last-child { border-right: none; }
+.tab-item.active {
+  color: var(--pixel-green);
+  background: #0a1a0a;
+  border-bottom: 3px solid var(--pixel-green);
+}
+.tab-item .tab-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes dotBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+@keyframes tagBlink {
+  0%, 100% { border-color: var(--pixel-pink); color: var(--pixel-pink); }
+  50% { border-color: var(--pixel-pink-dim); color: var(--pixel-pink-dim); }
+}
+@keyframes scoreFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes mascotBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes orbitPixel {
+  0% { transform: rotate(0deg) translateX(50px); }
+  25% { transform: rotate(90deg) translateX(50px); }
+  50% { transform: rotate(180deg) translateX(50px); }
+  75% { transform: rotate(270deg) translateX(50px); }
+  100% { transform: rotate(360deg) translateX(50px); }
+}
+@keyframes confettiDrop {
+  0% { transform: translateY(-60px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(860px) rotate(180deg); opacity: 0; }
+}
+@keyframes scanMove {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+@keyframes textTyping {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes pixelPopIn {
+  0% { transform: scale(0) translateY(10px); opacity: 0; }
+  60% { transform: scale(1.1) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes shakePixel {
+  0%, 100% { transform: translate(0); }
+  25% { transform: translate(-3px, 0); }
+  50% { transform: translate(3px, 0); }
+  75% { transform: translate(-1px, 0); }
+}
+@keyframes neonPulse {
+  0%, 100% { box-shadow: 0 0 8px currentColor; }
+  50% { box-shadow: 0 0 20px currentColor, 0 0 32px currentColor; }
+}
+
+/* ===== SCREENS COMMON ===== */
+.screen { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+
+/* ===== SCREEN 1: HOME ===== */
+.home-header {
+  text-align: center; padding: 16px 0 8px;
+}
+.home-title {
+  font-family: var(--font-pixel); font-size: 28px; font-weight: 900;
+  color: var(--pixel-green);
+  text-shadow: 0 0 16px rgba(51,255,85,0.5), 0 3px 0 #115522;
+  letter-spacing: 4px;
+  image-rendering: pixelated;
+}
+.home-subtitle {
+  font-family: var(--font-pixel); font-size: 10px; letter-spacing: 3px;
+  color: var(--pixel-green-dim);
+  margin-top: 4px;
+}
+.home-mascot-area {
+  display: flex; justify-content: center; padding: 16px 0;
+}
+.home-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.stat-box {
+  text-align: center; padding: 16px 10px;
+  background: #000; border: 2px solid var(--border-pixel);
+  image-rendering: pixelated;
+}
+.stat-value {
+  font-family: var(--font-pixel); font-size: 28px; font-weight: 900;
+  color: var(--pixel-yellow);
+  text-shadow: 0 0 12px rgba(255,221,51,0.3);
+}
+.stat-label {
+  font-family: var(--font-pixel); font-size: 9px; letter-spacing: 2px;
+  color: var(--pixel-gray); margin-top: 4px;
+}
+.home-actions { display: flex; flex-direction: column; gap: 10px; }
+
+/* ===== SCREEN 2: GAME ===== */
+.game-timer-area {
+  display: flex; align-items: center; gap: 10px;
+}
+.timer-icon { font-size: 22px; }
+.game-hint-area {
+  background: #000; border: 2px solid var(--pixel-yellow-dim);
+  padding: 14px 16px;
+  font-family: var(--font-pixel); font-size: 12px; color: var(--pixel-yellow);
+  letter-spacing: 1px;
+  image-rendering: pixelated;
+}
+.game-hint-label {
+  font-size: 9px; letter-spacing: 3px; color: var(--pixel-yellow-dim);
+  margin-bottom: 4px;
+}
+.game-attempts {
+  font-family: var(--font-pixel); font-size: 10px; color: var(--pixel-gray);
+  letter-spacing: 2px;
+}
+.game-input-area { display: flex; gap: 8px; }
+.game-input-area .pixel-input { flex: 1; }
+
+/* ===== SCREEN 3-5: RESULT ===== */
+.result-score-zone { text-align: center; padding: 20px 0; }
+.result-label {
+  font-family: var(--font-pixel); font-size: 9px; letter-spacing: 4px;
+}
+.result-comment {
+  font-family: var(--font-pixel); font-size: 13px; letter-spacing: 1px;
+  padding: 12px; text-align: center;
+  background: #000; border: 2px solid var(--border-pixel);
+}
+.result-actions { display: flex; gap: 8px; }
+.result-actions .pixel-btn { flex: 1; font-size: 12px; }
+
+/* ===== SCREEN 6-7: RANK ===== */
+.rank-tabs { display: flex; gap: 0; }
+.rank-tab-btn {
+  flex: 1; text-align: center; padding: 10px;
+  font-family: var(--font-pixel); font-size: 10px; letter-spacing: 2px;
+  background: #000; color: var(--pixel-gray);
+  border: 2px solid var(--border-pixel);
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+.rank-tab-btn.active {
+  color: var(--pixel-green);
+  border-color: var(--pixel-green);
+  border-bottom-color: transparent;
+  background: #0a1a0a;
+}
+.rank-list { display: flex; flex-direction: column; gap: 2px; }
+.my-rank-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px;
+  background: #000; border: 2px solid var(--pixel-green-dim);
+  font-family: var(--font-pixel);
+  image-rendering: pixelated;
+}
+
+/* ===== SCREEN 8: PROFILE ===== */
+.profile-header-area {
+  display: flex; align-items: center; gap: 16px;
+}
+.profile-avatar-lg {
+  width: 64px; height: 64px;
+  border: 3px solid var(--pixel-green-dim);
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  image-rendering: pixelated;
+  box-shadow: 0 0 12px rgba(51,255,85,0.2);
+}
+.profile-name {
+  font-family: var(--font-pixel); font-size: 18px; font-weight: 700;
+  color: var(--pixel-green); letter-spacing: 2px;
+}
+.profile-title-badge {
+  font-family: var(--font-pixel); font-size: 9px; letter-spacing: 2px;
+  color: var(--pixel-yellow);
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.profile-stat-card {
+  text-align: center; padding: 14px 8px;
+  background: #000; border: 2px solid var(--border-pixel);
+  image-rendering: pixelated;
+}
+.profile-stat-card .ps-val {
+  font-family: var(--font-pixel); font-size: 22px; font-weight: 900;
+}
+.profile-stat-card .ps-lbl {
+  font-family: var(--font-pixel); font-size: 8px; letter-spacing: 2px;
+  color: var(--pixel-gray); margin-top: 2px;
+}
+.profile-actions { display: flex; flex-direction: column; gap: 8px; }
+
+/* ===== ARCADE DECO CORNER ===== */
+.arcade-deco {
+  position: absolute; top: 8px; right: 10px;
+  font-family: var(--font-pixel); font-size: 7px; letter-spacing: 2px;
+  color: rgba(255,255,255,0.06);
+  pointer-events: none; z-index: 0;
+}
+
+/* ===== INSERT COIN DECO ===== */
+.insert-coin {
+  font-family: var(--font-pixel); font-size: 9px; letter-spacing: 3px;
+  color: var(--pixel-yellow-dim);
+  text-align: center;
+  animation: tagBlink 1.5s steps(1) infinite;
+  padding: 4px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="gallery">
+
+<!-- ========== ① HOME — 插入金币 ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen">
+      <div class="arcade-topbar">
+        <span>🕹️ PLAYER 1</span>
+        <span>CREDIT 99</span>
+      </div>
+      <div class="home-header">
+        <div class="home-title">瓜 瓜 猜 词</div>
+        <div class="home-subtitle">▸ PIXEL ARCADE EDITION ◂</div>
+      </div>
+      <div class="insert-coin">▼ INSERT COIN ▼</div>
+      <div class="home-mascot-area">
+        <div class="pixel-mascot-wrap">
+          <span class="pixel-mascot">🍉</span>
+          <span class="pixel-orbiter" style="animation-delay:0s;">🕹️</span>
+          <span class="pixel-orbiter" style="animation-delay:1s;">💎</span>
+          <span class="pixel-orbiter" style="animation-delay:2s;">⭐</span>
+        </div>
+      </div>
+      <div class="home-stats">
+        <div class="stat-box pixel-border-green">
+          <div class="stat-value">1,337</div>
+          <div class="stat-label">▸ 全服玩家 ◂</div>
+        </div>
+        <div class="stat-box pixel-border-pink">
+          <div class="stat-value">🔥 247</div>
+          <div class="stat-label">▸ 今日挑战 ◂</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:center;">
+        <div class="arcade-counter">
+          <span class="dot"></span> ONLINE 89人
+        </div>
+        <span class="pixel-tag pixel-tag-hot">🔥 冲分!!</span>
+      </div>
+      <div class="home-actions">
+        <button class="pixel-btn pixel-btn-green" style="width:100%;font-size:16px;">
+          ⚔️ 开 始 挑 战
+        </button>
+        <button class="pixel-btn pixel-btn-pink" style="width:100%;">
+          🎲 随 机 房 间
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button class="pixel-btn pixel-btn-blue pixel-btn-sm" style="flex:1;">
+            🔗 邀 请 队 友
+          </button>
+          <button class="pixel-btn pixel-btn-sm" style="flex:1;background:var(--pixel-purple);color:#fff;box-shadow:3px 0 0 0 #000,0 3px 0 0 #000,3px 3px 0 0 #000,0 0 0 2px #000,3px 0 0 0 var(--pixel-purple),0 3px 0 0 var(--pixel-purple),3px 3px 0 0 var(--pixel-purple);">
+            👤 个 人
+          </button>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item active"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ② GAME — 战斗画面 ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen">
+      <div class="arcade-topbar">
+        <span>🎮 STAGE 1-3</span>
+        <span>❤️❤️❤️</span>
+      </div>
+      <div style="text-align:center;padding:8px 0;">
+        <span class="pixel-tag pixel-tag-hot">🎯 ROUND 3/10</span>
+      </div>
+      <div class="game-hint-area">
+        <div class="game-hint-label">▸ 提示 01/03 ◂</div>
+        <div style="font-size:15px;">🔍 四个字 · 网络流行语 · 形容一个人特别厉害</div>
+      </div>
+      <div style="font-family:var(--font-pixel);font-size:9px;color:var(--pixel-yellow-dim);text-align:center;letter-spacing:2px;">
+        ⏱️ TIME: 1:42 <span class="blink-cursor" style="width:8px;height:12px;"></span>
+      </div>
+      <div class="game-input-area">
+        <input class="pixel-input" placeholder="> 输入猜测..." value="绝绝子">
+        <button class="pixel-btn pixel-btn-yellow" style="padding:12px 20px;">▶ 出拳</button>
+      </div>
+      <div class="game-attempts" style="text-align:center;">
+        已尝试 3 次 · 剩余 7 次
+      </div>
+      <div class="pixel-divider"></div>
+      <div style="font-family:var(--font-pixel);font-size:10px;color:var(--pixel-gray);letter-spacing:1px;">
+        <div style="display:flex;justify-content:space-between;padding:6px 0;">
+          <span>▸ "牛逼哄哄"</span><span style="color:var(--pixel-pink);">23分</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;">
+          <span>▸ "有点东西"</span><span style="color:var(--pixel-orange);">45分</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;">
+          <span>▸ "绝绝子"</span><span style="color:var(--pixel-yellow);">87分</span>
+        </div>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item active"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ③ WRONG — 23分 MISS ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen">
+      <div class="arcade-topbar">
+        <span>💀 YOU DIED...NOPE</span>
+        <span>CONTINUE? 9</span>
+      </div>
+      <div class="result-score-zone">
+        <div class="result-label" style="color:var(--pixel-pink-dim);">▸ 偏差过大 ◂</div>
+        <div class="pixel-score low">23</div>
+        <div style="font-family:var(--font-pixel);font-size:10px;color:var(--pixel-gray);letter-spacing:2px;">/ 100 分</div>
+      </div>
+      <div class="health-bar-wrap">
+        <div class="health-bar-fill low" style="width:23%;"></div>
+      </div>
+      <div class="result-comment" style="color:var(--pixel-pink);border-color:var(--pixel-pink-dim);">
+        🤔 "<b>方向不太对哦</b>"<br>
+        <span style="font-size:10px;color:var(--pixel-gray);">天差地别 · 重新想想吧兄弟</span>
+      </div>
+      <div style="font-family:var(--font-pixel);font-size:10px;color:var(--pixel-gray);text-align:center;letter-spacing:2px;">
+        ⏱️ 冷却 5 秒 <span class="blink-cursor" style="width:8px;height:12px;"></span>
+      </div>
+      <div class="result-actions">
+        <button class="pixel-btn pixel-btn-pink">🔄 再来一局</button>
+        <button class="pixel-btn pixel-btn-sm" style="background:#333;color:#888;">💡 提示</button>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item active"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ④ CLOSE — 87分 ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen">
+      <div class="arcade-topbar">
+        <span>⚡ SO CLOSE!</span>
+        <span>HI-SCORE 87</span>
+      </div>
+      <div class="result-score-zone">
+        <div class="result-label" style="color:var(--pixel-yellow-dim);">▸ 差一点!! ◂</div>
+        <div class="pixel-score mid">87</div>
+        <div style="font-family:var(--font-pixel);font-size:10px;color:var(--pixel-gray);letter-spacing:2px;">/ 100 分</div>
+      </div>
+      <div class="health-bar-wrap">
+        <div class="health-bar-fill mid" style="width:87%;"></div>
+      </div>
+      <div class="result-comment" style="color:var(--pixel-yellow);border-color:var(--pixel-yellow-dim);">
+        🔥 "<b>非常接近了啊啊啊!!</b>"<br>
+        <span style="font-size:10px;color:var(--pixel-gray);">差一步封神 · 调整下角度冲</span>
+      </div>
+      <div style="font-family:var(--font-pixel);font-size:10px;color:var(--pixel-gray);text-align:center;letter-spacing:2px;">
+        ⏱️ 冷却 5 秒 <span class="blink-cursor" style="width:8px;height:12px;"></span>
+      </div>
+      <div class="result-actions">
+        <button class="pixel-btn pixel-btn-yellow" style="color:#000;">🔄 继续冲</button>
+        <button class="pixel-btn pixel-btn-sm" style="background:#333;color:#888;">💡 提示</button>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item active"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑤ WIN — 99分 COMBO ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen" style="position:relative;">
+      <div class="arcade-topbar">
+        <span>👑 PERFECT!!</span>
+        <span>NEW RECORD</span>
+      </div>
+      <div class="result-score-zone">
+        <div class="result-label" style="color:var(--pixel-cyan);">▸ FANTASTIC ◂</div>
+        <div class="pixel-score win">99+</div>
+        <div style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-cyan);letter-spacing:2px;animation:tagBlink 0.5s steps(1) infinite;">
+          ★ 答 对 了 !! ★
+        </div>
+      </div>
+      <div class="health-bar-wrap">
+        <div class="health-bar-fill win" style="width:100%;"></div>
+      </div>
+      <div class="result-comment" style="color:var(--pixel-cyan);border-color:var(--pixel-cyan-dim);">
+        🏆 "<b>卧槽牛逼!!通关!!</b>"<br>
+        <span style="font-size:10px;color:var(--pixel-gray);">本期词王就是你 · 快去发朋友圈装逼</span>
+      </div>
+      <div class="result-actions">
+        <button class="pixel-btn pixel-btn-blue">📸 截图炫耀</button>
+        <button class="pixel-btn pixel-btn-green">🔄 下一位</button>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item active"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑥ GLOBAL RANK — 世界高分榜 ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen">
+      <div class="arcade-topbar">
+        <span>🏆 WORLD RANKING</span>
+        <span>TOP 100</span>
+      </div>
+      <div style="text-align:center;padding:4px 0;">
+        <span class="pixel-tag pixel-tag-hot">🔥 本周全球榜</span>
+      </div>
+      <div class="rank-tabs">
+        <div class="rank-tab-btn active">🌍 全球</div>
+        <div class="rank-tab-btn">📍 同城</div>
+      </div>
+      <div class="rank-list">
+        <div class="rank-row">
+          <span class="rank-num">1ST</span>
+          <span class="pixel-avatar">👑</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:var(--pixel-yellow);">吃瓜王者</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">9,999</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-num">2ND</span>
+          <span class="pixel-avatar">🔥</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:#ddd;">猜词机器</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">8,742</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-num">3RD</span>
+          <span class="pixel-avatar">⚡</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:#ddd;">闪电侠</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">8,310</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-num">4</span>
+          <span class="pixel-avatar">🎯</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:#ddd;">精准打击</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">7,956</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-num">5</span>
+          <span class="pixel-avatar">💪</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:#ddd;">大力出奇迹</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">7,421</span>
+        </div>
+      </div>
+      <div class="pixel-divider"></div>
+      <div class="my-rank-banner">
+        <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">▶ 你的排名: #42</span>
+        <span style="flex:1;"></span>
+        <span class="player-badge">🎮 瓜田新秀</span>
+        <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-yellow);">3,210</span>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item active"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑦ AREA RANK — 同城榜 ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen">
+      <div class="arcade-topbar">
+        <span>📍 LOCAL RANKING</span>
+        <span>BEIJING</span>
+      </div>
+      <div style="text-align:center;padding:4px 0;">
+        <span class="pixel-tag pixel-tag-online">📍 北京同城榜</span>
+      </div>
+      <div class="rank-tabs">
+        <div class="rank-tab-btn">🌍 全球</div>
+        <div class="rank-tab-btn active">📍 同城</div>
+      </div>
+      <div style="font-family:var(--font-pixel);font-size:9px;color:var(--pixel-yellow-dim);text-align:center;letter-spacing:2px;">
+        ⚡ 附近的人都在玩
+      </div>
+      <div class="rank-list">
+        <div class="rank-row">
+          <span class="rank-num">1ST</span>
+          <span class="pixel-avatar">🍉</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:var(--pixel-yellow);">朝阳群众</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">6,420</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-num">2ND</span>
+          <span class="pixel-avatar">🎮</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:#ddd;">海淀学霸</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">5,888</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-num">3RD</span>
+          <span class="pixel-avatar">☕</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:#ddd;">国贸摸鱼王</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">5,210</span>
+        </div>
+        <div class="rank-row">
+          <span class="rank-num">4</span>
+          <span class="pixel-avatar">🚇</span>
+          <span style="flex:1;font-family:var(--font-pixel);font-size:12px;color:#ddd;">地铁战神</span>
+          <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">4,890</span>
+        </div>
+      </div>
+      <div class="pixel-divider"></div>
+      <div class="my-rank-banner">
+        <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-green);">▶ 你在本城排 #8</span>
+        <span style="flex:1;"></span>
+        <span class="player-badge">⚡ 城里有名</span>
+        <span style="font-family:var(--font-pixel);font-size:12px;color:var(--pixel-yellow);">3,210</span>
+      </div>
+      <div style="text-align:center;">
+        <button class="pixel-btn pixel-btn-pink pixel-btn-sm">📢 摇人一起玩</button>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item active"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ⑧ PROFILE — 玩家卡片 ========== -->
+<div class="phone">
+  <div class="crt-overlay"></div>
+  <div class="phone-inner">
+    <div class="screen">
+      <div class="arcade-topbar">
+        <span>👤 PLAYER CARD</span>
+        <span>LV.42</span>
+      </div>
+      <div class="profile-header-area pixel-card">
+        <div class="profile-avatar-lg">🍉</div>
+        <div>
+          <div class="profile-name">吃瓜群众_01</div>
+          <div class="profile-title-badge">⚔️ 瓜田新秀</div>
+          <div style="font-family:var(--font-pixel);font-size:8px;color:var(--pixel-gray);letter-spacing:1px;margin-top:4px;">
+            ID: GUA-0420-1337
+          </div>
+        </div>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-stat-card pixel-border-green">
+          <div class="ps-val" style="color:var(--pixel-green);">3,210</div>
+          <div class="ps-lbl">▸ 总分 ◂</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="ps-val" style="color:var(--pixel-yellow);">87%</div>
+          <div class="ps-lbl">▸ 命中率 ◂</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="ps-val" style="color:var(--pixel-pink);">42</div>
+          <div class="ps-lbl">▸ 连杀 ◂</div>
+        </div>
+      </div>
+      <div style="font-family:var(--font-pixel);font-size:10px;color:var(--pixel-gray);letter-spacing:2px;text-align:center;">
+        ▸ 成就展示 ◂
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <span class="pixel-tag pixel-tag-hot">🔥 初出茅庐</span>
+        <span class="pixel-tag pixel-tag-online">⚡ 连杀王者</span>
+        <span class="pixel-tag" style="border-color:var(--pixel-yellow-dim);color:var(--pixel-yellow);">🌟 词库达人</span>
+        <span class="pixel-tag" style="border-color:var(--pixel-purple-dim);color:var(--pixel-purple);">💎 全勤模范</span>
+      </div>
+      <div class="profile-actions">
+        <button class="pixel-btn pixel-btn-blue" style="width:100%;">📸 分享战绩装逼</button>
+        <button class="pixel-btn pixel-btn-yellow" style="width:100%;">🔗 摇人一起冲</button>
+        <button class="pixel-btn pixel-btn-sm" style="width:100%;background:#222;color:#666;">⚙️ 设置 & 关于</button>
+      </div>
+      <div class="tab-bar">
+        <div class="tab-item"><span class="tab-icon">🏠</span>首页</div>
+        <div class="tab-item"><span class="tab-icon">🏆</span>排行</div>
+        <div class="tab-item"><span class="tab-icon">🎮</span>对战</div>
+        <div class="tab-item active"><span class="tab-icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /gallery -->
+
+<!-- ===== BGM: CHIPTUNE SQUARE WAVES ===== -->
+<script>
+(function() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  let ctx = null;
+  let playing = false;
+
+  function startBGM() {
+    if (playing) return;
+    playing = true;
+    ctx = new AudioCtx();
+    const master = ctx.createGain();
+    master.gain.value = 0.06;
+    master.connect(ctx.destination);
+
+    // Chiptune arpeggio pattern — Cmaj pentatonic
+    const notes = [262, 330, 392, 523, 659, 784, 1047]; // C E G C E G C
+    let step = 0;
+
+    function playTick() {
+      if (!playing) return;
+      const t = ctx.currentTime;
+      const note = notes[step % notes.length];
+      const bassNote = notes[0] / 2;
+
+      // Bass square wave
+      const bass = ctx.createOscillator();
+      bass.type = 'square';
+      bass.frequency.setValueAtTime(bassNote, t);
+      const bg = ctx.createGain();
+      bg.gain.setValueAtTime(0.08, t);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      bass.connect(bg).connect(master);
+      bass.start(t); bass.stop(t + 0.12);
+
+      // Lead square wave
+      const lead = ctx.createOscillator();
+      lead.type = 'square';
+      lead.frequency.setValueAtTime(note, t);
+      const lg = ctx.createGain();
+      lg.gain.setValueAtTime(0.05, t);
+      lg.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+      lead.connect(lg).connect(master);
+      lead.start(t); lead.stop(t + 0.1);
+
+      // Hi-hat noise burst
+      const noise = ctx.createOscillator();
+      noise.type = 'square';
+      noise.frequency.setValueAtTime(8000, t);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.01, t);
+      ng.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+      noise.connect(ng).connect(master);
+      noise.start(t); noise.stop(t + 0.03);
+
+      step++;
+      setTimeout(playTick, 140 + (step % 4 === 0 ? 20 : 0));
+    }
+    playTick();
+  }
+
+  document.addEventListener('click', startBGM, { once: true });
+  document.addEventListener('touchstart', startBGM, { once: true });
+  // Auto-start attempt
+  setTimeout(() => { try { startBGM(); } catch(e) {} }, 500);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 · 十套配色方案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#0f0f14;color:#ddd;padding:30px;display:flex;flex-direction:column;align-items:center;gap:48px}
+
+h1{text-align:center;font-size:26px;color:#FFD700;letter-spacing:2px;margin-bottom:4px}
+.sub{text-align:center;color:#778;font-size:13px}
+
+.palette-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1500px;width:100%}
+
+.palette-card{background:#1a1a24;border-radius:14px;padding:24px 22px;border:1px solid #2a2a38}
+.palette-card h2{font-size:17px;margin-bottom:2px;letter-spacing:1px}
+.palette-card .theme{font-size:11px;color:#667;margin-bottom:18px}
+
+.swatches{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.sw-row{display:flex;align-items:center;gap:12px}
+.sw-dot{width:36px;height:36px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.12)}
+.sw-rect{width:36px;height:36px;border-radius:7px;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.12)}
+.sw-info{flex:1}
+.sw-label{font-size:12px;font-weight:600;color:#ccc}
+.sw-use{font-size:10px;color:#667;margin-top:1px}
+.sw-hex{font-size:11px;font-family:"SF Mono","Cascadia Code",Consolas,monospace;color:#888;text-align:right;min-width:56px}
+
+.preview-box{border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.preview-label{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:inherit;opacity:0.5}
+.preview-row{display:flex;gap:7px;align-items:center}
+.preview-btn{height:32px;border-radius:50px;padding:0 16px;font-size:11px;font-weight:600;border:none;cursor:default;white-space:nowrap}
+.preview-input{height:32px;border-radius:7px;padding:0 10px;font-size:11px;flex:1;outline:none}
+.preview-card{padding:10px 12px;border-radius:7px;font-size:10px}
+.preview-t{font-size:12px}
+.preview-ts{font-size:10px}
+
+@media(max-width:1200px){.palette-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.palette-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<h1>瓜瓜猜词 · 配色方案合集</h1>
+<p class="sub">十套独立配色系统 | 每套包含：底色 · 卡片 · 强调色×2 · 文字×2 · 边框 · 成功 · 警告 | 点击实色预览区看搭配效果</p>
+
+<div class="palette-grid">
+
+<!-- ====== 1. 原神·璃月鎏金 ====== -->
+<div class="palette-card">
+<h2 style="color:#D4A845">01 · 原神璃月 · 鎏金羊皮</h2>
+<p class="theme">史诗幻想 / 暖金 / 岩系厚重</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#F7F3EB"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">羊皮纸暖白</div></div><div class="sw-hex">#F7F3EB</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(255,252,245,.90)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">玻璃拟态半透</div></div><div class="sw-hex">rgba(255,252,245,.90)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#C9A234"></div><div class="sw-info"><div class="sw-label">主强调·鎏金</div><div class="sw-use">按钮/图标/角标</div></div><div class="sw-hex">#C9A234</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#B83A2E"></div><div class="sw-info"><div class="sw-label">辅强调·朱砂</div><div class="sw-use">错误/红点/警示</div></div><div class="sw-hex">#B83A2E</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#3C3A35"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#3C3A35</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#8C8A82"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#8C8A82</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4C5A0"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#D4C5A0</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#5B8C5A"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#5B8C5A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4843A"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#D4843A</div></div>
+</div>
+<div class="preview-box" style="background:#F7F3EB"><div class="preview-label" style="color:#8C8A82">实色拼配</div><div class="preview-t" style="color:#3C3A35;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#8C8A82">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#C9A234;color:#fff">鎏金按钮</div><div class="preview-btn" style="background:#3C3A35;color:#F7F3EB">深色按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #D4C5A0;color:#3C3A35">输入框 · 金线描边</div><div class="preview-card" style="background:rgba(255,252,245,.90);border:1px solid #D4C5A0">卡片面板 · 玻璃拟态</div></div>
+</div>
+
+<!-- ====== 2. 原神·蒙德天青 ====== -->
+<div class="palette-card">
+<h2 style="color:#6BA3D6">02 · 原神蒙德 · 天青自由</h2>
+<p class="theme">空灵治愈 / 冷蓝 / 风之轻逸</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#F2F5F9"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">冷灰蓝白底</div></div><div class="sw-hex">#F2F5F9</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(248,251,255,.88)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">玻璃拟态半透</div></div><div class="sw-hex">rgba(248,251,255,.88)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#5B9BD5"></div><div class="sw-info"><div class="sw-label">主强调·天青</div><div class="sw-use">按钮/链接/图标</div></div><div class="sw-hex">#5B9BD5</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4AA40"></div><div class="sw-info"><div class="sw-label">辅强调·蒲金</div><div class="sw-use">边框/角标</div></div><div class="sw-hex">#D4AA40</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#2B3442"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#2B3442</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#8A929E"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#8A929E</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#CDD6E0"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#CDD6E0</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#5E9E6F"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#5E9E6F</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4913E"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#D4913E</div></div>
+</div>
+<div class="preview-box" style="background:#F2F5F9"><div class="preview-label" style="color:#8A929E">实色拼配</div><div class="preview-t" style="color:#2B3442;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#8A929E">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#5B9BD5;color:#fff">天青按钮</div><div class="preview-btn" style="background:#2B3442;color:#F2F5F9">深色按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #CDD6E0;color:#2B3442">输入框 · 银灰描边</div><div class="preview-card" style="background:rgba(248,251,255,.88);border:1px solid #CDD6E0">卡片面板 · 玻璃拟态</div></div>
+</div>
+
+<!-- ====== 3. 奶油莫兰迪 ====== -->
+<div class="palette-card">
+<h2 style="color:#C4A882">03 · 奶油莫兰迪 · 高级灰调</h2>
+<p class="theme">克制优雅 / 低饱和 / 温柔成熟</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#F5F1EC"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">暖灰奶油底</div></div><div class="sw-hex">#F5F1EC</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(252,249,245,.90)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">磨砂半透</div></div><div class="sw-hex">rgba(252,249,245,.90)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#B8956A"></div><div class="sw-info"><div class="sw-label">主强调·暖咖</div><div class="sw-use">按钮/图标</div></div><div class="sw-hex">#B8956A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#8FA88E"></div><div class="sw-info"><div class="sw-label">辅强调·灰绿</div><div class="sw-use">辅助按钮/标签</div></div><div class="sw-hex">#8FA88E</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#4A4540"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#4A4540</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#A09890"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#A09890</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D8CFC4"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#D8CFC4</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#7BAA7D"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#7BAA7D</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#C4915E"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#C4915E</div></div>
+</div>
+<div class="preview-box" style="background:#F5F1EC"><div class="preview-label" style="color:#A09890">实色拼配</div><div class="preview-t" style="color:#4A4540;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#A09890">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#B8956A;color:#fff">暖咖按钮</div><div class="preview-btn" style="background:#8FA88E;color:#fff">灰绿按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #D8CFC4;color:#4A4540">输入框 · 暖灰描边</div><div class="preview-card" style="background:rgba(252,249,245,.90);border:1px solid #D8CFC4">卡片面板 · 磨砂玻璃</div></div>
+</div>
+
+<!-- ====== 4. 日系绘本 ====== -->
+<div class="palette-card">
+<h2 style="color:#E8947A">04 · 日系绘本 · 手帐暖调</h2>
+<p class="theme">温暖治愈 / 手绘感 / 故事书</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#FFFBF5"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">书页暖白</div></div><div class="sw-hex">#FFFBF5</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(255,253,248,.92)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">柔和半透</div></div><div class="sw-hex">rgba(255,253,248,.92)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E8896B"></div><div class="sw-info"><div class="sw-label">主强调·珊瑚</div><div class="sw-use">按钮/高亮</div></div><div class="sw-hex">#E8896B</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#F4C542"></div><div class="sw-info"><div class="sw-label">辅强调·暖黄</div><div class="sw-use">装饰/图标</div></div><div class="sw-hex">#F4C542</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#5B4C48"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#5B4C48</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#AD9E95"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#AD9E95</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E5D5C8"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#E5D5C8</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#7CB88B"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#7CB88B</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E8A65C"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#E8A65C</div></div>
+</div>
+<div class="preview-box" style="background:#FFFBF5"><div class="preview-label" style="color:#AD9E95">实色拼配</div><div class="preview-t" style="color:#5B4C48;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#AD9E95">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#E8896B;color:#fff">珊瑚按钮</div><div class="preview-btn" style="background:#F4C542;color:#5B4C48">暖黄按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #E5D5C8;color:#5B4C48">输入框 · 暖棕描边</div><div class="preview-card" style="background:rgba(255,253,248,.92);border:1px solid #E5D5C8">卡片面板 · 书页质感</div></div>
+</div>
+
+<!-- ====== 5. 新中式青绿 ====== -->
+<div class="palette-card">
+<h2 style="color:#7BA08B">05 · 新中式青绿 · 山水墨韵</h2>
+<p class="theme">国风雅致 / 青绿山水 / 宋瓷素雅</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#F4F6F2"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">宣纸青白</div></div><div class="sw-hex">#F4F6F2</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(248,251,246,.88)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">半透青瓷</div></div><div class="sw-hex">rgba(248,251,246,.88)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#6B9080"></div><div class="sw-info"><div class="sw-label">主强调·青绿</div><div class="sw-use">按钮/图标</div></div><div class="sw-hex">#6B9080</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#C4935A"></div><div class="sw-info"><div class="sw-label">辅强调·铜金</div><div class="sw-use">角标/装饰</div></div><div class="sw-hex">#C4935A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#3A403C"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#3A403C</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#8C968A"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#8C968A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#CDD8CC"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#CDD8CC</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#6BAE7A"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#6BAE7A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4944A"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#D4944A</div></div>
+</div>
+<div class="preview-box" style="background:#F4F6F2"><div class="preview-label" style="color:#8C968A">实色拼配</div><div class="preview-t" style="color:#3A403C;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#8C968A">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#6B9080;color:#fff">青绿按钮</div><div class="preview-btn" style="background:#C4935A;color:#fff">铜金按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #CDD8CC;color:#3A403C">输入框 · 青灰描边</div><div class="preview-card" style="background:rgba(248,251,246,.88);border:1px solid #CDD8CC">卡片面板 · 青瓷质感</div></div>
+</div>
+
+<!-- ====== 6. 地中海度假 ====== -->
+<div class="palette-card">
+<h2 style="color:#4D8CB5">06 · 地中海度假 · 蔚蓝白墙</h2>
+<p class="theme">清爽明快 / 海洋 / 阳光假日</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#F7FAFD"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">天空淡蓝白</div></div><div class="sw-hex">#F7FAFD</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(250,252,255,.88)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">白墙半透</div></div><div class="sw-hex">rgba(250,252,255,.88)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#3D7CB5"></div><div class="sw-info"><div class="sw-label">主强调·蔚蓝</div><div class="sw-use">按钮/链接</div></div><div class="sw-hex">#3D7CB5</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4784C"></div><div class="sw-info"><div class="sw-label">辅强调·赤陶</div><div class="sw-use">强调/标签</div></div><div class="sw-hex">#D4784C</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#2A4050"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#2A4050</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#88A0B0"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#88A0B0</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#C8DAE8"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#C8DAE8</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#5EAA7B"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#5EAA7B</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E09848"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#E09848</div></div>
+</div>
+<div class="preview-box" style="background:#F7FAFD"><div class="preview-label" style="color:#88A0B0">实色拼配</div><div class="preview-t" style="color:#2A4050;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#88A0B0">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#3D7CB5;color:#fff">蔚蓝按钮</div><div class="preview-btn" style="background:#D4784C;color:#fff">赤陶按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #C8DAE8;color:#2A4050">输入框 · 淡蓝描边</div><div class="preview-card" style="background:rgba(250,252,255,.88);border:1px solid #C8DAE8">卡片面板 · 白墙质感</div></div>
+</div>
+
+<!-- ====== 7. 昭和怀旧 ====== -->
+<div class="palette-card">
+<h2 style="color:#D4885C">07 · 昭和怀旧 · 暖棕胶片</h2>
+<p class="theme">复古温情 / 咖啡 / 旧照片</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#F9F3EB"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">旧纸暖棕</div></div><div class="sw-hex">#F9F3EB</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(253,248,240,.88)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">亚麻半透</div></div><div class="sw-hex">rgba(253,248,240,.88)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#C0784A"></div><div class="sw-info"><div class="sw-label">主强调·焙茶</div><div class="sw-use">按钮/图标</div></div><div class="sw-hex">#C0784A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#6A8C76"></div><div class="sw-info"><div class="sw-label">辅强调·苔绿</div><div class="sw-use">装饰/标签</div></div><div class="sw-hex">#6A8C76</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#4E3C32"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#4E3C32</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#A89485"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#A89485</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#DCC8B4"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#DCC8B4</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#7BA880"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#7BA880</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D49050"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#D49050</div></div>
+</div>
+<div class="preview-box" style="background:#F9F3EB"><div class="preview-label" style="color:#A89485">实色拼配</div><div class="preview-t" style="color:#4E3C32;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#A89485">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#C0784A;color:#fff">焙茶按钮</div><div class="preview-btn" style="background:#6A8C76;color:#fff">苔绿按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #DCC8B4;color:#4E3C32">输入框 · 暖棕描边</div><div class="preview-card" style="background:rgba(253,248,240,.88);border:1px solid #DCC8B4">卡片面板 · 亚麻质感</div></div>
+</div>
+
+<!-- ====== 8. 暗夜鎏金 ====== -->
+<div class="palette-card">
+<h2 style="color:#D4B86A">08 · 暗夜鎏金 · 深邃奢华</h2>
+<p class="theme">暗色高端 / 黑金 / 星空神秘</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#1C1D26"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">深邃星空黑</div></div><div class="sw-hex">#1C1D26</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(28,29,38,.92)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">暗玻璃半透</div></div><div class="sw-hex">rgba(28,29,38,.92)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4B86A"></div><div class="sw-info"><div class="sw-label">主强调·鎏金</div><div class="sw-use">按钮/图标/重点</div></div><div class="sw-hex">#D4B86A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#7B9EC7"></div><div class="sw-info"><div class="sw-label">辅强调·星蓝</div><div class="sw-use">链接/标签</div></div><div class="sw-hex">#7B9EC7</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E8E6E0"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#E8E6E0</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#8C8E94"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#8C8E94</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#3A3C46"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#3A3C46</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#5EB87A"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#5EB87A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#D4A050"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#D4A050</div></div>
+</div>
+<div class="preview-box" style="background:#1C1D26"><div class="preview-label" style="color:#8C8E94">实色拼配</div><div class="preview-t" style="color:#E8E6E0;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#8C8E94">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#D4B86A;color:#1C1D26">鎏金按钮</div><div class="preview-btn" style="background:#7B9EC7;color:#1C1D26">星蓝按钮</div></div><div class="preview-input" style="background:rgba(255,255,255,.06);border:1px solid #3A3C46;color:#E8E6E0">输入框 · 暗色描边</div><div class="preview-card" style="background:rgba(28,29,38,.92);border:1px solid #3A3C46">卡片面板 · 暗玻璃</div></div>
+</div>
+
+<!-- ====== 9. 极简北欧 ====== -->
+<div class="palette-card">
+<h2 style="color:#7C8B94">09 · 极简北欧 · 冷灰秩序</h2>
+<p class="theme">理性克制 / 功能性 / 几何干净</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#F8F9FA"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">纯冷白底</div></div><div class="sw-hex">#F8F9FA</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:#FFFFFF"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">纯白硬卡</div></div><div class="sw-hex">#FFFFFF</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#546E7A"></div><div class="sw-info"><div class="sw-label">主强调·蓝灰</div><div class="sw-use">按钮/主操作</div></div><div class="sw-hex">#546E7A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#CF6679"></div><div class="sw-info"><div class="sw-label">辅强调·暗红</div><div class="sw-use">重点/标签</div></div><div class="sw-hex">#CF6679</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#263238"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#263238</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#90A4AE"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#90A4AE</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#CFD8DC"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#CFD8DC</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#66BB6A"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#66BB6A</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#FFA726"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#FFA726</div></div>
+</div>
+<div class="preview-box" style="background:#F8F9FA"><div class="preview-label" style="color:#90A4AE">实色拼配</div><div class="preview-t" style="color:#263238;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#90A4AE">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#546E7A;color:#fff">蓝灰按钮</div><div class="preview-btn" style="background:#CF6679;color:#fff">暗红按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #CFD8DC;color:#263238">输入框 · 银灰描边</div><div class="preview-card" style="background:#fff;border:1px solid #CFD8DC">卡片面板 · 纯白硬卡</div></div>
+</div>
+
+<!-- ====== 10. 春日果冻 ====== -->
+<div class="palette-card">
+<h2 style="color:#E896A4">10 · 春日果冻 · 通透俏皮</h2>
+<p class="theme">轻盈活泼 / 半透明 / 果汁清爽</p>
+<div class="swatches">
+<div class="sw-row"><div class="sw-rect" style="background:#FCF8FA"></div><div class="sw-info"><div class="sw-label">页面底色</div><div class="sw-use">粉调白底</div></div><div class="sw-hex">#FCF8FA</div></div>
+<div class="sw-row"><div class="sw-rect" style="background:rgba(255,250,252,.88)"></div><div class="sw-info"><div class="sw-label">卡片面板</div><div class="sw-use">果冻半透</div></div><div class="sw-hex">rgba(255,250,252,.88)</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E87D93"></div><div class="sw-info"><div class="sw-label">主强调·莓粉</div><div class="sw-use">按钮/高亮</div></div><div class="sw-hex">#E87D93</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#7DB8C8"></div><div class="sw-info"><div class="sw-label">辅强调·青蓝</div><div class="sw-use">装饰/标签</div></div><div class="sw-hex">#7DB8C8</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#4A3C40"></div><div class="sw-info"><div class="sw-label">主文字色</div><div class="sw-use">标题/正文</div></div><div class="sw-hex">#4A3C40</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#B8989E"></div><div class="sw-info"><div class="sw-label">次要文字</div><div class="sw-use">描述/辅助</div></div><div class="sw-hex">#B8989E</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E5CCD2"></div><div class="sw-info"><div class="sw-label">边框/线条</div><div class="sw-use">卡片描边/输入框</div></div><div class="sw-hex">#E5CCD2</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#6EBF82"></div><div class="sw-info"><div class="sw-label">成功色</div><div class="sw-use">猜对/通过</div></div><div class="sw-hex">#6EBF82</div></div>
+<div class="sw-row"><div class="sw-dot" style="background:#E8A854"></div><div class="sw-info"><div class="sw-label">警告/接近</div><div class="sw-use">接近答案</div></div><div class="sw-hex">#E8A854</div></div>
+</div>
+<div class="preview-box" style="background:#FCF8FA"><div class="preview-label" style="color:#B8989E">实色拼配</div><div class="preview-t" style="color:#4A3C40;font-weight:700">瓜瓜猜词 · 标题字</div><div class="preview-ts" style="color:#B8989E">次要描述文字</div><div class="preview-row"><div class="preview-btn" style="background:#E87D93;color:#fff">莓粉按钮</div><div class="preview-btn" style="background:#7DB8C8;color:#fff">青蓝按钮</div></div><div class="preview-input" style="background:#fff;border:1px solid #E5CCD2;color:#4A3C40">输入框 · 粉灰描边</div><div class="preview-card" style="background:rgba(255,250,252,.88);border:1px solid #E5CCD2">卡片面板 · 果冻质感</div></div>
+</div>
+
+</div><!-- end palette-grid -->
+
+</body>
+</html>

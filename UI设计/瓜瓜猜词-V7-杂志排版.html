@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 · V7 杂志排版</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+:root{
+  --bg:#0D0D10;--bg2:#111115;
+  --surface:#16161A;--surface2:#1C1C20;
+  --pri:#FF4D3A;--pri2:#FF6B5C;
+  --acc:#FFD840;
+  --text:#F0F0F0;--text2:#888890;--text3:#505058;
+  --success:#40C878;--danger:#FF4D3A;--warn:#FFA040;
+  --border:rgba(255,255,255,.06);--border-pri:rgba(255,77,58,.2);
+  --radius:4px;--radius-lg:6px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#08080A;
+  font-family:'Noto Sans SC',sans-serif;min-height:100vh;padding:28px 20px;display:flex;justify-content:center;color:var(--text);
+}
+
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 18px;max-width:1700px;width:100%;position:relative;z-index:1}
+@media(max-width:1500px){.gallery{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1100px){.gallery{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){.gallery{grid-template-columns:1fr;max-width:390px;margin:0 auto}}
+
+.phone{width:100%;max-width:390px;height:720px;background:var(--bg);border-radius:20px;position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 6px 32px rgba(0,0,0,.6);transition:transform .4s ease;justify-self:center}
+.phone:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 8px 40px rgba(0,0,0,.7)}
+.phone::after{content:'';position:absolute;top:16px;right:16px;width:20px;height:20px;pointer-events:none;z-index:0;border-top:2px solid rgba(255,255,255,.04);border-right:2px solid rgba(255,255,255,.04)}
+
+.screen{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;padding:10px 22px 14px}
+.s-label{position:absolute;top:-36px;left:50%;transform:translateX(-50%);background:var(--surface);color:var(--text2);padding:4px 16px;font-size:10px;font-weight:500;letter-spacing:1.5px;white-space:nowrap;border:1px solid var(--border);text-transform:uppercase}
+
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.5px}
+.sbar .time{font-size:11px;font-weight:600;color:var(--text2)}
+.sbar .st{color:var(--text3);font-size:10px}.sbar .st.win{color:var(--success)}.sbar .st.cool{color:var(--danger)}.sbar .st.play{color:var(--pri)}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 0 14px;border-bottom:1px solid rgba(255,255,255,.04)}
+.hdr-tit{font-family:'Noto Sans SC',sans-serif;font-size:17px;font-weight:900;color:var(--text);letter-spacing:-.3px;text-transform:uppercase}
+
+.scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px 0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.04) transparent}
+.scroll::-webkit-scrollbar{width:3px}
+.scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.06);border-radius:2px}
+
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+.panel-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.panel-accent{border-left:3px solid var(--pri)}
+
+.btn{display:inline-block;padding:11px 28px;font-size:13px;font-weight:700;cursor:pointer;transition:all .25s ease;text-align:center;font-family:inherit;border:none;outline:none;letter-spacing:.5px;border-radius:var(--radius);text-transform:uppercase}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--pri);color:#FFF;box-shadow:none}
+.btn-primary:hover{background:#E04030}
+.btn-outline{background:transparent;color:var(--text);border:2px solid rgba(255,255,255,.12)}
+.btn-outline:hover{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.02)}
+.btn-block{width:100%}
+
+.inp{width:100%;padding:11px 16px;font-size:14px;font-family:inherit;font-weight:500;background:var(--bg2);border:2px solid rgba(255,255,255,.08);border-radius:var(--radius);outline:none;color:var(--text);transition:all .25s ease}
+.inp::placeholder{color:var(--text3);font-weight:400}
+.inp:focus{border-color:var(--pri);background:var(--bg)}
+.inp:disabled{opacity:.3}
+
+/* Score — bold editorial numbers */
+.score-block{text-align:center;padding:10px 0}
+.score-num{font-family:'Noto Sans SC',sans-serif;font-size:64px;font-weight:900;color:var(--text);line-height:.9;letter-spacing:-2px;transition:color .4s ease}
+.score-line{width:48px;height:2px;background:var(--text3);margin:10px auto}
+.score-label{font-size:9px;color:var(--text3);letter-spacing:2px;font-weight:700;text-transform:uppercase}
+.score-block.waiting .score-num{color:var(--text3);font-size:40px}
+.score-block.low .score-num{color:var(--danger)}
+.score-block.close .score-num{color:var(--warn)}
+.score-block.win .score-num{color:var(--pri)}
+
+/* Emblem — minimal geometric */
+.emblem{display:inline-flex;align-items:center;gap:8px}
+.emblem-mark{width:20px;height:20px;background:var(--pri);display:flex;align-items:center;justify-content:center;color:#FFF;font-size:10px;font-weight:900;font-family:'Noto Sans SC',sans-serif}
+
+/* User */
+.uc{display:flex;align-items:center;gap:14px}
+.un{font-size:14px;font-weight:700;color:var(--text)}
+.uid{font-size:9px;color:var(--text3);margin-top:2px;letter-spacing:.5px}
+.ua{width:44px;height:44px;border-radius:var(--radius);background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ua-inner{width:28px;height:28px;background:var(--pri)}
+
+/* Stats */
+.srow{display:flex;gap:8px}
+.sit{flex:1;text-align:center;padding:16px 8px;background:var(--bg2);border:1px solid var(--border)}
+.sit-n{font-size:24px;font-weight:900;color:var(--text);font-family:'Noto Sans SC',sans-serif;letter-spacing:-.5px}
+.sit-l{font-size:8px;color:var(--text3);margin-top:3px;letter-spacing:1px;text-transform:uppercase}
+
+/* Room */
+.rm{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--surface);border:1px solid var(--border);font-size:10px;font-weight:600;color:var(--text2)}
+.rm-info{color:var(--text);font-weight:700}
+.rm-d{width:18px;height:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.rm-d.self{background:rgba(255,77,58,.1);border-color:rgba(255,77,58,.25)}
+
+/* Hint */
+.hint-label{font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:8px;text-transform:uppercase;font-weight:700}
+.hint-text{font-size:14px;font-weight:500;color:var(--text);line-height:1.8}
+.hint-text strong{color:var(--pri);font-weight:700}
+.hint-dots{display:flex;gap:8px;margin-top:12px}
+.hd{width:5px;height:5px;background:rgba(255,255,255,.06);transition:all .4s ease}
+.hd.on{background:var(--pri)}
+
+/* Tags */
+.glog{display:flex;flex-wrap:wrap;gap:6px}
+.gtag{padding:5px 12px;font-size:9px;font-weight:600;opacity:0;animation:tagFade .5s ease-out forwards;background:var(--bg2);border:1px solid var(--border)}
+.gtag.lo{color:var(--danger);border-color:rgba(255,77,58,.2)}
+.gtag.mi{color:var(--warn);border-color:rgba(255,160,64,.2)}
+.gtag.hi{color:var(--success);border-color:rgba(64,200,120,.2)}
+.gtag.wt{color:var(--pri);font-weight:700;border-color:rgba(255,77,58,.3)}
+@keyframes tagFade{0%{opacity:0}100%{opacity:1}}
+
+/* CD */
+.cd{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 0}
+.cd-num{font-size:32px;font-weight:900;color:var(--acc);font-family:'Noto Sans SC',sans-serif}
+
+/* Progress — sharp bar */
+.pbar{width:100%;height:4px;background:rgba(255,255,255,.03)}
+.pfill{height:100%;background:var(--pri);transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* Rank */
+.rit{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface);border:1px solid var(--border)}
+.rit.self{background:rgba(255,77,58,.03);border-color:rgba(255,77,58,.12)}
+.rn{font-size:16px;font-weight:900;color:var(--text3);width:24px;text-align:center;font-family:'Noto Sans SC',sans-serif}
+.rn.g{color:var(--acc)}.rn.s{color:#909090}.rn.b{color:#C89060}
+.rav{width:30px;height:30px;background:rgba(255,255,255,.03);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;color:var(--text3)}
+.rin{flex:1}.rin-n{font-weight:700;font-size:11px;color:var(--text)}.rin-a{font-size:8px;color:var(--text3);letter-spacing:.5px}
+.rsc{font-weight:900;font-size:14px;color:var(--pri);font-family:'Noto Sans SC',sans-serif}
+
+/* Podium */
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:14px;padding:8px 0}
+.psp{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pb{width:52px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;font-family:'Noto Sans SC',sans-serif;color:#FFF}
+.pb.g{height:64px;background:var(--acc);box-shadow:0 4px 12px rgba(255,216,64,.2)}
+.pb.s{height:46px;background:#909090}
+.pb.b{height:32px;background:#C89060}
+.pn{font-weight:700;font-size:10px;color:var(--text2);margin-top:3px}
+.ps{font-size:9px;color:var(--text3);font-weight:600}
+
+/* Toggle */
+.tog{display:flex;background:var(--bg2);padding:2px}
+.to{padding:5px 12px;font-size:9px;font-weight:600;color:var(--text3);cursor:pointer;transition:all .25s ease;letter-spacing:.5px}
+.to.on{background:var(--pri);color:#FFF}
+
+/* Badges */
+.bdg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bi{display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 6px;background:var(--bg2);border:1px solid var(--border)}
+.bic{font-size:16px;color:var(--pri)}.bin{font-size:8px;color:var(--text3);font-weight:600;letter-spacing:.5px}
+.bi.locked .bic{color:var(--text3);opacity:.2}.bi.locked{opacity:.3}
+
+/* Win panel */
+.win-panel{text-align:center;padding:20px;background:var(--surface);border:2px solid rgba(255,77,58,.2);animation:wIn .5s ease-out}
+@keyframes wIn{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:translateY(0)}}
+
+/* Location card */
+.loc-card{background:var(--surface);border:1px solid var(--border);padding:14px 18px;position:relative}
+.loc-card::after{content:'\25B2';position:absolute;top:14px;right:16px;font-size:7px;color:rgba(255,77,58,.3)}
+
+/* Tab */
+.tbar{display:flex;justify-content:space-around;align-items:center;padding:10px 4px 2px;margin-top:auto;border-top:1px solid rgba(255,255,255,.04)}
+.tb{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px;font-weight:600;color:var(--text3);transition:all .25s ease;letter-spacing:.5px}
+.tb.on{color:var(--pri)}
+.tb-dot{width:3px;height:3px;background:transparent;transition:all .25s ease}
+.tb.on .tb-dot{background:var(--pri)}
+
+/* Editorial elements */
+.rule{height:1px;background:rgba(255,255,255,.06);margin:2px 0}
+.rule-thick{height:2px;background:rgba(255,255,255,.08)}
+.rule-accent{height:2px;background:var(--pri);width:40px}
+
+.other-g{text-align:center;font-size:9px;color:var(--text3);padding:8px;background:var(--bg2);font-weight:500}
+
+.quote{text-align:center;font-size:13px;color:var(--text2);font-weight:500;padding:6px 0;letter-spacing:.3px}
+
+.div-ornament{display:flex;align-items:center;gap:12px;padding:4px 0}
+.div-ornament::before,.div-ornament::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.06)}
+.div-diamond{font-size:6px;color:var(--pri)}
+</style>
+</head>
+<body>
+
+<button onclick="toggleBGM()" style="position:fixed;bottom:24px;right:24px;z-index:100;width:44px;height:44px;background:var(--surface);border:2px solid rgba(255,255,255,.1);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .25s;color:var(--pri);font-weight:900">&#9839;</button>
+
+<div class="gallery">
+
+<!-- 1 HOME -->
+<div class="phone"><span class="s-label">1 首页</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:41</span><span>信号 · 电量 92%</span></div>
+    <div class="hdr"><span class="emblem"><span class="emblem-mark">瓜</span><span class="hdr-tit">瓜瓜猜词</span></span><span style="font-size:9px;color:var(--text3);letter-spacing:1px">V1.0</span></div>
+    <div class="scroll">
+      <div class="panel panel-accent"><div class="uc"><div class="ua"><div class="ua-inner"></div></div><div><div class="un">吃瓜群众小王</div><div class="uid">ID GUAGUA_2024 · LV.6</div></div></div></div>
+      <div class="srow"><div class="sit"><div class="sit-n">12</div><div class="sit-l">连胜</div></div><div class="sit"><div class="sit-n" style="color:var(--success)">89<span style="font-size:14px">%</span></div><div class="sit-l">命中率</div></div><div class="sit"><div class="sit-n">247</div><div class="sit-l">总分</div></div></div>
+      <div class="div-ornament"><span class="div-diamond">&#9632;</span></div>
+      <button class="btn btn-primary btn-block">快速匹配</button>
+      <button class="btn btn-outline btn-block">加入房间</button>
+      <div class="rule-thick"></div>
+      <div class="panel"><div style="font-weight:700;font-size:12px;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase">地区荣誉战 · 广东</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span style="font-size:10px;color:var(--text3)">今日排名</span><span style="font-size:22px;font-weight:900;color:var(--acc);font-family:'Noto Sans SC',sans-serif">#3</span></div><div class="pbar"><div class="pfill" style="width:72%"></div></div><div style="font-size:8px;color:var(--text3);margin-top:6px;letter-spacing:.5px">距 #2 还差 <span style="color:var(--danger);font-weight:700">380</span> 分</div></div>
+      <div class="loc-card"><div style="font-weight:700;font-size:10px;color:var(--text2);margin-bottom:6px;letter-spacing:1px">玩法说明</div><div style="font-size:10px;color:var(--text3);line-height:2">AI 出题 · 打字猜词 · 0-100 评分<br>3 条渐进提示 · 5 秒冷却 · 地区争霸</div></div>
+    </div>
+    <div class="tbar"><div class="tb on"><span class="tb-dot"></span>首页</div><div class="tb"><span class="tb-dot"></span>游戏</div><div class="tb"><span class="tb-dot"></span>排行</div><div class="tb"><span class="tb-dot"></span>我的</div></div>
+  </div>
+</div>
+
+<!-- 2 GAME -->
+<div class="phone"><span class="s-label">2 游戏 · 思考中</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:43</span><span class="st play">游戏中</span></div>
+    <div class="hdr"><span class="hdr-tit">猜词中</span><span style="font-size:9px;color:var(--text3);letter-spacing:1px">ROUND 3</span></div>
+    <div class="scroll">
+      <div class="rm"><span>ROOM <span class="rm-info">#8842</span></span><span style="display:flex;gap:3px"><span class="rm-d self"></span><span class="rm-d"></span><span class="rm-d"></span><span class="rm-d"></span></span><span style="color:var(--text3)">4P</span></div>
+      <div class="panel panel-accent"><div class="hint-label">提示 / 3</div><div class="hint-text">一种<strong>水果</strong>，夏天常吃，皮薄汁多</div><div class="hint-dots"><span class="hd on"></span><span class="hd"></span><span class="hd"></span></div></div>
+      <div class="score-block waiting"><div class="score-num">—</div><div class="score-line"></div><div class="score-label">等待</div></div>
+      <div style="display:flex;gap:8px"><input class="inp" placeholder="输入猜测..." value="西瓜" style="flex:1"><button class="btn btn-primary">GO</button></div>
+      <div class="panel-sm"><div style="font-weight:700;font-size:8px;color:var(--text3);margin-bottom:8px;letter-spacing:1.5px">记录</div><div class="glog"><span class="gtag lo">哈密瓜 32</span><span class="gtag mi">香瓜 58</span></div></div>
+    </div>
+    <div class="tbar"><div class="tb"><span class="tb-dot"></span>首页</div><div class="tb on"><span class="tb-dot"></span>游戏</div><div class="tb"><span class="tb-dot"></span>排行</div><div class="tb"><span class="tb-dot"></span>我的</div></div>
+  </div>
+</div>
+
+<!-- 3 WRONG -->
+<div class="phone"><span class="s-label">3 猜错 · 23 分</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:43</span><span class="st cool">冷却中</span></div>
+    <div class="hdr"><span class="hdr-tit">猜词中</span><span style="font-size:9px;color:var(--danger);letter-spacing:1px;font-weight:700">冷却</span></div>
+    <div class="scroll">
+      <div class="rm"><span>ROOM <span class="rm-info">#8842</span></span><span style="color:var(--text3)">4P</span></div>
+      <div class="score-block low"><div class="score-num">23</div><div class="score-line"></div><div class="score-label">分</div></div>
+      <div class="quote" style="color:var(--danger);font-weight:600">方向不对，换个思路</div>
+      <div class="rule-accent"></div>
+      <div class="panel panel-accent"><div class="hint-label">提示 / 3 · 已解锁</div><div class="hint-text">一种<strong>绿色外皮</strong>的水果，红色果肉，有黑色籽</div><div class="hint-dots"><span class="hd on"></span><span class="hd on"></span><span class="hd"></span></div></div>
+      <div class="other-g">黄瓜君 猜了「甜瓜」· 62 分</div>
+      <div style="display:flex;gap:8px"><input class="inp" placeholder="换个思路..." disabled style="flex:1"><button class="btn btn-outline" disabled>再猜</button></div>
+      <div class="cd"><span style="color:var(--text3);font-size:10px;font-weight:600">冷却</span><span class="cd-num">3</span><span style="color:var(--text3);font-size:10px;font-weight:600">秒</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 CLOSE -->
+<div class="phone"><span class="s-label">4 接近 · 87 分</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:44</span><span class="st play">游戏中</span></div>
+    <div class="hdr"><span class="hdr-tit">猜词中</span><span style="font-weight:700;font-size:10px;color:var(--warn)">接近了</span></div>
+    <div class="scroll">
+      <div class="rm"><span>ROOM <span class="rm-info">#8842</span></span><span style="color:var(--text3)">4P</span></div>
+      <div class="score-block close"><div class="score-num">87</div><div class="score-line"></div><div class="score-label">接近</div></div>
+      <div class="quote" style="color:var(--warn);font-weight:600">非常接近，只差一点</div>
+      <div class="panel panel-accent"><div class="hint-label">提示 / 3 · 最终提示</div><div class="hint-text">夏天最爱的<strong>水果之王</strong>，"吃瓜群众"的"瓜"</div><div class="hint-dots"><span class="hd on"></span><span class="hd on"></span><span class="hd on"></span></div></div>
+      <div class="pbar"><div class="pfill" style="width:87%"></div></div>
+      <div style="text-align:center;font-size:10px;color:var(--text3)">距猜对还差 <b style="color:var(--acc);font-size:16px;font-weight:900">12</b> 分</div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 WIN -->
+<div class="phone"><span class="s-label">5 猜对 · 99 分</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:44</span><span class="st win">猜对了</span></div>
+    <div class="hdr"><span class="hdr-tit">猜对啦</span><span style="font-size:9px;color:var(--acc);letter-spacing:1px;font-weight:700">+50</span></div>
+    <div class="scroll">
+      <div class="score-block win"><div class="score-num">99</div><div class="score-line"></div><div class="score-label" style="color:var(--pri)">完美</div></div>
+      <div class="win-panel"><div style="font-size:16px;font-weight:900;color:var(--pri);margin-bottom:8px;letter-spacing:.5px">恭喜猜对</div><div style="font-size:10px;color:var(--text2);margin-bottom:14px;line-height:1.8">为 <strong style="color:var(--text)">广东 · 深圳</strong> 贡献<br><strong style="color:var(--acc);font-size:18px;font-weight:900">50</strong> 分</div><button class="btn btn-primary btn-block" style="margin-bottom:8px">继续挑战</button><button class="btn btn-outline btn-block">分享战绩</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 6 GLOBAL RANK -->
+<div class="phone"><span class="s-label">6 全球排行</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:45</span><span>信号 · 电量 88%</span></div>
+    <div class="hdr"><span class="hdr-tit">排行</span><div class="tog"><span class="to on">全球</span><span class="to">地区</span><span class="to">房间</span></div></div>
+    <div class="scroll">
+      <div class="pod"><div class="psp"><div class="rav" style="font-size:16px;font-weight:900">2</div><div class="pn">北方大鹅</div><div class="pb s">2</div><div class="ps">9,840</div></div><div class="psp"><div class="rav" style="width:38px;height:38px;font-size:20px;font-weight:900;color:var(--acc)">1</div><div class="pn">瓜瓜大王</div><div class="pb g">1</div><div class="ps" style="color:var(--acc)">12,850</div></div><div class="psp"><div class="rav" style="font-size:16px;font-weight:900">3</div><div class="pn">南方小瓜</div><div class="pb b">3</div><div class="ps">8,720</div></div></div>
+      <div class="rule"></div>
+      <div class="rit"><span class="rn">4</span><div class="rav">4</div><div class="rin"><div class="rin-n">撸猫达人</div><div class="rin-a">浙江</div></div><span class="rsc">7,650</span></div>
+      <div class="rit"><span class="rn">5</span><div class="rav">5</div><div class="rin"><div class="rin-n">狗头军师</div><div class="rin-a">四川</div></div><span class="rsc">6,890</span></div>
+      <div class="rit self"><span class="rn" style="color:var(--pri)">12</span><div class="rav" style="background:rgba(255,77,58,.08);border-color:rgba(255,77,58,.2)"><div style="width:16px;height:16px;background:var(--pri)"></div></div><div class="rin"><div class="rin-n">吃瓜群众小王</div><div class="rin-a">广东</div></div><span class="rsc">3,240</span></div>
+      <div class="rit"><span class="rn">13</span><div class="rav">13</div><div class="rin"><div class="rin-n">青蛙王子</div><div class="rin-a">湖南</div></div><span class="rsc">3,100</span></div>
+    </div>
+    <div class="tbar"><div class="tb"><span class="tb-dot"></span>首页</div><div class="tb"><span class="tb-dot"></span>游戏</div><div class="tb on"><span class="tb-dot"></span>排行</div><div class="tb"><span class="tb-dot"></span>我的</div></div>
+  </div>
+</div>
+
+<!-- 7 AREA RANK -->
+<div class="phone"><span class="s-label">7 地区排行</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:45</span><span>信号 · 电量 88%</span></div>
+    <div class="hdr"><span class="hdr-tit">地区排行</span><div class="tog"><span class="to">省份</span><span class="to on">城市</span></div></div>
+    <div class="scroll">
+      <div class="loc-card"><div style="font-weight:700;font-size:12px;color:var(--text);margin-bottom:4px">广东 · 深圳</div><div style="font-size:9px;color:var(--text3)">今日贡献 <b style="color:var(--acc);font-size:16px;font-weight:900">12,480</b> 分 · #5</div></div>
+      <div class="rit"><span class="rn g">1</span><div class="rav">1</div><div class="rin"><div class="rin-n">广州</div></div><span class="rsc">28,500</span></div>
+      <div class="rit"><span class="rn s">2</span><div class="rav">2</div><div class="rin"><div class="rin-n">上海</div></div><span class="rsc">24,100</span></div>
+      <div class="rit"><span class="rn b">3</span><div class="rav">3</div><div class="rin"><div class="rin-n">北京</div></div><span class="rsc">21,800</span></div>
+      <div class="rit"><span class="rn">4</span><div class="rav">4</div><div class="rin"><div class="rin-n">杭州</div></div><span class="rsc">15,300</span></div>
+      <div class="rit self"><span class="rn" style="color:var(--pri)">5</span><div class="rav" style="background:rgba(255,77,58,.08);border-color:rgba(255,77,58,.2)"><div style="width:16px;height:16px;background:var(--pri)"></div></div><div class="rin"><div class="rin-n">深圳</div></div><span class="rsc">12,480</span></div>
+      <div class="panel-sm" style="text-align:center"><div style="font-size:10px;color:var(--text2);font-weight:600">距离 #4 还差 <b style="color:var(--acc);font-size:16px;font-weight:900">2,820</b> 分</div><div style="font-size:8px;color:var(--text3);margin-top:4px;letter-spacing:.5px">邀请深圳的朋友一起来玩</div></div>
+    </div>
+    <div class="tbar"><div class="tb"><span class="tb-dot"></span>首页</div><div class="tb"><span class="tb-dot"></span>游戏</div><div class="tb on"><span class="tb-dot"></span>排行</div><div class="tb"><span class="tb-dot"></span>我的</div></div>
+  </div>
+</div>
+
+<!-- 8 PROFILE -->
+<div class="phone"><span class="s-label">8 个人中心</span>
+  <div class="screen">
+    <div class="sbar"><span class="time">9:46</span><span>信号 · 电量 85%</span></div>
+    <div class="hdr"><span class="hdr-tit">我的</span><span style="font-size:9px;color:var(--text3);letter-spacing:1px">设置</span></div>
+    <div class="scroll">
+      <div class="panel panel-accent" style="text-align:center"><div class="ua" style="width:56px;height:56px;margin:0 auto"><div class="ua-inner" style="width:40px;height:40px"></div></div><div class="un" style="margin-top:10px">吃瓜群众小王</div><div class="uid">ID GUAGUA_2024</div><div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><span style="font-size:8px;color:#FFF;padding:3px 10px;background:var(--pri);letter-spacing:.5px;font-weight:700">LV.6</span><span style="font-size:8px;color:var(--text3);padding:3px 10px;background:var(--bg2);letter-spacing:.5px;font-weight:600">广东 · 深圳</span></div></div>
+      <div class="srow"><div class="sit"><div class="sit-n">12</div><div class="sit-l">连胜</div></div><div class="sit"><div class="sit-n" style="color:var(--success)">89%</div><div class="sit-l">命中率</div></div><div class="sit"><div class="sit-n">247</div><div class="sit-l">总分</div></div><div class="sit"><div class="sit-n" style="color:var(--acc)">56</div><div class="sit-l">猜对</div></div></div>
+      <div class="loc-card"><div style="font-weight:700;font-size:10px;color:var(--text2);margin-bottom:4px;letter-spacing:.5px">今日状态</div><div style="font-size:9px;color:var(--text3);line-height:2">猜词 8 次 · 猜对 3 次 · 贡献 150 分<br>连续登录 <b style="color:var(--acc);font-weight:900">7</b> 天</div></div>
+      <div style="font-weight:700;font-size:10px;color:var(--text2);letter-spacing:1px">成就徽章</div>
+      <div class="bdg"><div class="bi"><span class="bic">&#9632;</span><span class="bin">首猜即中</span></div><div class="bi"><span class="bic">&#9632;</span><span class="bin">连胜10场</span></div><div class="bi"><span class="bic">&#9632;</span><span class="bin">满分达人</span></div><div class="bi"><span class="bic">&#9632;</span><span class="bin">城市之光</span></div><div class="bi"><span class="bic">&#9632;</span><span class="bin">周冠军</span></div><div class="bi locked"><span class="bic">&#9633;</span><span class="bin">未解锁</span></div><div class="bi locked"><span class="bic">&#9633;</span><span class="bin">未解锁</span></div><div class="bi locked"><span class="bic">&#9633;</span><span class="bin">未解锁</span></div></div>
+    </div>
+    <div class="tbar"><div class="tb"><span class="tb-dot"></span>首页</div><div class="tb"><span class="tb-dot"></span>游戏</div><div class="tb"><span class="tb-dot"></span>排行</div><div class="tb on"><span class="tb-dot"></span>我的</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let ctx=null,playing=false,nodes=[];
+function ensure(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)()}
+function toggleBGM(){
+  const b=document.querySelector('#bgmBtn')||event.target;
+  if(playing){stopBGM();b.style.background='var(--surface)'}
+  else{startBGM();b.style.background='rgba(255,77,58,.1)'}
+}
+function startBGM(){
+  if(playing)return;ensure();
+  const m=ctx.createGain();m.gain.value=.018;m.connect(ctx.destination);nodes.push(m);
+  const now=ctx.currentTime;
+  const pent=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99,880];
+  for(let i=0;i<80;i++){const t=now+i*2.4,f=pent[Math.floor(Math.random()*pent.length)],o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+2.2);o.connect(g);g.connect(m);o.start(t);o.stop(t+2.4);nodes.push(o,g)}
+  const chords=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,329.63]];
+  for(let bar=0;bar<40;bar++){const t=now+bar*4.8;chords[bar%4].forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.01,t+.5);g.gain.linearRampToValueAtTime(.005,t+4);g.gain.linearRampToValueAtTime(0,t+4.8);o.connect(g);g.connect(m);o.start(t);o.stop(t+4.8);nodes.push(o,g)})}
+  for(let i=0;i<40;i++){const t=now+i*4.8+2.4,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=1047;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.015,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+2);o.connect(g);g.connect(m);o.start(t);o.stop(t+2);nodes.push(o,g)}
+  playing=true;
+}
+function stopBGM(){nodes.forEach(n=>{try{n.stop?.()}catch(e){}try{n.disconnect?.()}catch(e){}});nodes=[];playing=false}
+document.addEventListener('click',()=>{if(!playing)startBGM()},{once:true});
+</script>
+</body>
+</html>

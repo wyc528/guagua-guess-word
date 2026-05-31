@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 — 水果派对</title>
+<style>
+/* ========== FRUIT PARTY THEME ========== */
+:root {
+  --bg: #FFFBF2;
+  --card: #FFFFFF;
+  --card2: #FFF8EC;
+  --melon-r: #FF3D60;
+  --melon-r-d: #D42E4A;
+  --melon-g: #3CB860;
+  --melon-g-d: #2A8C44;
+  --mango: #FF9A20;
+  --mango-d: #D47A10;
+  --berry: #7755DD;
+  --berry-d: #5A3DB0;
+  --kiwi: #8CC63F;
+  --kiwi-d: #6A9A28;
+  --lemon: #FFDD3A;
+  --lemon-d: #D4B820;
+  --orange: #FF6A2E;
+  --orange-d: #D44E18;
+  --text: #2A2018;
+  --text2: #7A6A50;
+  --text3: #B0A090;
+  --border: #F0E8D8;
+  --border2: #E8DDCC;
+  --font: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#F5EDE0;display:flex;justify-content:center;align-items:center;
+  min-height:100vh;font-family:var(--font);padding:20px;
+}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1600px;width:100%;}
+@media(max-width:1400px){.gallery{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:1050px){.gallery{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:700px){.gallery{grid-template-columns:1fr;}}
+
+.phone{
+  width:390px;height:844px;background:var(--bg);
+  border-radius:32px;overflow:hidden;position:relative;margin:0 auto;
+  border:3px solid #E8DDCC;box-shadow:0 0 40px rgba(0,0,0,0.06);
+}
+.phone-inner{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;position:relative;}
+.phone-inner::-webkit-scrollbar{width:3px;}
+.phone-inner::-webkit-scrollbar-thumb{background:#E0D5C0;border-radius:2px;}
+
+/* ===== FRUIT BG PATTERN ===== */
+.fruit-bg{
+  position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;border-radius:32px;
+  opacity:0.25;
+}
+.fruit-dot{
+  position:absolute;font-size:28px;
+  animation:fruitFloat 4s ease-in-out infinite;
+}
+.fruit-dot:nth-child(1){top:5%;left:8%;animation-delay:0s;}
+.fruit-dot:nth-child(2){top:12%;left:78%;animation-delay:0.8s;}
+.fruit-dot:nth-child(3){top:28%;left:15%;animation-delay:1.6s;font-size:20px;}
+.fruit-dot:nth-child(4){top:22%;left:85%;animation-delay:2.4s;font-size:18px;}
+.fruit-dot:nth-child(5){top:45%;left:5%;animation-delay:3.2s;font-size:22px;}
+.fruit-dot:nth-child(6){top:38%;left:92%;animation-delay:0.4s;}
+.fruit-dot:nth-child(7){top:58%;left:10%;animation-delay:1.2s;font-size:16px;}
+.fruit-dot:nth-child(8){top:52%;left:80%;animation-delay:2s;}
+.fruit-dot:nth-child(9){top:72%;left:18%;animation-delay:2.8s;font-size:24px;}
+.fruit-dot:nth-child(10){top:68%;left:88%;animation-delay:3.6s;font-size:20px;}
+@keyframes fruitFloat{
+  0%,100%{transform:translateY(0) rotate(0deg);}
+  50%{transform:translateY(-14px) rotate(6deg);}
+}
+
+/* ===== BTN ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--font);font-weight:800;border:none;cursor:pointer;
+  letter-spacing:0.5px;transition:all 0.08s;border-radius:50px;
+}
+.btn:active{transform:translateY(3px);}
+
+.btn-melon{
+  background:var(--melon-r);color:#fff;font-size:16px;padding:14px 32px;
+  box-shadow:0 5px 0 var(--melon-r-d),0 8px 20px rgba(255,61,96,0.2);
+}
+.btn-melon:active{box-shadow:0 1px 0 var(--melon-r-d);}
+
+.btn-mango{
+  background:var(--mango);color:#fff;font-size:15px;padding:13px 28px;
+  box-shadow:0 5px 0 var(--mango-d),0 8px 20px rgba(255,154,32,0.2);
+}
+.btn-mango:active{box-shadow:0 1px 0 var(--mango-d);}
+
+.btn-green{
+  background:var(--melon-g);color:#fff;font-size:15px;padding:13px 28px;
+  box-shadow:0 5px 0 var(--melon-g-d),0 8px 20px rgba(60,184,96,0.15);
+}
+.btn-green:active{box-shadow:0 1px 0 var(--melon-g-d);}
+
+.btn-berry{
+  background:var(--berry);color:#fff;font-size:15px;padding:13px 28px;
+  box-shadow:0 5px 0 var(--berry-d),0 8px 20px rgba(119,85,221,0.2);
+}
+.btn-berry:active{box-shadow:0 1px 0 var(--berry-d);}
+
+.btn-outline{
+  background:transparent;color:var(--text2);border:2px solid var(--border2);
+  box-shadow:none;font-size:13px;padding:11px 22px;
+}
+.btn-outline:active{transform:translateY(2px);background:rgba(0,0,0,0.02);}
+
+.btn-sm{padding:8px 18px;font-size:12px;}
+
+/* ===== CARD ===== */
+.card{
+  background:var(--card);border-radius:20px;padding:18px;
+  border:1px solid var(--border);
+  box-shadow:0 2px 12px rgba(0,0,0,0.04);
+}
+
+/* ===== TAG ===== */
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:10px;font-weight:700;padding:4px 10px;border-radius:20px;
+}
+.tag-r{background:#FFF0F3;color:var(--melon-r);}
+.tag-g{background:#F0FFF4;color:var(--melon-g);}
+.tag-y{background:#FFF8E8;color:var(--mango);}
+.tag-b{background:#F4F0FF;color:var(--berry);}
+
+/* ===== FRUIT MASCOT ===== */
+.fruit-mascot{
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.fruit-mascot .main{font-size:72px;animation:mascotBounce 2s ease-in-out infinite;}
+.fruit-mascot .orbiter{
+  position:absolute;font-size:18px;
+  animation:orbitFruit 4s linear infinite;
+}
+@keyframes mascotBounce{
+  0%,100%{transform:translateY(0) scale(1);}
+  30%{transform:translateY(-16px) scale(1.05);}
+  60%{transform:translateY(-4px) scale(0.98);}
+}
+@keyframes orbitFruit{
+  0%{transform:rotate(0deg) translateX(58px);}
+  100%{transform:rotate(360deg) translateX(58px);}
+}
+
+/* ===== SCORE ===== */
+.score-fruit{
+  font-size:56px;font-weight:900;letter-spacing:-1px;line-height:1;
+}
+.score-lo{color:var(--melon-r);}
+.score-mid{color:var(--mango);}
+.score-win{
+  color:var(--melon-g);
+  animation:winBounce 0.4s ease infinite alternate;
+}
+@keyframes winBounce{
+  0%{transform:scale(1);}
+  100%{transform:scale(1.08);}
+}
+
+/* ===== PROGRESS BAR ===== */
+.juice-bar{
+  width:100%;height:14px;background:#F0E8D8;border-radius:10px;overflow:hidden;
+}
+.juice-fill{
+  height:100%;border-radius:10px;transition:width 0.4s ease;
+}
+.juice-lo{background:linear-gradient(90deg,#FF6B80,#FF3D60);}
+.juice-mid{background:linear-gradient(90deg,#FFB840,#FF9A20);}
+.juice-win{background:linear-gradient(90deg,#5CD878,#3CB860);}
+
+/* ===== SEED DECORATION ===== */
+.seed-dots{
+  display:flex;gap:4px;justify-content:center;
+}
+.seed-dots span{
+  width:5px;height:8px;border-radius:3px;background:var(--text3);
+}
+
+/* ===== FRUIT SLICE INPUT ===== */
+.fruit-input{
+  width:100%;background:var(--card);border:2px solid var(--border);
+  color:var(--text);font-size:16px;padding:14px 18px;border-radius:50px;
+  outline:none;font-family:var(--font);
+  transition:border-color 0.2s;
+}
+.fruit-input::placeholder{color:var(--text3);font-size:14px;}
+.fruit-input:focus{border-color:var(--melon-r);}
+
+/* ===== PODIUM ===== */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:10px 0;}
+.pod-spot{text-align:center;}
+.pod-spot .p-av{
+  width:50px;height:50px;border-radius:50%;margin:0 auto 6px;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  background:#FFF;border:2px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+.pod-spot.t1 .p-av{width:66px;height:66px;font-size:34px;border-color:var(--mango);}
+.pod-spot .p-bar{
+  width:56px;border-radius:10px 10px 0 0;margin:0 auto;
+  display:flex;align-items:flex-end;justify-content:center;
+  font-size:16px;font-weight:900;color:#fff;padding-top:8px;
+}
+.pod-spot.t1 .p-bar{width:74px;height:84px;background:linear-gradient(180deg,#FFC840,#FF9A20);font-size:22px;}
+.pod-spot.t2 .p-bar{height:62px;background:linear-gradient(180deg,#D0D0E0,#B0B0C0);}
+.pod-spot.t3 .p-bar{height:46px;background:linear-gradient(180deg,#FFA060,#FF6A2E);}
+.pod-spot .p-nm{font-size:11px;font-weight:700;color:var(--text);margin-top:6px;}
+.pod-spot .p-sc{font-size:10px;color:var(--text3);}
+
+/* ===== CHAT ROW ===== */
+.chat-row{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:var(--card);border-radius:14px;border:1px solid var(--border);
+}
+.chat-row .face{font-size:20px;}
+.chat-row .msg{flex:1;font-size:12px;color:var(--text2);}
+.chat-row .pts{font-size:13px;font-weight:800;}
+
+/* ===== SCREEN ===== */
+.scr{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:100%;position:relative;z-index:1;}
+
+/* ===== FRUIT POP ===== */
+.fruit-pop{
+  position:absolute;font-size:32px;pointer-events:none;z-index:300;
+  animation:popBurst 1.2s ease-out forwards;
+}
+@keyframes popBurst{
+  0%{transform:scale(0) rotate(0);opacity:1;}
+  60%{transform:scale(1.6) rotate(20deg);opacity:0.8;}
+  100%{transform:scale(2.2) rotate(-15deg);opacity:0;}
+}
+
+/* ===== JUICE SPLASH ===== */
+.juice-drop{
+  position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:300;
+  animation:juiceFly 1.5s ease-out forwards;
+}
+@keyframes juiceFly{
+  0%{transform:translate(0,0) scale(1);opacity:1;}
+  100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0;}
+}
+
+/* ===== TAB BAR ===== */
+.tab-bar{
+  display:flex;background:var(--card);border-radius:16px 16px 0 0;
+  margin-top:auto;border-top:1px solid var(--border);
+}
+.tb{flex:1;text-align:center;padding:8px 4px;font-size:10px;color:var(--text3);cursor:pointer;}
+.tb .ico{font-size:16px;display:block;margin-bottom:1px;}
+.tb.on{color:var(--melon-r);}
+
+/* ===== FRUIT CARD LIST ===== */
+.fruit-card-row{
+  display:flex;align-items:center;gap:12px;
+  padding:14px;background:var(--card);border-radius:16px;
+  border:1px solid var(--border);
+}
+.fruit-card-row .fc-emoji{font-size:36px;}
+.fruit-card-row .fc-info{flex:1;}
+.fruit-card-row .fc-info .fc-t{font-size:14px;font-weight:800;color:var(--text);}
+.fruit-card-row .fc-info .fc-s{font-size:11px;color:var(--text3);margin-top:2px;}
+
+/* ===== SECTION HEADER ===== */
+.sec-hd{
+  font-size:11px;font-weight:700;color:var(--text3);letter-spacing:2px;
+  display:flex;align-items:center;gap:6px;
+}
+.sec-hd::after{content:"";flex:1;height:1px;background:var(--border);}
+
+/* ===== ACHIEVEMENT ===== */
+.ach{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 14px;
+  border-radius:20px;font-size:11px;font-weight:700;border:1px solid;
+}
+.ach-gold{color:#C08020;background:#FFF8E8;border-color:#F0D080;}
+.ach-pink{color:var(--melon-r);background:#FFF0F3;border-color:#FFCCD4;}
+.ach-blue{color:var(--berry);background:#F4F0FF;border-color:#D4CCF0;}
+.ach-green{color:var(--melon-g);background:#F0FFF4;border-color:#C0E8CC;}
+
+/* ===== PROFILE CENTER ===== */
+.pf-center{text-align:center;}
+.pf-center .pf-av{
+  width:80px;height:80px;border-radius:50%;margin:0 auto 12px;
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+  background:linear-gradient(135deg,#FFF0F3,#FFF8E8,#F0FFF4);
+  border:3px solid var(--melon-r);
+}
+.pf-center .pf-nm{font-size:20px;font-weight:900;color:var(--text);}
+.pf-center .pf-rl{font-size:12px;color:var(--melon-r);font-weight:700;margin-top:2px;}
+
+/* stats grid */
+.stat-grid{display:flex;gap:8px;}
+.stat-it{
+  flex:1;text-align:center;padding:14px 6px;background:var(--card);
+  border-radius:16px;border:1px solid var(--border);
+}
+.stat-it .sv{font-size:22px;font-weight:900;}
+.stat-it .sl{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* horizontal scroll */
+.h-scroll{display:flex;gap:10px;overflow-x:auto;padding:0 0 4px;scroll-snap-type:x mandatory;}
+.h-scroll::-webkit-scrollbar{height:0;}
+.h-scroll .hs-card{
+  min-width:140px;scroll-snap-align:start;
+  background:var(--card);border-radius:16px;padding:14px;
+  border:1px solid var(--border);text-align:center;
+}
+.hs-card .hs-em{font-size:40px;margin-bottom:6px;}
+.hs-card .hs-t{font-size:12px;font-weight:800;color:var(--text);}
+.hs-card .hs-s{font-size:10px;color:var(--text3);margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="gallery">
+
+<!-- ==================== ① HOME · 水果摊 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">🍉</span><span class="fruit-dot">🍊</span><span class="fruit-dot">🍋</span>
+    <span class="fruit-dot">🫐</span><span class="fruit-dot">🥝</span><span class="fruit-dot">🍓</span>
+    <span class="fruit-dot">🍑</span><span class="fruit-dot">🍇</span><span class="fruit-dot">🥭</span>
+    <span class="fruit-dot">🍒</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <!-- Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:22px;font-weight:900;color:var(--text);">🍉 瓜瓜水果摊</div>
+          <div style="font-size:11px;color:var(--text3);">新鲜开张 · 今天猜什么瓜</div>
+        </div>
+        <span class="tag tag-r">🆕 今日鲜果</span>
+      </div>
+
+      <!-- Mascot -->
+      <div class="fruit-mascot" style="padding:8px 0;">
+        <span class="main">🍉</span>
+        <span class="orbiter" style="animation-delay:0s;">🍓</span>
+        <span class="orbiter" style="animation-delay:1.3s;">🥝</span>
+        <span class="orbiter" style="animation-delay:2.6s;">🍊</span>
+      </div>
+
+      <!-- Stats -->
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1;text-align:center;padding:14px 8px;background:linear-gradient(135deg,#FFF5F5,#FFF8F0);border-radius:16px;border:1px solid var(--border);">
+          <div style="font-size:24px;font-weight:900;color:var(--melon-r);">9,999</div>
+          <div style="font-size:10px;color:var(--text3);">🍉 吃瓜群众</div>
+        </div>
+        <div style="flex:1;text-align:center;padding:14px 8px;background:linear-gradient(135deg,#FFF8F0,#FFFFF0);border-radius:16px;border:1px solid var(--border);">
+          <div style="font-size:24px;font-weight:900;color:var(--mango);">358</div>
+          <div style="font-size:10px;color:var(--text3);">🧃 今日榨汁</div>
+        </div>
+      </div>
+
+      <!-- Online -->
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--card);border-radius:14px;border:1px solid var(--border);">
+        <span style="width:8px;height:8px;background:var(--melon-g);border-radius:50%;animation:dotB 0.8s ease infinite;"></span>
+        <span style="font-size:12px;color:var(--text2);">在线榨汁中 <b style="color:var(--text);">89人</b></span>
+        <span style="flex:1;"></span>
+        <span class="tag tag-y">🔥 鲜榨热榜</span>
+      </div>
+
+      <!-- Hot rooms -->
+      <div class="sec-hd">🧃 热门榨汁房</div>
+      <div class="h-scroll">
+        <div class="hs-card">
+          <div class="hs-em">🎯</div><div class="hs-t">瓜王挑战赛</div><div class="hs-s">247人榨汁中</div>
+        </div>
+        <div class="hs-card">
+          <div class="hs-em">🌸</div><div class="hs-t">新手友好坊</div><div class="hs-s">房管手把手教</div>
+        </div>
+        <div class="hs-card">
+          <div class="hs-em">⚡</div><div class="hs-t">闪电速榨</div><div class="hs-s">高手云集</div>
+        </div>
+        <div class="hs-card">
+          <div class="hs-em">💀</div><div class="hs-t">地狱酸柠檬</div><div class="hs-s">不限次数</div>
+        </div>
+      </div>
+
+      <button class="btn btn-melon" style="width:100%;">🍉 开始榨汁 · 冲!!</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-mango btn-sm" style="flex:1;">🎲 混入摊位</button>
+        <button class="btn btn-outline btn-sm" style="flex:1;">🔗 摇水果搭子</button>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tb on"><span class="ico">🏠</span>果摊</div>
+        <div class="tb"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb"><span class="ico">🏆</span>果园</div>
+        <div class="tb"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ② GAME · 榨汁挑战 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">🍉</span><span class="fruit-dot">🍋</span><span class="fruit-dot">🫐</span>
+    <span class="fruit-dot">🥝</span><span class="fruit-dot">🍓</span><span class="fruit-dot">🍊</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:18px;font-weight:900;color:var(--text);">🧃 榨汁挑战台</div>
+        <span class="tag tag-r">🎯 第 3/10 轮</span>
+      </div>
+
+      <!-- Timer -->
+      <div style="text-align:center;font-size:12px;color:var(--text3);">
+        ⏱️ 剩余榨汁时间: <b style="color:var(--melon-r);">1:42</b>
+      </div>
+
+      <!-- Blender card -->
+      <div style="background:linear-gradient(135deg,#FFFBF2,#FFF8EC,#FFFBF2);border:2px solid var(--border);border-radius:20px;padding:24px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:8px;">🧃</div>
+        <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 提示 01/03 ◂</div>
+        <div style="font-size:20px;font-weight:900;color:var(--text);margin-top:6px;">"四个字 · 网络流行语"</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:6px;">🔍 形容一个人特别特别厉害</div>
+      </div>
+
+      <!-- Input -->
+      <div style="display:flex;gap:8px;">
+        <input class="fruit-input" placeholder="输入你的榨汁配方..." value="绝绝子" style="flex:1;">
+        <button class="btn btn-melon" style="padding:14px 22px;">榨!!</button>
+      </div>
+
+      <div style="font-size:11px;color:var(--text3);text-align:center;">已榨 3 次 · 剩余 7 次</div>
+
+      <!-- History -->
+      <div class="chat-row">
+        <span class="face">😅</span><span class="msg">"牛逼哄哄"</span><span class="pts" style="color:var(--melon-r);">23</span>
+      </div>
+      <div class="chat-row">
+        <span class="face">🤨</span><span class="msg">"有点东西"</span><span class="pts" style="color:var(--orange);">45</span>
+      </div>
+      <div class="chat-row">
+        <span class="face">😯</span><span class="msg">"绝绝子"</span><span class="pts" style="color:var(--mango);">87</span>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🏠</span>果摊</div>
+        <div class="tb on"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb"><span class="ico">🏆</span>果园</div>
+        <div class="tb"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ③ WRONG · 酸柠檬 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">🍋</span><span class="fruit-dot">🍋</span><span class="fruit-dot">🍋</span>
+    <span class="fruit-dot">🍋</span><span class="fruit-dot">🍋</span><span class="fruit-dot">🍋</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;text-align:center;justify-content:center;">
+      <div style="font-size:72px;">🍋😖</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 酸到变形 ◂</div>
+      <div class="score-fruit score-lo">23</div>
+      <div style="font-size:11px;color:var(--text3);">/ 100 分</div>
+
+      <div class="juice-bar" style="margin-top:8px;width:80%;">
+        <div class="juice-fill juice-lo" style="width:23%;"></div>
+      </div>
+
+      <div style="background:#FFFBF2;border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:10px;width:100%;">
+        <div style="font-size:15px;font-weight:800;color:var(--melon-r);">"酸死了!!方向完全不对"</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">这颗柠檬太酸了 · 换一颗再榨</div>
+      </div>
+
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">🍋 冷却 5 秒后再榨</div>
+
+      <button class="btn btn-melon" style="width:100%;">🔄 换颗瓜继续榨</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">💡 看提示 (白嫖)</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tb"><span class="ico">🏠</span>果摊</div>
+        <div class="tb on"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb"><span class="ico">🏆</span>果园</div>
+        <div class="tb"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ④ CLOSE · 快熟了 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">🥭</span><span class="fruit-dot">🍑</span><span class="fruit-dot">🥭</span>
+    <span class="fruit-dot">🍑</span><span class="fruit-dot">🥭</span><span class="fruit-dot">🍑</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;text-align:center;justify-content:center;">
+      <div style="font-size:72px;">🥭😤</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 快熟了!! ◂</div>
+      <div class="score-fruit score-mid">87</div>
+      <div style="font-size:11px;color:var(--text3);">/ 100 分</div>
+
+      <div class="juice-bar" style="margin-top:8px;width:80%;">
+        <div class="juice-fill juice-mid" style="width:87%;"></div>
+      </div>
+
+      <div style="background:#FFFBF2;border:1px solid #F0E0C0;border-radius:16px;padding:16px;margin-top:10px;width:100%;">
+        <div style="font-size:15px;font-weight:800;color:var(--mango);">"就差一步榨出来了!!"</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;">芒果快熟了 · 稍微调整下角度就行</div>
+      </div>
+
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">⏱️ 冷却 5 秒</div>
+
+      <button class="btn btn-mango" style="width:100%;">⚡ 继续榨 · 差一步</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">💡 最后一个提示</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tb"><span class="ico">🏠</span>果摊</div>
+        <div class="tb on"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb"><span class="ico">🏆</span>果园</div>
+        <div class="tb"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑤ WIN · 果汁喷发 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">🍉</span><span class="fruit-dot">🍓</span><span class="fruit-dot">🥝</span>
+    <span class="fruit-dot">🍊</span><span class="fruit-dot">🍇</span><span class="fruit-dot">🍒</span>
+    <span class="fruit-dot">🍑</span><span class="fruit-dot">🥭</span><span class="fruit-dot">🫐</span>
+    <span class="fruit-dot">🍋</span>
+  </div>
+  <!-- Fruit pop特效 -->
+  <span class="fruit-pop" style="top:18%;left:15%;animation-delay:0.1s;">🍉</span>
+  <span class="fruit-pop" style="top:22%;left:50%;animation-delay:0.4s;">🍓</span>
+  <span class="fruit-pop" style="top:15%;left:72%;animation-delay:0.7s;">🥝</span>
+  <span class="fruit-pop" style="top:35%;left:30%;animation-delay:0.2s;">🍊</span>
+  <span class="fruit-pop" style="top:28%;left:60%;animation-delay:0.5s;">🍇</span>
+  <span class="fruit-pop" style="top:40%;left:20%;animation-delay:0.8s;">🍒</span>
+  <span class="fruit-pop" style="top:32%;left:78%;animation-delay:0.35s;">🥭</span>
+  <span class="fruit-pop" style="top:45%;left:45%;animation-delay:0.65s;">🍑</span>
+  <!-- Juice drops -->
+  <span class="juice-drop" style="top:50%;left:20%;--dx:60px;--dy:-80px;animation-delay:0.1s;background:var(--melon-r);"></span>
+  <span class="juice-drop" style="top:48%;left:40%;--dx:-50px;--dy:-90px;animation-delay:0.3s;background:var(--mango);"></span>
+  <span class="juice-drop" style="top:52%;left:60%;--dx:40px;--dy:-70px;animation-delay:0.5s;background:var(--melon-g);"></span>
+  <span class="juice-drop" style="top:46%;left:80%;--dx:-60px;--dy:-85px;animation-delay:0.2s;background:var(--berry);"></span>
+  <span class="juice-drop" style="top:55%;left:30%;--dx:70px;--dy:-60px;animation-delay:0.4s;background:var(--orange);"></span>
+  <span class="juice-drop" style="top:50%;left:50%;--dx:-40px;--dy:-95px;animation-delay:0.6s;background:var(--kiwi);"></span>
+
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;text-align:center;justify-content:center;">
+      <div style="font-size:72px;">🍉✨🧃</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:2px;">▸ 鲜榨成功!! ◂</div>
+      <div class="score-fruit score-win">99+</div>
+      <div style="font-size:14px;color:var(--melon-g);font-weight:800;animation:dotB 0.5s ease infinite;">★ 鲜榨之王 ★</div>
+
+      <div class="juice-bar" style="margin-top:8px;width:80%;">
+        <div class="juice-fill juice-win" style="width:100%;"></div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#F0FFF4,#FFFBF2);border:2px solid #C0E8CC;border-radius:16px;padding:16px;margin-top:10px;width:100%;">
+        <div style="font-size:16px;font-weight:900;color:var(--melon-g);">"卧槽鲜榨成功!!好喝!!"</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;">这杯果汁封神了 · 快去发朋友圈装逼</div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+        <span class="ach ach-gold">🏆 榨汁之王</span>
+        <span class="ach ach-pink">🧃 鲜榨认证</span>
+        <span class="ach ach-blue">💎 果汁大师</span>
+      </div>
+
+      <button class="btn btn-green" style="width:100%;">📸 截图发朋友圈装逼</button>
+      <button class="btn btn-melon" style="width:100%;">🔄 继续榨汁 · 冲冲冲</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tb"><span class="ico">🏠</span>果摊</div>
+        <div class="tb on"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb"><span class="ico">🏆</span>果园</div>
+        <div class="tb"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑥ GLOBAL RANK · 果园排行 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">🏆</span><span class="fruit-dot">🌟</span><span class="fruit-dot">💎</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:18px;font-weight:900;color:var(--text);">🏆 全球果园榜</div>
+        <span class="tag tag-y">🍉 丰收季</span>
+      </div>
+
+      <!-- Tab切换 -->
+      <div style="display:flex;background:var(--card);border-radius:12px;padding:3px;border:1px solid var(--border);">
+        <div style="flex:1;text-align:center;padding:8px;font-size:12px;font-weight:700;color:#fff;background:var(--mango);border-radius:10px;">🌍 全球</div>
+        <div style="flex:1;text-align:center;padding:8px;font-size:12px;color:var(--text3);border-radius:10px;">📍 同城</div>
+      </div>
+
+      <!-- Podium -->
+      <div class="podium">
+        <div class="pod-spot t2">
+          <div class="p-av">🔥</div><div class="p-bar">2</div>
+          <div class="p-nm">猜词永动机</div><div class="p-sc">8,742</div>
+        </div>
+        <div class="pod-spot t1">
+          <div class="p-av">👑</div><div class="p-bar">1</div>
+          <div class="p-nm">吃瓜王者</div><div class="p-sc">9,999</div>
+        </div>
+        <div class="pod-spot t3">
+          <div class="p-av">⚡</div><div class="p-bar">3</div>
+          <div class="p-nm">闪电侠</div><div class="p-sc">8,310</div>
+        </div>
+      </div>
+
+      <!-- List 4-6 -->
+      <div class="fruit-card-row">
+        <span style="font-weight:900;color:var(--text3);width:24px;">4</span>
+        <span class="fc-emoji">🎯</span>
+        <div class="fc-info"><div class="fc-t">精准打击</div></div>
+        <span style="font-weight:800;color:var(--mango);">7,956</span>
+      </div>
+      <div class="fruit-card-row">
+        <span style="font-weight:900;color:var(--text3);width:24px;">5</span>
+        <span class="fc-emoji">💪</span>
+        <div class="fc-info"><div class="fc-t">大力出奇迹</div></div>
+        <span style="font-weight:800;color:var(--mango);">7,421</span>
+      </div>
+
+      <!-- My rank -->
+      <div style="background:linear-gradient(135deg,#FFFBF2,#FFF8E8);border:2px solid #F0D080;border-radius:16px;padding:14px;display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:900;color:var(--mango);font-size:24px;">#42</span>
+        <span style="font-size:24px;">🍉</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">你</span>
+        <span class="tag tag-y">🍉 瓜田新秀</span>
+        <span style="font-weight:800;color:var(--mango);">3,210</span>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🏠</span>果摊</div>
+        <div class="tb"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb on"><span class="ico">🏆</span>果园</div>
+        <div class="tb"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑦ AREA RANK · 同城果园 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">📍</span><span class="fruit-dot">🍎</span><span class="fruit-dot">🍐</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:18px;font-weight:900;color:var(--text);">📍 北京同城果园</div>
+          <div style="font-size:10px;color:var(--text3);">附近的果农都在这里</div>
+        </div>
+        <span class="tag tag-g">📍 同城</span>
+      </div>
+
+      <div style="display:flex;background:var(--card);border-radius:12px;padding:3px;border:1px solid var(--border);">
+        <div style="flex:1;text-align:center;padding:8px;font-size:12px;color:var(--text3);border-radius:10px;">🌍 全球</div>
+        <div style="flex:1;text-align:center;padding:8px;font-size:12px;font-weight:700;color:#fff;background:var(--berry);border-radius:10px;">📍 同城</div>
+      </div>
+
+      <div class="podium">
+        <div class="pod-spot t2">
+          <div class="p-av">🎮</div><div class="p-bar">2</div>
+          <div class="p-nm">海淀学霸</div><div class="p-sc">5,888</div>
+        </div>
+        <div class="pod-spot t1">
+          <div class="p-av">🍉</div><div class="p-bar">1</div>
+          <div class="p-nm">朝阳群众</div><div class="p-sc">6,420</div>
+        </div>
+        <div class="pod-spot t3">
+          <div class="p-av">☕</div><div class="p-bar">3</div>
+          <div class="p-nm">国贸摸鱼王</div><div class="p-sc">5,210</div>
+        </div>
+      </div>
+
+      <div class="fruit-card-row">
+        <span style="font-weight:900;color:var(--text3);width:24px;">4</span>
+        <span class="fc-emoji">🚇</span>
+        <div class="fc-info"><div class="fc-t">地铁战神</div></div>
+        <span style="font-weight:800;color:var(--mango);">4,890</span>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#F4F0FF,#FFFBF2);border:2px solid #D4CCF0;border-radius:16px;padding:14px;display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:900;color:var(--berry);font-size:24px;">#8</span>
+        <span style="font-size:24px;">🍉</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">你</span>
+        <span class="tag tag-b">⭐ 城里有名</span>
+        <span style="font-weight:800;color:var(--mango);">3,210</span>
+      </div>
+
+      <button class="btn btn-berry" style="width:100%;">📢 摇附近的果农来玩</button>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🏠</span>果摊</div>
+        <div class="tb"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb on"><span class="ico">🏆</span>果园</div>
+        <div class="tb"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑧ PROFILE · 我的果园 ==================== -->
+<div class="phone">
+  <div class="fruit-bg">
+    <span class="fruit-dot">🍉</span><span class="fruit-dot">🍓</span><span class="fruit-dot">🥝</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div class="pf-center">
+        <div class="pf-av">🍉</div>
+        <div class="pf-nm">吃瓜群众_01</div>
+        <div class="pf-rl">🍉 瓜田新秀</div>
+        <div style="display:flex;gap:20px;justify-content:center;margin-top:6px;font-size:11px;color:var(--text3);">
+          <span>关注 <b style="color:var(--text2);">128</b></span>
+          <span>粉丝 <b style="color:var(--text2);">3.4k</b></span>
+          <span>获赞 <b style="color:var(--text2);">9.9k</b></span>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-it">
+          <div class="sv" style="color:var(--melon-g);">3,210</div>
+          <div class="sl">🍉 总积分</div>
+        </div>
+        <div class="stat-it">
+          <div class="sv" style="color:var(--mango);">87%</div>
+          <div class="sl">🧃 命中率</div>
+        </div>
+        <div class="stat-it">
+          <div class="sv" style="color:var(--melon-r);">42</div>
+          <div class="sl">⚡ 连榨</div>
+        </div>
+      </div>
+
+      <div class="sec-hd">🏅 果园成就</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span class="ach ach-gold">🏆 榨汁王x3</span>
+        <span class="ach ach-pink">🍉 初出茅庐</span>
+        <span class="ach ach-blue">⚡ 连榨王者</span>
+        <span class="ach ach-green">🌟 果库达人</span>
+        <span class="ach ach-gold">💎 全勤果农</span>
+      </div>
+
+      <button class="btn btn-melon" style="width:100%;">📸 分享战绩 · 朋友圈装逼</button>
+      <button class="btn btn-mango" style="width:100%;">🔗 摇果农一起冲榜</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">⚙️ 设置 & 关于果园</button>
+
+      <div class="tab-bar">
+        <div class="tb"><span class="ico">🏠</span>果摊</div>
+        <div class="tb"><span class="ico">🧃</span>榨汁</div>
+        <div class="tb"><span class="ico">🏆</span>果园</div>
+        <div class="tb on"><span class="ico">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===== BGM: FRESH FRUIT BEATS ===== -->
+<script>
+(function(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  let ctx=null,playing=false;
+  function start(){
+    if(playing)return;
+    playing=true;ctx=new AC();
+    const m=ctx.createGain();m.gain.value=0.045;m.connect(ctx.destination);
+    const notes=[262,330,392,523,659,784,1047];
+    const chords=[[262,330,392],[349,440,523],[262,330,392],[392,494,587]];
+    let s=0;
+    function t(){
+      if(!playing)return;
+      const T=ctx.currentTime;
+      chords[s%4].forEach(f=>{
+        const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(f,T);
+        const g=ctx.createGain();g.gain.setValueAtTime(0.02,T);
+        g.gain.exponentialRampToValueAtTime(0.001,T+0.7);
+        o.connect(g).connect(m);o.start(T);o.stop(T+0.7);
+      });
+      const k=ctx.createOscillator();k.type='sine';
+      k.frequency.setValueAtTime(80,T);k.frequency.exponentialRampToValueAtTime(20,T+0.1);
+      const kg=ctx.createGain();kg.gain.setValueAtTime(0.12,T);
+      kg.gain.exponentialRampToValueAtTime(0.001,T+0.16);
+      k.connect(kg).connect(m);k.start(T);k.stop(T+0.16);
+      const h=ctx.createOscillator();h.type='square';h.frequency.setValueAtTime(5000,T);
+      const hg=ctx.createGain();hg.gain.setValueAtTime(0.008,T);
+      hg.gain.exponentialRampToValueAtTime(0.001,T+0.04);
+      h.connect(hg).connect(m);h.start(T);h.stop(T+0.04);
+      if(s%2===0){
+        const mel=ctx.createOscillator();mel.type='triangle';
+        mel.frequency.setValueAtTime(notes[s%7],T);
+        const mg=ctx.createGain();mg.gain.setValueAtTime(0.035,T);
+        mg.gain.exponentialRampToValueAtTime(0.001,T+0.22);
+        mel.connect(mg).connect(m);mel.start(T);mel.stop(T+0.22);
+      }
+      s++;setTimeout(t,380);
+    }
+    t();
+  }
+  document.addEventListener('click',start,{once:true});
+  document.addEventListener('touchstart',start,{once:true});
+  setTimeout(()=>{try{start()}catch(e){}},500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 · 原神风格配色方案</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#1a1d29;color:#eee;padding:30px;display:flex;flex-direction:column;align-items:center;gap:40px}
+h1{text-align:center;font-size:28px;color:#E6C200;letter-spacing:2px;margin-bottom:8px}
+.sub{text-align:center;color:#889;font-size:13px;margin-bottom:10px}
+
+.palette-row{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;max-width:1400px}
+
+/* Palette card */
+.palette{background:#252836;border-radius:16px;padding:28px 24px;width:420px;border:1px solid #333}
+.palette h2{font-size:18px;margin-bottom:4px;letter-spacing:1px}
+.palette .theme{font-size:12px;color:#889;margin-bottom:20px}
+
+/* Swatch grid */
+.swatches{display:flex;flex-direction:column;gap:12px}
+.swatch-row{display:flex;align-items:center;gap:14px}
+.swatch-circle{width:44px;height:44px;border-radius:50%;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.15)}
+.swatch-rect{width:44px;height:44px;border-radius:8px;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.15)}
+.swatch-info{flex:1}
+.swatch-label{font-size:13px;font-weight:600;color:#ddd}
+.swatch-use{font-size:11px;color:#888;margin-top:2px}
+.swatch-hex{font-size:12px;font-family:monospace;color:#aaa;text-align:right}
+
+/* Preview mini */
+.mini-preview{margin-top:20px;padding:16px;border-radius:12px;display:flex;flex-direction:column;gap:10px}
+.mini-title{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#888;margin-bottom:4px}
+.mini-row{display:flex;gap:8px;align-items:center}
+.mini-btn{height:36px;border-radius:50px;padding:0 20px;font-size:12px;font-weight:600;border:none;cursor:default;display:flex;align-items:center;justify-content:center}
+.mini-input{height:36px;border-radius:8px;padding:0 12px;font-size:12px;flex:1;outline:none}
+.mini-card{padding:12px 14px;border-radius:8px;font-size:11px}
+.mini-text{font-size:12px}
+.mini-text-s{font-size:10px}
+</style>
+</head>
+<body>
+
+<h1>瓜瓜猜词 · 配色方案</h1>
+<p class="sub">原神UI风格提取 | 每套包含：背景 · 卡片 · 强调色 · 文字 · 按钮 · 输入框 · 线条 · 状态色</p>
+
+<div class="palette-row">
+
+<!-- ============ 方案A：璃月 · 黄金鎏金 ============ -->
+<div class="palette">
+<h2 style="color:#E8C547">A · 璃月 · 黄金鎏金</h2>
+<p class="theme">暖金羊皮纸 / 岩王帝君金 / 朱砂红 / 墨灰</p>
+
+<div class="swatches">
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:#F7F3EB"></div>
+    <div class="swatch-info"><div class="swatch-label">页面底色</div><div class="swatch-use">羊皮纸暖白底</div></div>
+    <div class="swatch-hex">#F7F3EB</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:rgba(255,252,245,0.90)"></div>
+    <div class="swatch-info"><div class="swatch-label">卡片/面板</div><div class="swatch-use">玻璃拟态半透 + 羊皮纹理</div></div>
+    <div class="swatch-hex">rgba(255,252,245,.90)</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#C9A234"></div>
+    <div class="swatch-info"><div class="swatch-label">主强调色 · 鎏金</div><div class="swatch-use">按钮主色 / 边框 / 图标 / 角标</div></div>
+    <div class="swatch-hex">#C9A234</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#B83A2E"></div>
+    <div class="swatch-info"><div class="swatch-label">辅强调色 · 朱砂</div><div class="swatch-use">错误 / 重点 / 提示红点</div></div>
+    <div class="swatch-hex">#B83A2E</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#3C3A35"></div>
+    <div class="swatch-info"><div class="swatch-label">主文字色</div><div class="swatch-use">标题 / 正文</div></div>
+    <div class="swatch-hex">#3C3A35</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#8C8A82"></div>
+    <div class="swatch-info"><div class="swatch-label">次要文字色</div><div class="swatch-use">辅助说明 / 描述</div></div>
+    <div class="swatch-hex">#8C8A82</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D4C5A0"></div>
+    <div class="swatch-info"><div class="swatch-label">线条/分割线</div><div class="swatch-use">卡片边框 / 输入框描边</div></div>
+    <div class="swatch-hex">#D4C5A0</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#5B8C5A"></div>
+    <div class="swatch-info"><div class="swatch-label">成功色</div><div class="swatch-use">猜对 / 通过</div></div>
+    <div class="swatch-hex">#5B8C5A</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D4843A"></div>
+    <div class="swatch-info"><div class="swatch-label">警告/接近色</div><div class="swatch-use">接近答案 / 提醒</div></div>
+    <div class="swatch-hex">#D4843A</div>
+  </div>
+</div>
+
+<div class="mini-preview" style="background:#F7F3EB">
+  <div class="mini-title" style="color:#8C8A82">—— 实色预览 ——</div>
+  <div class="mini-text" style="color:#3C3A35;font-weight:700">瓜瓜猜词 · 标题文字</div>
+  <div class="mini-text-s" style="color:#8C8A82">这是一段次要描述文字</div>
+  <div class="mini-row">
+    <div class="mini-btn" style="background:#C9A234;color:#fff">鎏金按钮</div>
+    <div class="mini-btn" style="background:#3C3A35;color:#F7F3EB">深色按钮</div>
+  </div>
+  <div class="mini-input" style="background:#fff;border:1px solid #D4C5A0;color:#3C3A35">输入框 · 金色描边</div>
+  <div class="mini-card" style="background:rgba(255,252,245,0.90);border:1px solid #D4C5A0">卡片面板 · 玻璃拟态</div>
+</div>
+</div>
+
+<!-- ============ 方案B：蒙德 · 天青自由 ============ -->
+<div class="palette">
+<h2 style="color:#6BA3D6">B · 蒙德 · 天青自由</h2>
+<p class="theme">冷灰蓝白 / 天空之琴蓝 / 蒲公英金 / 深蓝灰</p>
+
+<div class="swatches">
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:#F2F5F9"></div>
+    <div class="swatch-info"><div class="swatch-label">页面底色</div><div class="swatch-use">冷灰蓝白底</div></div>
+    <div class="swatch-hex">#F2F5F9</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:rgba(248,251,255,0.88)"></div>
+    <div class="swatch-info"><div class="swatch-label">卡片/面板</div><div class="swatch-use">玻璃拟态半透</div></div>
+    <div class="swatch-hex">rgba(248,251,255,.88)</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#5B9BD5"></div>
+    <div class="swatch-info"><div class="swatch-label">主强调色 · 天青</div><div class="swatch-use">按钮主色 / 链接 / 图标</div></div>
+    <div class="swatch-hex">#5B9BD5</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D4AA40"></div>
+    <div class="swatch-info"><div class="swatch-label">辅强调色 · 蒲公英金</div><div class="swatch-use">边框 / 角标 / 装饰线</div></div>
+    <div class="swatch-hex">#D4AA40</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#2B3442"></div>
+    <div class="swatch-info"><div class="swatch-label">主文字色</div><div class="swatch-use">标题 / 正文</div></div>
+    <div class="swatch-hex">#2B3442</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#8A929E"></div>
+    <div class="swatch-info"><div class="swatch-label">次要文字色</div><div class="swatch-use">辅助说明 / 描述</div></div>
+    <div class="swatch-hex">#8A929E</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#CDD6E0"></div>
+    <div class="swatch-info"><div class="swatch-label">线条/分割线</div><div class="swatch-use">卡片边框 / 输入框描边</div></div>
+    <div class="swatch-hex">#CDD6E0</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#5E9E6F"></div>
+    <div class="swatch-info"><div class="swatch-label">成功色</div><div class="swatch-use">猜对 / 通过</div></div>
+    <div class="swatch-hex">#5E9E6F</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D4913E"></div>
+    <div class="swatch-info"><div class="swatch-label">警告/接近色</div><div class="swatch-use">接近答案 / 提醒</div></div>
+    <div class="swatch-hex">#D4913E</div>
+  </div>
+</div>
+
+<div class="mini-preview" style="background:#F2F5F9">
+  <div class="mini-title" style="color:#8A929E">—— 实色预览 ——</div>
+  <div class="mini-text" style="color:#2B3442;font-weight:700">瓜瓜猜词 · 标题文字</div>
+  <div class="mini-text-s" style="color:#8A929E">这是一段次要描述文字</div>
+  <div class="mini-row">
+    <div class="mini-btn" style="background:#5B9BD5;color:#fff">天青按钮</div>
+    <div class="mini-btn" style="background:#2B3442;color:#F2F5F9">深色按钮</div>
+  </div>
+  <div class="mini-input" style="background:#fff;border:1px solid #CDD6E0;color:#2B3442">输入框 · 银灰描边</div>
+  <div class="mini-card" style="background:rgba(248,251,255,0.88);border:1px solid #CDD6E0">卡片面板 · 玻璃拟态</div>
+</div>
+</div>
+
+<!-- ============ 方案C：稻妻 · 紫电永恒 ============ -->
+<div class="palette">
+<h2 style="color:#9B7EC4">C · 稻妻 · 紫电永恒</h2>
+<p class="theme">淡紫暖白 / 雷电影紫 / 樱金 / 深紫灰</p>
+
+<div class="swatches">
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:#F6F3F9"></div>
+    <div class="swatch-info"><div class="swatch-label">页面底色</div><div class="swatch-use">淡紫暖白底</div></div>
+    <div class="swatch-hex">#F6F3F9</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:rgba(250,248,255,0.88)"></div>
+    <div class="swatch-info"><div class="swatch-label">卡片/面板</div><div class="swatch-use">玻璃拟态半透</div></div>
+    <div class="swatch-hex">rgba(250,248,255,.88)</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#7B5EA7"></div>
+    <div class="swatch-info"><div class="swatch-label">主强调色 · 雷紫</div><div class="swatch-use">按钮主色 / 图标 / 强调</div></div>
+    <div class="swatch-hex">#7B5EA7</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D4A853"></div>
+    <div class="swatch-info"><div class="swatch-label">辅强调色 · 樱金</div><div class="swatch-use">边框 / 角标 / 装饰线</div></div>
+    <div class="swatch-hex">#D4A853</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#2D2538"></div>
+    <div class="swatch-info"><div class="swatch-label">主文字色</div><div class="swatch-use">标题 / 正文</div></div>
+    <div class="swatch-hex">#2D2538</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#8A8298"></div>
+    <div class="swatch-info"><div class="swatch-label">次要文字色</div><div class="swatch-use">辅助说明 / 描述</div></div>
+    <div class="swatch-hex">#8A8298</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D5CAE0"></div>
+    <div class="swatch-info"><div class="swatch-label">线条/分割线</div><div class="swatch-use">卡片边框 / 输入框描边</div></div>
+    <div class="swatch-hex">#D5CAE0</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#5A9E6F"></div>
+    <div class="swatch-info"><div class="swatch-label">成功色</div><div class="swatch-use">猜对 / 通过</div></div>
+    <div class="swatch-hex">#5A9E6F</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D48A3E"></div>
+    <div class="swatch-info"><div class="swatch-label">警告/接近色</div><div class="swatch-use">接近答案 / 提醒</div></div>
+    <div class="swatch-hex">#D48A3E</div>
+  </div>
+</div>
+
+<div class="mini-preview" style="background:#F6F3F9">
+  <div class="mini-title" style="color:#8A8298">—— 实色预览 ——</div>
+  <div class="mini-text" style="color:#2D2538;font-weight:700">瓜瓜猜词 · 标题文字</div>
+  <div class="mini-text-s" style="color:#8A8298">这是一段次要描述文字</div>
+  <div class="mini-row">
+    <div class="mini-btn" style="background:#7B5EA7;color:#fff">雷紫按钮</div>
+    <div class="mini-btn" style="background:#2D2538;color:#F6F3F9">深色按钮</div>
+  </div>
+  <div class="mini-input" style="background:#fff;border:1px solid #D5CAE0;color:#2D2538">输入框 · 淡紫描边</div>
+  <div class="mini-card" style="background:rgba(250,248,255,0.88);border:1px solid #D5CAE0">卡片面板 · 玻璃拟态</div>
+</div>
+</div>
+
+<!-- ============ 方案D：须弥 · 翠林智慧 ============ -->
+<div class="palette">
+<h2 style="color:#5D9E7D">D · 须弥 · 翠林智慧</h2>
+<p class="theme">暖绿白 / 森林翠绿 / 琥珀金 / 深棕灰</p>
+
+<div class="swatches">
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:#F4F7F2"></div>
+    <div class="swatch-info"><div class="swatch-label">页面底色</div><div class="swatch-use">暖绿白底</div></div>
+    <div class="swatch-hex">#F4F7F2</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-rect" style="background:rgba(250,255,248,0.88)"></div>
+    <div class="swatch-info"><div class="swatch-label">卡片/面板</div><div class="swatch-use">玻璃拟态半透</div></div>
+    <div class="swatch-hex">rgba(250,255,248,.88)</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#5D8C6B"></div>
+    <div class="swatch-info"><div class="swatch-label">主强调色 · 翠绿</div><div class="swatch-use">按钮主色 / 图标 / 强调</div></div>
+    <div class="swatch-hex">#5D8C6B</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#C8983A"></div>
+    <div class="swatch-info"><div class="swatch-label">辅强调色 · 琥珀金</div><div class="swatch-use">边框 / 角标 / 装饰线</div></div>
+    <div class="swatch-hex">#C8983A</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#3A3832"></div>
+    <div class="swatch-info"><div class="swatch-label">主文字色</div><div class="swatch-use">标题 / 正文</div></div>
+    <div class="swatch-hex">#3A3832</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#8A8C7E"></div>
+    <div class="swatch-info"><div class="swatch-label">次要文字色</div><div class="swatch-use">辅助说明 / 描述</div></div>
+    <div class="swatch-hex">#8A8C7E</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D0D8C0"></div>
+    <div class="swatch-info"><div class="swatch-label">线条/分割线</div><div class="swatch-use">卡片边框 / 输入框描边</div></div>
+    <div class="swatch-hex">#D0D8C0</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#5DAE7E"></div>
+    <div class="swatch-info"><div class="swatch-label">成功色</div><div class="swatch-use">猜对 / 通过</div></div>
+    <div class="swatch-hex">#5DAE7E</div>
+  </div>
+  <div class="swatch-row">
+    <div class="swatch-circle" style="background:#D4903E"></div>
+    <div class="swatch-info"><div class="swatch-label">警告/接近色</div><div class="swatch-use">接近答案 / 提醒</div></div>
+    <div class="swatch-hex">#D4903E</div>
+  </div>
+</div>
+
+<div class="mini-preview" style="background:#F4F7F2">
+  <div class="mini-title" style="color:#8A8C7E">—— 实色预览 ——</div>
+  <div class="mini-text" style="color:#3A3832;font-weight:700">瓜瓜猜词 · 标题文字</div>
+  <div class="mini-text-s" style="color:#8A8C7E">这是一段次要描述文字</div>
+  <div class="mini-row">
+    <div class="mini-btn" style="background:#5D8C6B;color:#fff">翠绿按钮</div>
+    <div class="mini-btn" style="background:#3A3832;color:#F4F7F2">深色按钮</div>
+  </div>
+  <div class="mini-input" style="background:#fff;border:1px solid #D0D8C0;color:#3A3832">输入框 · 绿灰描边</div>
+  <div class="mini-card" style="background:rgba(250,255,248,0.88);border:1px solid #D0D8C0">卡片面板 · 玻璃拟态</div>
+</div>
+</div>
+
+</div><!-- end palette-row -->
+
+</body>
+</html>

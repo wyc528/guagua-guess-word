@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>瓜瓜猜词 — 直播间 v2</title>
+<style>
+/* ========== ROOT ========== */
+:root {
+  --bg: #120d1a;
+  --surface: #1b1526;
+  --surface2: #221b30;
+  --border: #2e2540;
+  --live: #FF2850;
+  --gold: #FFC840;
+  --pink: #FF5E9C;
+  --blue: #5B9BFF;
+  --green: #3DDC84;
+  --purple: #A06CFF;
+  --orange: #FF7A3A;
+  --text: #F0E8F8;
+  --text2: #B0A0C0;
+  --text3: #6A5A7A;
+  --font: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:#08060d;display:flex;justify-content:center;align-items:center;
+  min-height:100vh;font-family:var(--font);padding:20px;
+}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1600px;width:100%;}
+@media(max-width:1400px){.gallery{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:1050px){.gallery{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:700px){.gallery{grid-template-columns:1fr;}}
+
+.phone{
+  width:390px;height:844px;background:var(--bg);
+  border-radius:32px;overflow:hidden;position:relative;margin:0 auto;
+  border:3px solid #1a1525;box-shadow:0 0 40px rgba(120,60,200,0.12);
+}
+.phone-inner{width:100%;height:100%;overflow-y:auto;overflow-x:hidden;position:relative;}
+.phone-inner::-webkit-scrollbar{width:3px;}
+.phone-inner::-webkit-scrollbar-thumb{background:#2e2540;border-radius:2px;}
+
+/* ===== RGB AMBIENT ===== */
+.ambient{
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(255,40,80,0.1) 0%,transparent 55%),
+    radial-gradient(ellipse at 0% 90%,rgba(91,155,255,0.06) 0%,transparent 45%),
+    radial-gradient(ellipse at 100% 70%,rgba(160,108,255,0.06) 0%,transparent 45%);
+  border-radius:32px;
+}
+
+/* ===== DANMAKU ===== */
+.dm-layer{position:absolute;inset:0;pointer-events:none;z-index:100;overflow:hidden;border-radius:32px;}
+.dm{
+  position:absolute;white-space:nowrap;font-size:13px;font-weight:700;
+  padding:5px 14px;border-radius:14px;animation:dmFly linear infinite;
+}
+@keyframes dmFly{
+  0%{transform:translateX(390px);opacity:0;}
+  3%{opacity:1;}
+  90%{opacity:1;}
+  100%{transform:translateX(-420px);opacity:0;}
+}
+.dm-p{background:rgba(255,40,80,0.78);color:#fff;}
+.dm-g{background:rgba(255,200,64,0.78);color:#1a1a1a;}
+.dm-b{background:rgba(91,155,255,0.7);color:#fff;}
+.dm-gr{background:rgba(61,220,132,0.7);color:#fff;}
+.dm-w{background:rgba(255,255,255,0.7);color:#1a1a1a;}
+
+/* ===== 3D BTN ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-family:var(--font);font-weight:800;border:none;cursor:pointer;
+  letter-spacing:0.5px;transition:all 0.08s;
+}
+.btn:active{transform:translateY(3px);}
+.btn-live{
+  background:linear-gradient(135deg,#FF3D60,#FF2850);color:#fff;
+  border-radius:24px;padding:14px 28px;font-size:15px;
+  box-shadow:0 5px 0 #C01838,0 8px 20px rgba(255,40,80,0.25);
+}
+.btn-live:active{box-shadow:0 1px 0 #C01838,0 2px 8px rgba(255,40,80,0.3);}
+.btn-gold{
+  background:linear-gradient(135deg,#FFE040,#FFC840);color:#3a2000;
+  border-radius:24px;padding:14px 28px;font-size:15px;
+  box-shadow:0 5px 0 #B08820;
+}
+.btn-gold:active{box-shadow:0 1px 0 #B08820;}
+.btn-blue{
+  background:linear-gradient(135deg,#6BABFF,#5B9BFF);color:#fff;
+  border-radius:24px;padding:14px 28px;font-size:15px;
+  box-shadow:0 5px 0 #3355AA;
+}
+.btn-blue:active{box-shadow:0 1px 0 #3355AA;}
+.btn-sm{padding:9px 18px;font-size:12px;border-radius:20px;}
+.btn-outline{
+  background:transparent;color:var(--text2);border:2px solid var(--border);
+  border-radius:24px;padding:12px 24px;font-size:13px;box-shadow:none;
+}
+.btn-outline:active{transform:translateY(2px);background:rgba(255,255,255,0.02);}
+
+/* ===== LIVE BADGE ===== */
+.live-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--live);color:#fff;font-size:10px;font-weight:800;
+  padding:4px 10px;border-radius:10px;
+  box-shadow:0 0 12px rgba(255,40,80,0.5);
+  animation:livePulse 1.2s ease infinite;
+}
+.live-tag .dot{width:6px;height:6px;background:#fff;border-radius:50%;animation:dotB 0.7s ease infinite;}
+@keyframes livePulse{0%,100%{box-shadow:0 0 10px rgba(255,40,80,0.4)}50%{box-shadow:0 0 22px rgba(255,40,80,0.8)}}
+@keyframes dotB{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ===== TAG ===== */
+.tag{
+  display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;
+  padding:3px 9px;border-radius:8px;
+}
+.tag-hot{background:rgba(255,40,80,0.15);color:var(--live);}
+.tag-new{background:rgba(61,220,132,0.12);color:var(--green);}
+.tag-fire{background:rgba(255,122,58,0.12);color:var(--orange);}
+
+/* ===== SCREEN 1: HOME — 直播大厅 (horizontal scroll layout) ===== */
+.home-scroll{display:flex;gap:10px;overflow-x:auto;padding:0 0 6px;scroll-snap-type:x mandatory;}
+.home-scroll::-webkit-scrollbar{height:0;}
+.home-scroll .room-card{
+  min-width:150px;scroll-snap-align:start;
+  background:var(--surface);border-radius:16px;padding:14px;
+  border:1px solid var(--border);
+}
+.room-card .cover{
+  width:100%;height:80px;border-radius:10px;background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:8px;
+}
+.room-card .r-title{font-size:12px;font-weight:800;color:var(--text);}
+.room-card .r-info{font-size:10px;color:var(--text3);margin-top:2px;}
+
+.featured-banner{
+  background:linear-gradient(135deg,rgba(255,40,80,0.2),rgba(160,108,255,0.2));
+  border-radius:18px;padding:20px;border:1px solid rgba(255,40,80,0.2);
+  display:flex;align-items:center;gap:16px;
+}
+.featured-banner .fb-icon{font-size:48px;}
+.featured-banner .fb-title{font-size:16px;font-weight:900;color:var(--text);}
+.featured-banner .fb-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+
+/* ===== SCREEN 2: GAME — 沉浸直播 (PIP + SuperChat + 右侧聊天) ===== */
+.pip-streamer{
+  position:absolute;top:12px;left:12px;z-index:10;
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(10px);
+  border-radius:22px;padding:6px 14px 6px 6px;border:1px solid rgba(255,255,255,0.1);
+}
+.pip-avatar{
+  width:38px;height:38px;border-radius:50%;background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.pip-name{font-size:11px;font-weight:800;color:#fff;}
+
+.super-chat{
+  background:linear-gradient(135deg,rgba(255,200,64,0.2),rgba(255,160,40,0.2));
+  border:2px solid rgba(255,200,64,0.35);border-radius:18px;
+  padding:20px;text-align:center;margin:0 40px;
+}
+.super-chat .sc-amount{font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:4px;}
+.super-chat .sc-msg{font-size:18px;font-weight:900;color:var(--gold);}
+.super-chat .sc-hint{font-size:11px;color:var(--text2);margin-top:4px;}
+
+/* ===== GIFT特效 ===== */
+.gift-layer{position:absolute;inset:0;pointer-events:none;z-index:200;overflow:hidden;border-radius:32px;}
+.rocket{
+  position:absolute;font-size:44px;
+  animation:rocketUp 2s ease-out forwards;
+}
+@keyframes rocketUp{
+  0%{bottom:-60px;opacity:1;}
+  30%{bottom:35%;opacity:1;}
+  70%{opacity:0.7;}
+  100%{bottom:115%;opacity:0;}
+}
+.flower{
+  position:absolute;font-size:20px;
+  animation:flowerDrop 2.5s ease-in forwards;
+}
+@keyframes flowerDrop{
+  0%{top:-30px;transform:rotate(0deg);opacity:1;}
+  100%{top:108%;transform:rotate(360deg) translateX(35px);opacity:0;}
+}
+.heart-burst{
+  position:absolute;font-size:26px;
+  animation:heartPop 1.2s ease-out forwards;
+}
+@keyframes heartPop{
+  0%{transform:scale(0) rotate(0);opacity:1;}
+  50%{transform:scale(2) rotate(12deg);opacity:0.8;}
+  100%{transform:scale(3) rotate(-8deg);opacity:0;}
+}
+
+/* ===== SCORE DISPLAYS ===== */
+.score-big{
+  font-size:64px;font-weight:900;line-height:1;letter-spacing:-1px;
+}
+.score-low{color:var(--live);text-shadow:0 0 30px rgba(255,40,80,0.3);}
+.score-mid{color:var(--gold);text-shadow:0 0 30px rgba(255,200,64,0.3);}
+.score-win{
+  color:var(--green);
+  text-shadow:0 0 40px rgba(61,220,132,0.5),0 0 80px rgba(61,220,132,0.2);
+  animation:winFlash 0.5s ease infinite alternate;
+}
+@keyframes winFlash{
+  0%{text-shadow:0 0 30px rgba(61,220,132,0.4);}
+  100%{text-shadow:0 0 60px rgba(61,220,132,0.8),0 0 100px rgba(61,220,132,0.3);}
+}
+
+/* ===== CHAT SIDEBAR (game screen) ===== */
+.chat-sidebar{
+  position:absolute;right:0;top:80px;bottom:140px;width:130px;
+  display:flex;flex-direction:column;gap:4px;padding:0 6px;
+  overflow-y:auto;pointer-events:none;z-index:10;
+}
+.chat-sidebar::-webkit-scrollbar{width:0;}
+.chat-line{
+  font-size:10px;color:#fff;padding:3px 6px;border-radius:4px;
+  background:rgba(0,0,0,0.45);line-height:1.3;
+  animation:chatIn 0.3s ease-out;
+}
+@keyframes chatIn{from{opacity:0;transform:translateX(20px);}to{opacity:1;transform:translateX(0);}}
+.chat-line .cl-name{color:var(--gold);font-weight:700;}
+
+/* ===== BOTTOM INPUT BAR (game screen) ===== */
+.input-bar{
+  position:absolute;bottom:0;left:0;right:0;z-index:20;
+  padding:10px 14px 16px;
+  background:linear-gradient(180deg,transparent,rgba(18,13,26,0.95) 30%);
+  display:flex;gap:6px;align-items:flex-end;
+}
+.input-bar .gift-btns{display:flex;gap:4px;}
+.gift-btns .gift-circle{
+  width:36px;height:36px;border-radius:50%;background:var(--surface2);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;transition:all 0.15s;
+}
+.gift-btns .gift-circle:active{transform:scale(0.9);background:var(--surface);}
+.msg-input{
+  flex:1;background:var(--surface2);border:1px solid var(--border);
+  color:#fff;font-size:14px;padding:10px 14px;border-radius:20px;outline:none;
+  font-family:var(--font);
+}
+.msg-input::placeholder{color:var(--text3);font-size:12px;}
+.msg-input:focus{border-color:var(--pink);}
+
+/* ===== PODIUM (rank screen) ===== */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:16px 0;}
+.podium-spot{text-align:center;}
+.podium-spot .p-avatar{
+  width:52px;height:52px;border-radius:50%;margin:0 auto 6px;
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  border:2px solid var(--border);background:var(--surface2);
+}
+.podium-spot.top1 .p-avatar{
+  width:70px;height:70px;font-size:38px;
+  border-color:var(--gold);box-shadow:0 0 20px rgba(255,200,64,0.25);
+}
+.podium-spot .p-bar{
+  width:60px;border-radius:8px 8px 0 0;margin:0 auto;
+  display:flex;align-items:flex-end;justify-content:center;
+  font-size:18px;font-weight:900;color:#fff;padding-top:10px;
+}
+.podium-spot.top1 .p-bar{width:80px;height:90px;background:linear-gradient(180deg,#FFD040,#FFC840);color:#3a2000;font-size:24px;}
+.podium-spot.top2 .p-bar{height:66px;background:linear-gradient(180deg,#C0C0D0,#A0A0B0);}
+.podium-spot.top3 .p-bar{height:48px;background:linear-gradient(180deg,#FF9A5A,#FF7A3A);}
+.podium-spot .p-name{font-size:11px;font-weight:700;color:var(--text);margin-top:6px;}
+.podium-spot .p-score{font-size:10px;color:var(--text3);}
+
+/* ===== PROFILE CENTERED ===== */
+.profile-center{text-align:center;}
+.profile-center .pc-avatar{
+  width:80px;height:80px;border-radius:50%;margin:0 auto 12px;
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+  background:var(--surface2);border:3px solid var(--pink);
+  box-shadow:0 0 30px rgba(255,94,156,0.2);
+}
+.profile-center .pc-name{font-size:20px;font-weight:900;color:var(--text);}
+.profile-center .pc-role{font-size:12px;color:var(--pink);font-weight:700;margin-top:2px;}
+
+.stats-row{display:flex;gap:8px;}
+.stat-cell{
+  flex:1;text-align:center;padding:14px 6px;background:var(--surface);
+  border-radius:14px;border:1px solid var(--border);
+}
+.stat-cell .sv{font-size:22px;font-weight:900;}
+.stat-cell .sl{font-size:10px;color:var(--text3);margin-top:2px;}
+
+/* ===== CONFITTI ===== */
+.cf{
+  position:absolute;width:8px;height:8px;border-radius:2px;
+  animation:cfDrop 2s ease-in forwards;pointer-events:none;z-index:300;
+}
+@keyframes cfDrop{
+  0%{transform:translateY(-30px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(860px) rotate(600deg);opacity:0;}
+}
+
+/* ===== ORBIT ===== */
+.mascot-orbit{position:relative;display:flex;align-items:center;justify-content:center;}
+.mascot-orbit .mo-main{font-size:54px;animation:moFloat 2.5s ease-in-out infinite;}
+.mascot-orbit .mo-p{position:absolute;font-size:15px;animation:moSpin 3.5s linear infinite;}
+@keyframes moFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes moSpin{0%{transform:rotate(0deg) translateX(50px)}100%{transform:rotate(360deg) translateX(50px)}}
+
+/* ===== TAB BAR ===== */
+.tab-bar{
+  display:flex;background:var(--surface);border-radius:14px 14px 0 0;
+  margin-top:auto;border-top:1px solid var(--border);
+}
+.tab-i{flex:1;text-align:center;padding:7px 4px;font-size:10px;color:var(--text3);cursor:pointer;}
+.tab-i .icon{font-size:16px;display:block;margin-bottom:1px;}
+.tab-i.on{color:var(--pink);}
+
+/* screen wrapper */
+.scr{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:100%;position:relative;z-index:1;}
+</style>
+</head>
+<body>
+<div class="gallery">
+
+<!-- ==================== ① HOME · 直播大厅 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <div class="dm-layer">
+    <span class="dm dm-p" style="top:6%;animation-duration:5s;animation-delay:0s;">🔥 热门推荐来了</span>
+    <span class="dm dm-g" style="top:16%;animation-duration:6.5s;animation-delay:2s;">来了来了 冲冲冲</span>
+    <span class="dm dm-b" style="top:26%;animation-duration:5.5s;animation-delay:4s;">🍉 瓜瓜直播间</span>
+    <span class="dm dm-gr" style="top:36%;animation-duration:7s;animation-delay:1s;">666 新赛季冲</span>
+    <span class="dm dm-w" style="top:46%;animation-duration:6s;animation-delay:3s;">关注主播不迷路</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <!-- Header -->
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:20px;font-weight:900;color:var(--text);">🍉 瓜瓜直播</div>
+          <div style="font-size:11px;color:var(--text3);">猜词大作战 · 赛季3</div>
+        </div>
+        <span class="live-tag"><span class="dot"></span>1,337 观看</span>
+      </div>
+
+      <!-- Featured -->
+      <div class="featured-banner">
+        <div class="fb-icon">🎯</div>
+        <div style="flex:1;">
+          <div class="fb-title">瓜王争霸赛 #42</div>
+          <div class="fb-sub">今日词王悬空 · 来抢榜首</div>
+          <div style="margin-top:8px;">
+            <span class="tag tag-fire">247人在猜</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hot rooms horizontal scroll -->
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:2px;">🔥 热门房间</div>
+      <div class="home-scroll">
+        <div class="room-card">
+          <div class="cover">🎮</div><div class="r-title">新手友好房</div><div class="r-info">89人 · 房管带飞</div>
+        </div>
+        <div class="room-card">
+          <div class="cover">⚡</div><div class="r-title">闪电速猜</div><div class="r-info">156人 · 高手云集</div>
+        </div>
+        <div class="room-card">
+          <div class="cover">🌸</div><div class="r-title">休闲娱乐房</div><div class="r-info">62人 · 白嫖次数多</div>
+        </div>
+        <div class="room-card">
+          <div class="cover">💀</div><div class="r-title">地狱难度房</div><div class="r-info">43人 · 不限次数</div>
+        </div>
+      </div>
+
+      <!-- Online now -->
+      <div style="display:flex;gap:8px;align-items:center;padding:8px 14px;background:var(--surface);border-radius:12px;">
+        <span style="font-size:20px;">👥</span>
+        <span style="font-size:13px;color:var(--text2);">全服 <b style="color:var(--text);">9,999</b> 人正在吃瓜</span>
+        <span style="flex:1;"></span>
+        <span style="width:8px;height:8px;background:var(--green);border-radius:50%;animation:dotB 0.8s ease infinite;"></span>
+        <span style="font-size:11px;color:var(--green);">在线</span>
+      </div>
+
+      <button class="btn btn-live" style="width:100%;font-size:16px;">🎮 开始挑战 · 冲冲冲</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-gold btn-sm" style="flex:1;">🎲 混入房间</button>
+        <button class="btn btn-outline btn-sm" style="flex:1;">🔗 摇队友</button>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab-i on"><span class="icon">🏠</span>首页</div>
+        <div class="tab-i"><span class="icon">🎮</span>猜词</div>
+        <div class="tab-i"><span class="icon">🏆</span>排行</div>
+        <div class="tab-i"><span class="icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ② GAME · 沉浸直播 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <div class="dm-layer">
+    <span class="dm dm-p" style="top:4%;animation-duration:4s;animation-delay:0s;">🤔 这题我会!!</span>
+    <span class="dm dm-g" style="top:13%;animation-duration:5.5s;animation-delay:1.5s;">🔥 提示呢提示呢</span>
+    <span class="dm dm-b" style="top:22%;animation-duration:4.5s;animation-delay:3s;">主播给点线索啊啊</span>
+    <span class="dm dm-w" style="top:31%;animation-duration:6s;animation-delay:0.5s;">四个字四个字</span>
+    <span class="dm dm-gr" style="top:40%;animation-duration:5s;animation-delay:2.5s;">🐮 弹幕带带</span>
+    <span class="dm dm-p" style="top:49%;animation-duration:7s;animation-delay:4s;">冲冲冲冲冲冲</span>
+  </div>
+
+  <!-- PIP Streamer -->
+  <div class="pip-streamer">
+    <div class="pip-avatar">🍉</div>
+    <div>
+      <div class="pip-name">瓜瓜猜词</div>
+      <span class="live-tag" style="font-size:8px;padding:2px 6px;"><span class="dot" style="width:4px;height:4px;"></span>LIVE</span>
+    </div>
+  </div>
+
+  <!-- Chat sidebar -->
+  <div class="chat-sidebar">
+    <div class="chat-line"><span class="cl-name">路人甲:</span> 这题绝绝子吧</div>
+    <div class="chat-line"><span class="cl-name">铁粉_B:</span> 不对不对</div>
+    <div class="chat-line"><span class="cl-name">弹幕大神:</span> 提示一下啊主播</div>
+    <div class="chat-line"><span class="cl-name">吃瓜群众:</span> 哈哈哈难住了</div>
+    <div class="chat-line"><span class="cl-name">路人丙:</span> 四个字!!</div>
+    <div class="chat-line"><span class="cl-name">铁粉_A:</span> 加油加油</div>
+    <div class="chat-line"><span class="cl-name">新来的:</span> 666</div>
+    <div class="chat-line"><span class="cl-name">弹幕王:</span> 接近了接近了</div>
+  </div>
+
+  <div class="phone-inner" style="display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:60px;padding-bottom:120px;">
+    <!-- Round info -->
+    <div style="text-align:center;margin-bottom:10px;">
+      <span class="tag tag-fire">🎯 第 3/10 轮</span>
+      <span style="color:var(--text3);font-size:11px;margin-left:6px;">⏱️ 1:42</span>
+    </div>
+
+    <!-- Super Chat question -->
+    <div class="super-chat">
+      <div class="sc-amount">💬 超级话题</div>
+      <div class="sc-msg">"四个字 · 网络流行语"</div>
+      <div class="sc-hint">🔍 提示01/03 · 形容一个人特别厉害</div>
+    </div>
+
+    <!-- History -->
+    <div style="width:100%;padding:0 24px;margin-top:14px;">
+      <div style="display:flex;justify-content:space-between;padding:6px 14px;font-size:12px;color:var(--text2);background:rgba(255,255,255,0.02);border-radius:8px;margin-bottom:3px;">
+        <span>"牛逼哄哄"</span><span style="color:var(--live);font-weight:700;">23</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 14px;font-size:12px;color:var(--text2);background:rgba(255,255,255,0.02);border-radius:8px;margin-bottom:3px;">
+        <span>"有点东西"</span><span style="color:var(--orange);font-weight:700;">45</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 14px;font-size:12px;color:var(--text2);background:rgba(255,255,255,0.02);border-radius:8px;margin-bottom:3px;">
+        <span>"绝绝子"</span><span style="color:var(--gold);font-weight:700;">87</span>
+      </div>
+    </div>
+
+    <!-- Bottom input bar -->
+    <div class="input-bar">
+      <div class="gift-btns">
+        <div class="gift-circle">🚀</div>
+        <div class="gift-circle">🌸</div>
+        <div class="gift-circle">❤️</div>
+      </div>
+      <input class="msg-input" placeholder="发个弹幕猜词...">
+      <button class="btn btn-live" style="padding:10px 16px;font-size:13px;border-radius:20px;">发送</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ③ WRONG · 翻车 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <div class="dm-layer">
+    <span class="dm dm-p" style="top:8%;animation-duration:3.5s;animation-delay:0s;">😂 翻车翻车</span>
+    <span class="dm dm-w" style="top:20%;animation-duration:5s;animation-delay:1s;">💀 绷不住了</span>
+    <span class="dm dm-p" style="top:32%;animation-duration:4s;animation-delay:2s;">哈哈哈太菜了</span>
+    <span class="dm dm-b" style="top:44%;animation-duration:6s;animation-delay:3s;">主播破防了属于是</span>
+    <span class="dm dm-gr" style="top:56%;animation-duration:4.5s;animation-delay:0.5s;">没事没事 再来</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;justify-content:center;text-align:center;">
+      <div style="font-size:60px;margin-bottom:12px;">😵💀</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:4px;">▸ 偏差过大 ◂</div>
+      <div class="score-big score-low">23</div>
+      <div style="font-size:11px;color:var(--text3);">/ 100 分</div>
+
+      <div style="background:rgba(255,40,80,0.08);border:1px solid rgba(255,40,80,0.2);border-radius:16px;padding:18px;margin-top:16px;width:100%;">
+        <div style="font-size:16px;font-weight:800;color:var(--live);">"方向不太对哦草"</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">天差地别 · 弹幕都在笑你</div>
+      </div>
+
+      <div style="margin-top:12px;font-size:11px;color:var(--text3);">⏱️ 冷却 5 秒后再发</div>
+
+      <button class="btn btn-live" style="width:100%;margin-top:8px;">🔄 下一条命 · 冲!!</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">💡 看提示 (白嫖)</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tab-i"><span class="icon">🏠</span>首页</div>
+        <div class="tab-i on"><span class="icon">🎮</span>猜词</div>
+        <div class="tab-i"><span class="icon">🏆</span>排行</div>
+        <div class="tab-i"><span class="icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ④ CLOSE · 差一步 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <div class="dm-layer">
+    <span class="dm dm-g" style="top:6%;animation-duration:3.5s;animation-delay:0s;">🔥 好接近!!</span>
+    <span class="dm dm-p" style="top:18%;animation-duration:5s;animation-delay:1.5s;">差一点点啊啊啊</span>
+    <span class="dm dm-b" style="top:30%;animation-duration:4s;animation-delay:3s;">😤 一步之遥</span>
+    <span class="dm dm-g" style="top:42%;animation-duration:6s;animation-delay:0.5s;">冲冲冲 方向对的</span>
+    <span class="dm dm-gr" style="top:54%;animation-duration:5.5s;animation-delay:2s;">下一发必中</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;justify-content:center;text-align:center;">
+      <div style="font-size:60px;margin-bottom:12px;">😤⚡</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:4px;">▸ 非常接近!! ◂</div>
+      <div class="score-big score-mid">87</div>
+      <div style="font-size:11px;color:var(--text3);">/ 100 分</div>
+
+      <div style="background:rgba(255,200,64,0.08);border:1px solid rgba(255,200,64,0.2);border-radius:16px;padding:18px;margin-top:16px;width:100%;">
+        <div style="font-size:16px;font-weight:800;color:var(--gold);">"差一点点就封神了!!"</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;">很接近了 · 弹幕都在给你加油</div>
+      </div>
+
+      <div style="margin-top:12px;font-size:11px;color:var(--text3);">⏱️ 冷却 5 秒</div>
+
+      <button class="btn btn-gold" style="width:100%;margin-top:8px;color:#3a2000;">⚡ 继续冲 · 差一步</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">💡 最后一个提示</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tab-i"><span class="icon">🏠</span>首页</div>
+        <div class="tab-i on"><span class="icon">🎮</span>猜词</div>
+        <div class="tab-i"><span class="icon">🏆</span>排行</div>
+        <div class="tab-i"><span class="icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑤ WIN · 火箭霸屏 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <!-- GIFT特效 -->
+  <div class="gift-layer">
+    <span class="rocket" style="left:18%;animation-delay:0s;">🚀</span>
+    <span class="rocket" style="left:50%;animation-delay:0.4s;">🚀</span>
+    <span class="rocket" style="left:72%;animation-delay:0.9s;">🚀</span>
+    <span class="flower" style="left:8%;animation-delay:0.1s;">🌸</span>
+    <span class="flower" style="left:28%;animation-delay:0.5s;">🌸</span>
+    <span class="flower" style="left:48%;animation-delay:1s;">🌸</span>
+    <span class="flower" style="left:65%;animation-delay:0.3s;">🌸</span>
+    <span class="flower" style="left:82%;animation-delay:0.8s;">🌸</span>
+    <span class="heart-burst" style="top:28%;left:22%;animation-delay:0.2s;">❤️</span>
+    <span class="heart-burst" style="top:22%;left:55%;animation-delay:0.7s;">❤️</span>
+    <span class="heart-burst" style="top:38%;left:42%;animation-delay:1.2s;">❤️</span>
+    <span class="heart-burst" style="top:32%;left:70%;animation-delay:0.5s;">❤️</span>
+  </div>
+  <!-- Confetti -->
+  <span class="cf" style="left:10%;background:#FF2850;animation-delay:0s;"></span>
+  <span class="cf" style="left:25%;background:#FFC840;animation-delay:0.2s;"></span>
+  <span class="cf" style="left:40%;background:#5B9BFF;animation-delay:0.4s;"></span>
+  <span class="cf" style="left:55%;background:#3DDC84;animation-delay:0.6s;"></span>
+  <span class="cf" style="left:70%;background:#A06CFF;animation-delay:0.8s;"></span>
+  <span class="cf" style="left:85%;background:#FF7A3A;animation-delay:1s;"></span>
+  <span class="cf" style="left:15%;background:#FF5E9C;animation-delay:0.3s;"></span>
+  <span class="cf" style="left:50%;background:#FFC840;animation-delay:0.5s;"></span>
+  <span class="cf" style="left:32%;background:#3DDC84;animation-delay:0.7s;"></span>
+  <span class="cf" style="left:62%;background:#FF5E9C;animation-delay:0.9s;"></span>
+
+  <div class="dm-layer">
+    <span class="dm dm-g" style="top:5%;animation-duration:3s;animation-delay:0s;">🐮🍺!!!!!!!!</span>
+    <span class="dm dm-p" style="top:14%;animation-duration:3.5s;animation-delay:0.4s;">👑 词王诞生!!</span>
+    <span class="dm dm-b" style="top:23%;animation-duration:2.8s;animation-delay:0.8s;">6666666666</span>
+    <span class="dm dm-g" style="top:32%;animation-duration:4s;animation-delay:1.2s;">🎉 关注走一波</span>
+    <span class="dm dm-gr" style="top:41%;animation-duration:3s;animation-delay:0.2s;">🚀 火箭发射</span>
+    <span class="dm dm-p" style="top:50%;animation-duration:3.5s;animation-delay:1.6s;">🏆 冠军冠军!!</span>
+    <span class="dm dm-w" style="top:59%;animation-duration:4.5s;animation-delay:0.6s;">💎 铁粉来了</span>
+    <span class="dm dm-g" style="top:68%;animation-duration:3.2s;animation-delay:1.8s;">🔥 实至名归</span>
+  </div>
+
+  <div class="phone-inner">
+    <div class="scr" style="align-items:center;justify-content:center;text-align:center;">
+      <div style="font-size:54px;">🍉👑</div>
+      <div style="font-size:10px;color:var(--text3);letter-spacing:3px;margin-bottom:4px;">▸ 答对 ◂</div>
+      <div class="score-big score-win">99+</div>
+      <div style="font-size:13px;color:var(--green);font-weight:800;animation:dotB 0.6s ease infinite;">★ 词王认证 ★</div>
+
+      <div style="background:rgba(61,220,132,0.06);border:1px solid rgba(61,220,132,0.25);border-radius:16px;padding:18px;margin-top:14px;width:100%;">
+        <div style="font-size:16px;font-weight:900;color:var(--green);">"卧槽牛逼!! 通关!!"</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:4px;">弹幕已疯 · 快去发朋友圈装逼</div>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;justify-content:center;">
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--gold);background:rgba(255,200,64,0.1);border:1px solid rgba(255,200,64,0.2);">🏆 词王认证</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--pink);background:rgba(255,94,156,0.1);border:1px solid rgba(255,94,156,0.2);">🚀 火箭x3</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--blue);background:rgba(91,155,255,0.1);border:1px solid rgba(91,155,255,0.2);">💎 铁粉+1</span>
+      </div>
+
+      <button class="btn btn-gold" style="width:100%;margin-top:12px;color:#3a2000;font-size:15px;">📸 截图发朋友圈装逼</button>
+      <button class="btn btn-live" style="width:100%;">🔄 继续挑战 · 冲冲冲</button>
+
+      <div class="tab-bar" style="width:100%;">
+        <div class="tab-i"><span class="icon">🏠</span>首页</div>
+        <div class="tab-i on"><span class="icon">🎮</span>猜词</div>
+        <div class="tab-i"><span class="icon">🏆</span>排行</div>
+        <div class="tab-i"><span class="icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑥ GLOBAL RANK · 领奖台 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <div class="dm-layer">
+    <span class="dm dm-g" style="top:8%;animation-duration:6s;animation-delay:0s;">👑 排行榜更新</span>
+    <span class="dm dm-p" style="top:22%;animation-duration:7s;animation-delay:2.5s;">🔥 第一又换了</span>
+    <span class="dm dm-b" style="top:36%;animation-duration:5.5s;animation-delay:5s;">冲榜冲榜</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:18px;font-weight:900;color:var(--text);">🏆 全球贡献榜</div>
+        <span class="tag tag-hot">TOP 100</span>
+      </div>
+
+      <!-- Podium -->
+      <div class="podium">
+        <!-- 2nd -->
+        <div class="podium-spot top2">
+          <div class="p-avatar">🔥</div>
+          <div class="p-bar">2</div>
+          <div class="p-name">猜词永动机</div>
+          <div class="p-score">8,742</div>
+        </div>
+        <!-- 1st -->
+        <div class="podium-spot top1">
+          <div class="p-avatar">👑</div>
+          <div class="p-bar">1</div>
+          <div class="p-name">吃瓜王者</div>
+          <div class="p-score">9,999</div>
+        </div>
+        <!-- 3rd -->
+        <div class="podium-spot top3">
+          <div class="p-avatar">⚡</div>
+          <div class="p-bar">3</div>
+          <div class="p-name">闪电侠</div>
+          <div class="p-score">8,310</div>
+        </div>
+      </div>
+
+      <!-- Rank list 4-6 -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:10px;">
+        <span style="font-weight:900;color:var(--text3);width:24px;">4</span>
+        <span style="font-size:18px;width:32px;">🎯</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">精准打击</span>
+        <span style="font-weight:800;color:var(--gold);">7,956</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:10px;">
+        <span style="font-weight:900;color:var(--text3);width:24px;">5</span>
+        <span style="font-size:18px;width:32px;">💪</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">大力出奇迹</span>
+        <span style="font-weight:800;color:var(--gold);">7,421</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:10px;">
+        <span style="font-weight:900;color:var(--text3);width:24px;">6</span>
+        <span style="font-size:18px;width:32px;">🍉</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">吃瓜不嫌事大</span>
+        <span style="font-weight:800;color:var(--gold);">7,008</span>
+      </div>
+
+      <!-- My rank -->
+      <div style="background:rgba(255,200,64,0.06);border:1px solid rgba(255,200,64,0.2);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:900;color:var(--gold);font-size:22px;">#42</span>
+        <span style="font-size:20px;">🍉</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">你</span>
+        <span class="tag tag-fire">⚡ 瓜田新秀</span>
+        <span style="font-weight:800;color:var(--gold);">3,210</span>
+      </div>
+
+      <div class="tab-bar">
+        <div class="tab-i"><span class="icon">🏠</span>首页</div>
+        <div class="tab-i"><span class="icon">🎮</span>猜词</div>
+        <div class="tab-i on"><span class="icon">🏆</span>排行</div>
+        <div class="tab-i"><span class="icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑦ AREA RANK · 同城 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <div class="dm-layer">
+    <span class="dm dm-b" style="top:10%;animation-duration:6s;animation-delay:0s;">📍 北京的加我</span>
+    <span class="dm dm-p" style="top:25%;animation-duration:5.5s;animation-delay:3s;">同城蹲一个</span>
+    <span class="dm dm-g" style="top:40%;animation-duration:7s;animation-delay:1s;">附近的都来玩</span>
+  </div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:18px;font-weight:900;color:var(--text);">📍 北京同城榜</div>
+          <div style="font-size:10px;color:var(--text3);">附近的人都在玩</div>
+        </div>
+        <span class="tag tag-new">同城</span>
+      </div>
+
+      <!-- Tab切换 -->
+      <div style="display:flex;background:var(--surface);border-radius:10px;padding:3px;">
+        <div style="flex:1;text-align:center;padding:8px;font-size:12px;color:var(--text3);border-radius:8px;">🌍 全球</div>
+        <div style="flex:1;text-align:center;padding:8px;font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:8px;">📍 同城</div>
+      </div>
+
+      <!-- Podium -->
+      <div class="podium">
+        <div class="podium-spot top2">
+          <div class="p-avatar">🎮</div>
+          <div class="p-bar">2</div><div class="p-name">海淀学霸</div><div class="p-score">5,888</div>
+        </div>
+        <div class="podium-spot top1">
+          <div class="p-avatar">🍉</div>
+          <div class="p-bar">1</div><div class="p-name">朝阳群众</div><div class="p-score">6,420</div>
+        </div>
+        <div class="podium-spot top3">
+          <div class="p-avatar">☕</div>
+          <div class="p-bar">3</div><div class="p-name">国贸摸鱼王</div><div class="p-score">5,210</div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:10px;">
+        <span style="font-weight:900;color:var(--text3);width:24px;">4</span><span style="font-size:18px;">🚇</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">地铁战神</span>
+        <span style="font-weight:800;color:var(--gold);">4,890</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border-radius:10px;">
+        <span style="font-weight:900;color:var(--text3);width:24px;">5</span><span style="font-size:18px;">🍜</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">望京拉面王</span>
+        <span style="font-weight:800;color:var(--gold);">4,560</span>
+      </div>
+
+      <div style="background:rgba(91,155,255,0.06);border:1px solid rgba(91,155,255,0.2);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:900;color:var(--blue);font-size:22px;">#8</span>
+        <span style="font-size:20px;">🍉</span>
+        <span style="flex:1;font-weight:700;color:var(--text);">你</span>
+        <span class="tag tag-new">⭐ 城里有名</span>
+        <span style="font-weight:800;color:var(--gold);">3,210</span>
+      </div>
+
+      <button class="btn btn-blue" style="width:100%;">📢 摇人 · 让附近的人也来玩</button>
+
+      <div class="tab-bar">
+        <div class="tab-i"><span class="icon">🏠</span>首页</div>
+        <div class="tab-i"><span class="icon">🎮</span>猜词</div>
+        <div class="tab-i on"><span class="icon">🏆</span>排行</div>
+        <div class="tab-i"><span class="icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ⑧ PROFILE · 个人主页 ==================== -->
+<div class="phone">
+  <div class="ambient"></div>
+  <div class="phone-inner">
+    <div class="scr">
+      <div class="profile-center">
+        <div class="pc-avatar">🍉</div>
+        <div class="pc-name">吃瓜群众_01</div>
+        <div class="pc-role">⚔️ 瓜田新秀</div>
+        <div style="display:flex;gap:20px;justify-content:center;margin-top:8px;font-size:11px;color:var(--text3);">
+          <span>关注 <b style="color:var(--text2);">128</b></span>
+          <span>粉丝 <b style="color:var(--text2);">3.4k</b></span>
+          <span>获赞 <b style="color:var(--text2);">9.9k</b></span>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-cell">
+          <div class="sv" style="color:var(--green);">3,210</div>
+          <div class="sl">总分</div>
+        </div>
+        <div class="stat-cell">
+          <div class="sv" style="color:var(--gold);">87%</div>
+          <div class="sl">命中率</div>
+        </div>
+        <div class="stat-cell">
+          <div class="sv" style="color:var(--live);">42</div>
+          <div class="sl">连杀</div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:2px;">🏅 成就徽章</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--gold);background:rgba(255,200,64,0.08);border:1px solid rgba(255,200,64,0.2);">🏆 词王x3</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--pink);background:rgba(255,94,156,0.08);border:1px solid rgba(255,94,156,0.2);">🔥 初出茅庐</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--blue);background:rgba(91,155,255,0.08);border:1px solid rgba(91,155,255,0.2);">⚡ 连杀王者</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--green);background:rgba(61,220,132,0.08);border:1px solid rgba(61,220,132,0.2);">🌟 词库达人</span>
+        <span style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;font-size:11px;font-weight:700;color:var(--purple);background:rgba(160,108,255,0.08);border:1px solid rgba(160,108,255,0.2);">💎 全勤模范</span>
+      </div>
+
+      <button class="btn btn-live" style="width:100%;">📸 分享战绩 · 朋友圈装逼</button>
+      <button class="btn btn-gold" style="width:100%;color:#3a2000;">🔗 摇人一起冲榜</button>
+      <button class="btn btn-outline btn-sm" style="width:100%;">⚙️ 设置 & 关于</button>
+
+      <div class="tab-bar">
+        <div class="tab-i"><span class="icon">🏠</span>首页</div>
+        <div class="tab-i"><span class="icon">🎮</span>猜词</div>
+        <div class="tab-i"><span class="icon">🏆</span>排行</div>
+        <div class="tab-i on"><span class="icon">👤</span>我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ===== BGM ===== -->
+<script>
+(function(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  let ctx=null,playing=false;
+  function start(){
+    if(playing)return;
+    playing=true;ctx=new AC();
+    const m=ctx.createGain();m.gain.value=0.05;m.connect(ctx.destination);
+    const notes=[262,330,392,523,659,784,1047];
+    const chords=[[262,330,392],[349,440,523],[262,330,392],[392,494,587]];
+    let s=0;
+    function t(){
+      if(!playing)return;
+      const T=ctx.currentTime;
+      // chord
+      chords[s%4].forEach(f=>{
+        const o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(f,T);
+        const g=ctx.createGain();g.gain.setValueAtTime(0.022,T);
+        g.gain.exponentialRampToValueAtTime(0.001,T+0.7);
+        o.connect(g).connect(m);o.start(T);o.stop(T+0.7);
+      });
+      // kick
+      const k=ctx.createOscillator();k.type='sine';
+      k.frequency.setValueAtTime(90,T);
+      k.frequency.exponentialRampToValueAtTime(25,T+0.1);
+      const kg=ctx.createGain();kg.gain.setValueAtTime(0.14,T);
+      kg.gain.exponentialRampToValueAtTime(0.001,T+0.16);
+      k.connect(kg).connect(m);k.start(T);k.stop(T+0.16);
+      // hh
+      const h=ctx.createOscillator();h.type='square';h.frequency.setValueAtTime(6000,T);
+      const hg=ctx.createGain();hg.gain.setValueAtTime(0.01,T);
+      hg.gain.exponentialRampToValueAtTime(0.001,T+0.04);
+      h.connect(hg).connect(m);h.start(T);h.stop(T+0.04);
+      // melody
+      if(s%2===0){
+        const mel=ctx.createOscillator();mel.type='triangle';
+        mel.frequency.setValueAtTime(notes[s%7],T);
+        const mg=ctx.createGain();mg.gain.setValueAtTime(0.04,T);
+        mg.gain.exponentialRampToValueAtTime(0.001,T+0.22);
+        mel.connect(mg).connect(m);mel.start(T);mel.stop(T+0.22);
+      }
+      s++;setTimeout(t,380);
+    }
+    t();
+  }
+  document.addEventListener('click',start,{once:true});
+  document.addEventListener('touchstart',start,{once:true});
+  setTimeout(()=>{try{start()}catch(e){}},500);
+})();
+</script>
+</body>
+</html>
